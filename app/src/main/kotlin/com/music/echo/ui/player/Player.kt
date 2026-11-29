@@ -3939,7 +3939,7 @@ fun PlayerTopPill(
       )
 
       PillTabItem(
-        title = "DJ Capuchino TV"",
+        title = "DJ Capuchino TV",
         icon = R.drawable.ic_smart_display,
         isSelected = selectedOption == PlayerPillOption.VIDEO,
         contentColor = pillContentColor,
