@@ -40,7 +40,7 @@ enum class HapticIntensity(val label: String, val scaleFactor: Float) {
   }
 }
 
-val DynamicThemeKey = booleanPreferencesKey("dynamicTheme")
+val AlbumArtThemeRecoloringKey = booleanPreferencesKey("albumArtThemeRecoloring")
 val SelectedThemeColorKey = intPreferencesKey("selectedThemeColor")
 val DarkModeKey = stringPreferencesKey("darkMode")
 val PureBlackKey = booleanPreferencesKey("pureBlack")
@@ -152,7 +152,7 @@ enum class AudioQuality(
 val DownloadQualityKey = stringPreferencesKey("downloadQuality")
 
 enum class DownloadQuality {
-  YOUTUBE
+  YOUTUBE,
 }
 
 val DownloadOnWifiOnlyKey = booleanPreferencesKey("downloadOnWifiOnly")
@@ -334,6 +334,9 @@ val ShowCachedPlaylistKey = booleanPreferencesKey("show_cached_playlist")
 val ShowUploadedPlaylistKey = booleanPreferencesKey("show_uploaded_playlist")
 val EnablePlayerSwipeKey = booleanPreferencesKey("enable_player_swipe")
 val ShowSpeedDialKey = booleanPreferencesKey("showSpeedDial")
+val ShowHomeHeroCarouselKey = booleanPreferencesKey("showHomeHeroCarousel")
+val ShowHomeCommunityKey = booleanPreferencesKey("showHomeCommunity")
+val ShowHomeMoodAndGenresKey = booleanPreferencesKey("showHomeMoodAndGenres")
 val ShowCommentButtonKey = booleanPreferencesKey("show_comment_button")
 
 val MusicFlowEnabledKey = booleanPreferencesKey("music_flow_enabled")
@@ -344,6 +347,7 @@ val MusicFlowLyricsKey = booleanPreferencesKey("music_flow_lyrics")
 val MusicFlowCellularPrefetchKey = booleanPreferencesKey("music_flow_cellular_prefetch")
 val MusicFlowHideRecentKey = booleanPreferencesKey("music_flow_hide_recent")
 val PreferExtensionAudioKey = booleanPreferencesKey("prefer_extension_audio")
+val PreferredAudioAddonIdKey = stringPreferencesKey("preferred_audio_addon_id")
 
 enum class LibraryViewType {
   LIST,
@@ -890,3 +894,5 @@ enum class RecommendationSource {
 }
 
 val RecommendationSourceKey = stringPreferencesKey("recommendation_source")
+val DismissDesktopReleaseBannerKey = booleanPreferencesKey("dismissDesktopReleaseBanner")
+val LanSyncEnabledKey = booleanPreferencesKey("lanSyncEnabled")
