@@ -19,7 +19,7 @@
     <string name="quick_picks_empty">Lytt til songar for å laga snøggvala dine</string>
     <string name="forgotten_favorites">Gløymde favorittar</string>
     <string name="keep_listening">Hald fram med å lytta</string>
-    <string name="your_youtube_playlists">YouTube-spelelistene dine</string>
+    <string name="your_youtube_playlists">capuchicaja musical-spelelistene dine</string>
     <string name="similar_to">Liknar på</string>
     <string name="new_release_albums">Nye albumutgjevingar</string>
     <string name="today">I dag</string>
@@ -30,7 +30,7 @@
     <string name="most_played_artists">Mest spela artistar</string>
     <string name="most_played_albums">Mest spela album</string>
     <string name="search">Søk</string>
-    <string name="search_yt_music">Søk i YouTube Music…</string>
+    <string name="search_yt_music">Søk i capuchicaja musical Music…</string>
     <string name="search_library">Søk i biblioteket…</string>
     <string name="filter_library">Bibliotek</string>
     <string name="filter_liked">Likte</string>
@@ -426,7 +426,7 @@
     <string name="youtube_decryption_settings">DJ Capuchino Extractor</string>
     <string name="youtube_decryption_desc">Set opp innstillingane for uttrekkjaren</string>
     <string name="youtube_decryption_support">DJ Capuchino Extractor</string>
-    <string name="youtube_decryption_support_desc">Hentar automatisk konfigurasjonar for YouTube-avspeling. Låst til aktiv.</string>
+    <string name="youtube_decryption_support_desc">Hentar automatisk konfigurasjonar for capuchicaja musical-avspeling. Låst til aktiv.</string>
     <string name="force_update_cipher">Tving oppdatering av konfigurasjonane</string>
     <string name="force_update_cipher_desc">Last ned dei nyaste overstyringskartleggingane for uttrekkjaren. Avgrensa til tre oppdateringar per dag.</string>
     <string name="youtube_decryption_info">Uttrekkjarkartleggingar vert henta dynamisk frå den sjølvdrifta noden din. Nedteljinga øvst viser kor lang tid det er att til neste automatiske synkroniseringskontroll. Dersom du ber om manuelle oppdateringar meir enn tre gonger, vert dei blokkerte i eitt døgn.</string>

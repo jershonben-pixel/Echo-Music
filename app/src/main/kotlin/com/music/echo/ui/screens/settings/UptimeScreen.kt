@@ -53,7 +53,7 @@ fun UptimeScreen(
 ) {
   val client = remember { OkHttpClient() }
   val musicServices = remember {
-    mutableStateListOf(ServiceStatus("YouTube Music", { "https://music.youtube.com" }))
+    mutableStateListOf(ServiceStatus("capuchicaja musical Music", { "https://music.youtube.com" }))
   }
 
   val canvasServices = remember {

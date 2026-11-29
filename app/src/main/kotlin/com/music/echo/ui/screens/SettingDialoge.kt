@@ -206,7 +206,7 @@ fun SettingDialoge(
                 }
               ),
               Material3SettingsItem(
-                title = { Text("YouTube Music Sync") },
+                title = { Text("capuchicaja musical Music Sync") },
                 icon = painterResource(R.drawable.cached),
                 trailingContent = {
                   Switch(

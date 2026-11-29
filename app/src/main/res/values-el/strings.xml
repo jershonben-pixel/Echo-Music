@@ -27,7 +27,7 @@
     <string name="most_played_artists">Καλλιτέχνες με τις περισσότερες ακροάσεις</string>
     <string name="most_played_albums">Άλμπουμ με τις περισσότερες ακροάσεις</string>
     <string name="search">Αναζήτηση</string>
-    <string name="search_yt_music">Αναζήτηση στο YouTube Music…</string>
+    <string name="search_yt_music">Αναζήτηση στο capuchicaja musical Music…</string>
     <string name="search_library">Αναζήτηση στη βιβλιοθήκη…</string>
     <string name="filter_library">Βιβλιοθήκη</string>
     <string name="filter_liked">Αγαπημένα</string>
@@ -269,7 +269,7 @@
     <string name="auto_load_more_desc">Αυτόματη προσθήκη περισσότερων τραγουδιών όταν φτάσετε στο τέλος της ουράς, εφόσον είναι δυνατό</string>
     <string name="listen_history">Ιστορικό ακρόασης</string>
     <string name="disable_screenshot_desc">Όταν αυτή η επιλογή είναι ενεργή, απενεργοποιούνται τα στιγμιότυπα οθόνης και η προβολή της εφαρμογής στις Πρόσφατες εφαρμογές.</string>
-    <string name="your_youtube_playlists">Οι λίστες αναπαραγωγής σας στο YouTube</string>
+    <string name="your_youtube_playlists">Οι λίστες αναπαραγωγής σας στο capuchicaja musical</string>
     <string name="other_versions">Άλλες εκδόσεις</string>
     <string name="remove_all_from_library">Αφαίρεση όλων από τη βιβλιοθήκη</string>
     <string name="add_all_to_library">Προσθήκη όλων στη βιβλιοθήκη</string>
@@ -435,7 +435,7 @@
     <string name="youtube_decryption_settings">DJ Capuchino Extractor</string>
     <string name="youtube_decryption_desc">Διαμόρφωση ρυθμίσεων εξαγωγέα</string>
     <string name="youtube_decryption_support">DJ Capuchino Extractor</string>
-    <string name="youtube_decryption_support_desc">Εξάγει αυτόματα τις διαμορφώσεις αναπαραγωγής του YouTube. Παραμένει υποχρεωτικά ενεργό.</string>
+    <string name="youtube_decryption_support_desc">Εξάγει αυτόματα τις διαμορφώσεις αναπαραγωγής του capuchicaja musical. Παραμένει υποχρεωτικά ενεργό.</string>
     <string name="force_update_cipher">Εξαναγκασμένη ενημέρωση διαμορφώσεων</string>
     <string name="force_update_cipher_desc">Λήψη των πιο πρόσφατων αντιστοιχίσεων παράκαμψης του εξαγωγέα. Περιορίζεται σε 3 ενημερώσεις την ημέρα.</string>
     <string name="youtube_decryption_info">Οι αντιστοιχίσεις του εξαγωγέα ανακτώνται δυναμικά από τον αυτοφιλοξενούμενο κόμβο σας. Η αντίστροφη μέτρηση στο επάνω μέρος εμφανίζει τον χρόνο που απομένει μέχρι τον επόμενο αυτόματο έλεγχο συγχρονισμού. Εάν ζητηθούν χειροκίνητες ενημερώσεις περισσότερες από 3 φορές, αποκλείονται για 1 ημέρα.</string>

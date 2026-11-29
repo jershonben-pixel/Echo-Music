@@ -36,7 +36,7 @@
     <string name="sync_playlist">Çalma listesini senkronize et</string>
     <string name="sync_disabled">Senkronizasyon devre dışı</string>
     <string name="elements_selected">%1$d Öğe seçildi</string>
-    <string name="allows_for_sync_witch_youtube">Not: Bu, YouTube Music ile senkronizasyona izin verir. Sonradan DEĞİŞTİRİLEMEZ.</string>
+    <string name="allows_for_sync_witch_youtube">Not: Bu, capuchicaja musical Music ile senkronizasyona izin verir. Sonradan DEĞİŞTİRİLEMEZ.</string>
     <string name="generating_image">Görüntü oluşturuluyor</string>
     <string name="please_wait">Lütfen bekleyin</string>
     <string name="cancel">İptal</string>
@@ -72,7 +72,7 @@
     <string name="download_in_progress_desc">İndirme işlemi devam ediyor</string>
     <string name="share_playlist_desc">Bu çalma listesini başkalarıyla paylaş</string>
     <string name="delete_playlist_desc">Bu çalma listesini kalıcı olarak sil</string>
-    <string name="sync_playlist_desc">Oynatma listesini YouTube Music ile senkronize et</string>
+    <string name="sync_playlist_desc">Oynatma listesini capuchicaja musical Music ile senkronize et</string>
     <string name="copy_link">Bağlantıyı kopyala</string>
     <string name="select">Tümünü seç</string>
     <string name="like_all">Tümünü beğen</string>
@@ -175,13 +175,13 @@
     <string name="token_hidden">Tokeni göstermek için dokunun</string>
     <string name="token_shown">Kopyalamak veya düzenlemek için tekrar dokunun</string>
     <string name="token_adv_login_description">Bu, GELİŞMİŞ bir giriş yöntemidir. Web portalına alternatif olarak, giriş tokeninizi buraya doğrudan girebilir veya güncelleyebilirsiniz. Örneğin, bu, birden fazla cihazda girişi hızlandırabilir. Lütfen, uygulamanın ayrıştıramadığı geçersiz token formatlarının kabul edilmeyeceğini unutmayın</string>
-    <string name="ytm_sync">YouTube Music hesabınızla otomatik olarak senkronize et</string>
+    <string name="ytm_sync">capuchicaja musical Music hesabınızla otomatik olarak senkronize et</string>
     <string name="yt_sync">Hesapla otomatik olarak senkronize et</string>
     <string name="more_content">Daha fazla içerik</string>
     
     <!-- Playlist cover edit -->
     <string name="edit_playlist_cover">Çalma listesi kapağını düzenle</string>
-    <string name="edit_playlist_cover_note">Not: Çalma listesi kapağını değiştirmek için hesabınızın bir telefon numarasına bağlı olması ve YouTube Music\'te doğrulanmış olması gerekir.</string>
+    <string name="edit_playlist_cover_note">Not: Çalma listesi kapağını değiştirmek için hesabınızın bir telefon numarasına bağlı olması ve capuchicaja musical Music\'te doğrulanmış olması gerekir.</string>
     <string name="edit_playlist_cover_note_wait">Bir resim seçtikten sonra lütfen yeni kapağın çalma listenizde görünmesi için bir süre bekleyin.</string>
     <string name="choose_from_library">Kütüphaneden seç</string>
     <string name="remove_custom_image">Özelleştirilmiş görseli sil</string>
@@ -235,8 +235,8 @@
 
     <string name="disable">Devre dışı bırak</string>
 
-    <string name="pause_remote_listen_history">YouTube Music ile dinleme geçmişini paylaşmayı duraklat</string>
-    <string name="not_logged_in_youtube">YouTube\'a giriş yapılmadı</string>
+    <string name="pause_remote_listen_history">capuchicaja musical Music ile dinleme geçmişini paylaşmayı duraklat</string>
+    <string name="not_logged_in_youtube">capuchicaja musical\'a giriş yapılmadı</string>
 
     <string name="default_links">Desteklenen bağlantıları aç</string>
     <string name="open_app_settings_error">Uygulama ayarları açılamadı</string>
@@ -353,7 +353,7 @@
     <string name="scrobble_delay_percent">Scrobble gecikme yüzdesi</string>
     <string name="scrobble_delay_minutes">Scrobble gecikme dakikaları</string>
     <string name="hide_video_songs">Video şarkılarını gizle</string>
-    <string name="hide_youtube_shorts">YouTube Shorts\'u gizle</string>
+    <string name="hide_youtube_shorts">capuchicaja musical Shorts\'u gizle</string>
 
     <string name="details_desc">Şarkının bilgilerini görüntüle</string>
     <string name="edit_desc">Başlığı veya sanatçıyı değiştirme</string>
@@ -363,7 +363,7 @@
     <string name="add_to_library_desc">Kitaplığınıza kaydedin</string>
     <string name="download_desc">Çevrimdışı oynatma için kullanılabilir hale getir</string>
     <string name="add_to_playlist_desc">Oynatma listelerinizden birine ekleyin</string>
-    <string name="refetch_desc">YouTube Music\'ten en son meta verileri alın</string>
+    <string name="refetch_desc">capuchicaja musical Music\'ten en son meta verileri alın</string>
     <string name="share_desc">Bu öğenin bağlantısını paylaşın</string>
     <string name="delete_desc">Bu öğeyi kalıcı olarak kaldır</string>
     <string name="advanced_desc">Şarkının temposunu ve perdesini değiştirin</string>
@@ -460,7 +460,7 @@
     <string name="casting_to">%s cihazına yansıtılıyor</string>
     <string name="progress_percent">İlerleme %s%%</string>
     <string name="listening_to_echomusic">DJ Capuchino Music dinleniyor</string>
-    <string name="listen_on_youtube_music">YouTube Music\'te dinle</string>
+    <string name="listen_on_youtube_music">capuchicaja musical Music\'te dinle</string>
     <string name="visit_echomusic">DJ Capuchino Music\'i ziyaret et</string>
     <string name="open">Aç</string>
     <string name="failed_to_create_image">Görsel oluşturulamadı: %s</string>
@@ -501,7 +501,7 @@
     <!-- Decryption Library Settings -->
     <string name="decryption_library">Şifre çözme kütüphanesi</string>
     <string name="decryption_library_newpipe">NewPipe Extractor (Resmi)</string>
-    <string name="decryption_library_newpipe_desc">Resmi TeamNewPipe kütüphanesi. YouTube\'daki değişikliklere en güncel şekilde uyum sağlar. Varsayılan olarak önerilir.Başarısız olması durumunda otomatik olarak PipePipe API\'sine geri dönüş yapılır.</string>
+    <string name="decryption_library_newpipe_desc">Resmi TeamNewPipe kütüphanesi. capuchicaja musical\'daki değişikliklere en güncel şekilde uyum sağlar. Varsayılan olarak önerilir.Başarısız olması durumunda otomatik olarak PipePipe API\'sine geri dönüş yapılır.</string>
     <string name="decryption_library_pipepipe_api">PipePipe API\'si</string>
     <string name="decryption_library_pipepipe_api_desc">MetroExtractor kullanarak API tabanlı şifre çözme. Daha hızlıdır ancak harici bir API\'ye bağlıdır. Başarısız olması durumunda otomatik olarak NewPipe\'a geri döner.</string>
 

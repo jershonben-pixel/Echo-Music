@@ -7,7 +7,7 @@
     <string name="account">الحساب</string>
     <string name="quick_picks">اختيارات سريعة</string>
     <string name="forgotten_favorites">المفضلات المنسية</string>
-    <string name="your_youtube_playlists">قوائم تشغيلك على YouTube</string>
+    <string name="your_youtube_playlists">قوائم تشغيلك على capuchicaja musical</string>
     <string name="similar_to">مشابه لـ</string>
     <string name="new_release_albums">ألبومات صدرت حديثًا</string>
     <string name="today">اليوم</string>
@@ -15,7 +15,7 @@
     <string name="last_week">الأسبوع الماضي</string>
     <string name="most_played_artists">الفنانون الأكثر تشغيلًا</string>
     <string name="most_played_albums">الألبومات الأكثر تشغيلًا</string>
-    <string name="search_yt_music">البحث في YouTube Music…</string>
+    <string name="search_yt_music">البحث في capuchicaja musical Music…</string>
     <string name="search_library">البحث في المكتبة…</string>
     <string name="filter_liked">المُعجب بها</string>
     <string name="filter_downloaded">تم تنزيلها</string>
@@ -475,7 +475,7 @@
     <string name="youtube_decryption_settings">مستخرج Echo</string>
     <string name="youtube_decryption_desc">تهيئة إعدادات المستخرج</string>
     <string name="youtube_decryption_support">مستخرج Echo</string>
-    <string name="youtube_decryption_support_desc">يستخرج إعدادات تشغيل YouTube تلقائيًا. هذا الخيار مثبت على وضع التفعيل.</string>
+    <string name="youtube_decryption_support_desc">يستخرج إعدادات تشغيل capuchicaja musical تلقائيًا. هذا الخيار مثبت على وضع التفعيل.</string>
     <string name="force_update_cipher">فرض تحديث الإعدادات</string>
     <string name="force_update_cipher_desc">تنزيل أحدث تعيينات التجاوز للمستخرج. يقتصر على ثلاثة تحديثات يوميًا.</string>
     <string name="youtube_decryption_info">تُجلب تعيينات المستخرج ديناميكيًا من عقدتك المستضافة ذاتيًا. يعرض العد التنازلي في الأعلى الوقت المتبقي حتى فحص المزامنة التلقائي التالي. إذا طُلبت التحديثات اليدوية أكثر من ثلاث مرات، فسيتم حظرها لمدة يوم واحد.</string>

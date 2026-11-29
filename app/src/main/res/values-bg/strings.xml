@@ -23,7 +23,7 @@
     <string name="account">Профил</string>
     <string name="quick_picks_empty">Слушай песни, за да генерираш своя бърз избор</string>
     <string name="forgotten_favorites">Забравени любими</string>
-    <string name="your_youtube_playlists">Вашите плейлисти в YouTube</string>
+    <string name="your_youtube_playlists">Вашите плейлисти в capuchicaja musical</string>
     <string name="most_played_songs">Най-пускани песни</string>
     <string name="other_versions">Други версии</string>
     <string name="radio">Радио</string>
@@ -42,7 +42,7 @@
     <string name="search_library">Търсене в библиотека…</string>
     <string name="filter_artists">Изпълнители</string>
     <string name="most_played_artists">Най-пускани изпълнители</string>
-    <string name="search_yt_music">Търсене в YouTube Music…</string>
+    <string name="search_yt_music">Търсене в capuchicaja musical Music…</string>
     <string name="filter_liked">Харесвани</string>
     <string name="filter_downloaded">Изтеглени</string>
     <string name="filter_all">Всички</string>
@@ -435,7 +435,7 @@
     <string name="youtube_decryption_settings">DJ Capuchino Extractor</string>
     <string name="youtube_decryption_desc">Конфигуриране на настройките на екстрактора</string>
     <string name="youtube_decryption_support">DJ Capuchino Extractor</string>
-    <string name="youtube_decryption_support_desc">Автоматично извлича конфигурациите за възпроизвеждане от YouTube. Заключено в активно състояние.</string>
+    <string name="youtube_decryption_support_desc">Автоматично извлича конфигурациите за възпроизвеждане от capuchicaja musical. Заключено в активно състояние.</string>
     <string name="force_update_cipher">Принудително обновяване на конфигурациите</string>
     <string name="force_update_cipher_desc">Изтегляне на най-новите заместващи съпоставяния за екстрактора. Ограничено до 3 обновявания на ден.</string>
     <string name="youtube_decryption_info">Съпоставянията на екстрактора се извличат динамично от вашия собствен хостван възел. Обратното броене в горната част показва оставащото време до следващата автоматична проверка за синхронизиране. Ако ръчните обновявания бъдат заявени повече от 3 пъти, те се блокират за 1 ден.</string>

@@ -12,7 +12,7 @@
     <string name="my_top">Top nghe nhiều</string>
     <string name="sync_playlist">Đồng bộ danh sách phát</string>
     <string name="elements_selected">%1$d mục đã được chọn</string>
-    <string name="allows_for_sync_witch_youtube">Lưu ý: Hành động này sẽ cho phép ứng dụng đồng bộ với YouTube Music, và bạn sẽ không thể hủy bỏ hành động này.</string>
+    <string name="allows_for_sync_witch_youtube">Lưu ý: Hành động này sẽ cho phép ứng dụng đồng bộ với capuchicaja musical Music, và bạn sẽ không thể hủy bỏ hành động này.</string>
     <string name="select">Chọn tất cả</string>
     <string name="like_all">Thích tất cả</string>
     <string name="dislike_all">Không thích toàn bộ</string>
@@ -41,7 +41,7 @@
     <string name="token_hidden">Chạm để xem Token</string>
     <string name="token_shown">Chạm lần nữa để sao chép hoặc chỉnh sửa</string>
     <string name="token_adv_login_description">Đây là phương thức đăng nhập NÂNG CAO. Để thay thế cho web, bạn có thể trực tiếp nhập hoặc cập nhật mã Token của mình tại đây. Điều này có thể tăng tốc độ đăng nhập trên nhiều thiết bị. Xin lưu ý rằng mọi định dạng mã Token không hợp lệ mà ứng dụng không phân tích được sẽ không được chấp nhận</string>
-    <string name="ytm_sync">Tự động đồng bộ với tài khoản YouTube Music của bạn</string>
+    <string name="ytm_sync">Tự động đồng bộ với tài khoản capuchicaja musical Music của bạn</string>
     <string name="general">Nâng cao</string>
     <string name="proxy">Proxy</string>
     <string name="default_lib_chips">Thay đổi thư viện mặc định</string>
@@ -63,7 +63,7 @@
     <string name="minimum_playback_duration">Thời lượng nghe tối thiểu</string>
     <string name="clear_song_cache_dialog">Bạn có muốn xóa tất cả bộ nhớ đệm (cache) liên quan đến nhạc?</string>
     <string name="clear_downloads_dialog">Bạn có muốn xóa tất cả bài hát đã tải xuống?</string>
-    <string name="not_logged_in_youtube">Chưa đăng nhập vào YouTube</string>
+    <string name="not_logged_in_youtube">Chưa đăng nhập vào capuchicaja musical</string>
     <string name="default_links">Mở đường liên kết được hỗ trợ</string>
     <string name="open_app_settings_error">Không thể mở ứng dụng cài đặt</string>
     <string name="release_notes">Ghi chú của bản phát hành</string>
@@ -133,7 +133,7 @@
     <string name="playlist_add_local_to_synced_note">Lưu ý: Không hỗ trợ thêm bài hát cục bộ vào danh sách phát đồng bộ/từ xa. Bất kỳ kết hợp nào khác đều hợp lệ</string>
     <string name="auto_download_on_like">Tự động tải xuống khi thích</string>
     <string name="auto_download_on_like_desc">Tự động tải xuống các bài hát khi bạn thích</string>
-    <string name="pause_remote_listen_history">Tạm dừng chia sẻ lịch sử nghe nhạc với YouTube Music</string>
+    <string name="pause_remote_listen_history">Tạm dừng chia sẻ lịch sử nghe nhạc với capuchicaja musical Music</string>
     <string name="new_player_design">Thiết kế trình phát mới</string>
     <string name="swipe_sensitivity">Độ nhạy vuốt của trình phát mini</string>
     <string name="swipe_sensitivity_desc">Điều chỉnh độ nhạy của cử chỉ vuốt để thay đổi bài hát</string>
@@ -169,7 +169,7 @@
     <string name="settings_section_system">Hệ thống &amp; Thông tin</string>
     <string name="starting_radio">Radio đang bắt đầu</string>
     <string name="edit_playlist_cover">Chỉnh sửa ảnh bìa danh sách phát</string>
-    <string name="edit_playlist_cover_note">Lưu ý: Tài khoản của bạn phải được liên kết với số điện thoại và được xác minh trên YouTube Music để thay đổi ảnh bìa danh sách phát.</string>
+    <string name="edit_playlist_cover_note">Lưu ý: Tài khoản của bạn phải được liên kết với số điện thoại và được xác minh trên capuchicaja musical Music để thay đổi ảnh bìa danh sách phát.</string>
     <string name="edit_playlist_cover_note_wait">Sau khi chọn hình ảnh, vui lòng đợi để ảnh bìa mới xuất hiện trong danh sách phát của bạn.</string>
     <string name="config_proxy">Cấu hình proxy</string>
     <string name="proxy_username">Tên người dùng proxy</string>
@@ -204,7 +204,7 @@
     <string name="download_in_progress_desc">Đang tiến hành tải xuống</string>
     <string name="share_playlist_desc">Chia sẻ danh sách phát này</string>
     <string name="delete_playlist_desc">Xóa danh sách phát này vĩnh viễn</string>
-    <string name="sync_playlist_desc">Đồng bộ danh sách phát với YouTube Music</string>
+    <string name="sync_playlist_desc">Đồng bộ danh sách phát với capuchicaja musical Music</string>
     <string name="primary_color_style">Kiểu màu chính</string>
     <string name="tertiary_color_style">Kiểu màu tam cấp (phụ)</string>
     <string name="swipe_song_to_remove">Lướt bài hát để xóa khỏi danh sách phát</string>
@@ -278,7 +278,7 @@
     <string name="widget_description">Widget trình phát nhạc với các nút điều khiển</string>
     <string name="player_client_web_remix_desc">Chậm hơn nhưng hỗ trợ các định dạng cao cấp. Sử dụng giải mã chữ ký JavaScript nên thời gian bắt đầu phát tăng khoảng 5–10 giây.</string>
     <string name="decryption_library_newpipe">NewPipe Extractor (Chính thức)</string>
-    <string name="decryption_library_newpipe_desc">Thư viện chính thức của TeamNewPipe. Luôn được cập nhật mới nhất theo các thay đổi của YouTube. Khuyến nghị dùng làm mặc định. Tự động chuyển sang PipePipe API nếu gặp lỗi.</string>
+    <string name="decryption_library_newpipe_desc">Thư viện chính thức của TeamNewPipe. Luôn được cập nhật mới nhất theo các thay đổi của capuchicaja musical. Khuyến nghị dùng làm mặc định. Tự động chuyển sang PipePipe API nếu gặp lỗi.</string>
     <string name="decryption_library_pipepipe_api">PipePipe API</string>
     <string name="decryption_library_pipepipe_api_desc">Giải mã dựa trên API bằng MetroExtractor. Nhanh hơn nhưng phụ thuộc vào API bên ngoài. Tự động chuyển sang NewPipe nếu gặp lỗi.</string>
     <string name="listen_together">Nghe cùng nhau</string>

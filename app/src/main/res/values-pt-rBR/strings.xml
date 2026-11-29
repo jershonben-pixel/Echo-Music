@@ -25,7 +25,7 @@
     <string name="most_played_artists">Artistas mais tocados</string>
     <string name="most_played_albums">Álbuns mais tocados</string>
     <string name="search">Pesquisar</string>
-    <string name="search_yt_music">Pesquisar no YouTube Music…</string>
+    <string name="search_yt_music">Pesquisar no capuchicaja musical Music…</string>
     <string name="search_library">Pesquisar na biblioteca…</string>
     <string name="filter_library">Biblioteca</string>
     <string name="filter_liked">Favoritos</string>
@@ -253,7 +253,7 @@
     <string name="player_slider_style">Estilo do controle deslizante do tocador</string>
     <string name="default_">Padrão</string>
     <string name="squiggly">Cobrinha</string>
-    <string name="your_youtube_playlists">Suas listas do YouTube</string>
+    <string name="your_youtube_playlists">Suas listas do capuchicaja musical</string>
     <string name="action_like_all">Favoritar tudo</string>
     <string name="action_remove_like_all">Remover todos os favoritos</string>
     <string name="grid_cell_size">Tamanho da célula da grade</string>
@@ -446,7 +446,7 @@
     <string name="youtube_decryption_settings">DJ Capuchino Extractor</string>
     <string name="youtube_decryption_desc">Configure as opções do extrator</string>
     <string name="youtube_decryption_support">DJ Capuchino Extractor</string>
-    <string name="youtube_decryption_support_desc">Extrai automaticamente as configurações de reprodução do YouTube. Esta opção permanece sempre ativa.</string>
+    <string name="youtube_decryption_support_desc">Extrai automaticamente as configurações de reprodução do capuchicaja musical. Esta opção permanece sempre ativa.</string>
     <string name="force_update_cipher">Forçar atualização das configurações</string>
     <string name="force_update_cipher_desc">Baixe os mapeamentos de substituição mais recentes do extrator. Limitado a 3 atualizações por dia.</string>
     <string name="youtube_decryption_info">Os mapeamentos do extrator são obtidos dinamicamente do seu nó auto-hospedado. A contagem regressiva na parte superior exibe o tempo restante até a próxima verificação automática de sincronização. Se as atualizações manuais forem solicitadas mais de 3 vezes, elas serão bloqueadas por 1 dia.</string>

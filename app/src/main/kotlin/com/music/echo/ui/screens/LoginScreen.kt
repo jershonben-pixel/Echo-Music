@@ -138,7 +138,7 @@ fun LoginScreen(navController: NavController) {
           Timber.e(error, "Login: Authentication validation failed, saving fallback and returning")
           val newAccount =
             AccountData(
-              name = accountName.ifBlank { "YouTube Music" },
+              name = accountName.ifBlank { "capuchicaja musical Music" },
               email = accountEmail,
               channelHandle = accountChannelHandle,
               cookie = innerTubeCookie,

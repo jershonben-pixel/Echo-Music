@@ -25,7 +25,7 @@
     <string name="most_played_songs">Самыя праслухоўваныя песні</string>
     <string name="most_played_artists">Самыя праслухоўваныя выканаўцы</string>
     <string name="search">Пошук</string>
-    <string name="search_yt_music">Пошук у YouTube Music…</string>
+    <string name="search_yt_music">Пошук у capuchicaja musical Music…</string>
     <string name="search_library">Пошук у бібліятэцы…</string>
     <string name="filter_all">Усё</string>
     <string name="filter_songs">Песні</string>
@@ -390,7 +390,7 @@
     <!-- Also missing from your file: forgotten_favorites, keep_listening, your_youtube_playlists, similar_to -->
     <string name="forgotten_favorites">Забытае ўпадабанае</string>
     <string name="keep_listening">Працягвайце слухаць</string>
-    <string name="your_youtube_playlists">Вашы плэй-лісты YouTube</string>
+    <string name="your_youtube_playlists">Вашы плэй-лісты capuchicaja musical</string>
     <string name="similar_to">Падобнае да</string>
     <string name="export_directory_unavailable">Не ўдалося атрымаць доступ да каталога экспарту на гэтай прыладзе. Задайце яго ўручную.</string>
     <string name="loading">Загрузка</string>
@@ -460,7 +460,7 @@
     <string name="youtube_decryption_settings">DJ Capuchino Extractor</string>
     <string name="youtube_decryption_desc">Наладзіць параметры экстрактара</string>
     <string name="youtube_decryption_support">DJ Capuchino Extractor</string>
-    <string name="youtube_decryption_support_desc">Аўтаматычна здабывае канфігурацыі прайгравання YouTube. Заўсёды ўключана.</string>
+    <string name="youtube_decryption_support_desc">Аўтаматычна здабывае канфігурацыі прайгравання capuchicaja musical. Заўсёды ўключана.</string>
     <string name="force_update_cipher">Прымусова абнавіць канфігурацыі</string>
     <string name="force_update_cipher_desc">Спампаваць найноўшыя перавызначэнні адпаведнасцей экстрактара. Не больш за 3 абнаўленні на дзень.</string>
     <string name="youtube_decryption_info">Адпаведнасці экстрактара дынамічна атрымліваюцца з вашага ўласнага вузла. Таймер уверсе паказвае час да наступнай аўтаматычнай праверкі сінхранізацыі. Калі запытаць ручное абнаўленне больш за 3 разы, яно будзе заблакіравана на адзін дзень.</string>

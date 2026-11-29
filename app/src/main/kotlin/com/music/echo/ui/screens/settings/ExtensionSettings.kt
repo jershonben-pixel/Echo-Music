@@ -113,7 +113,7 @@ fun ExtensionSettingsScreen(
             items = listOf(
                 Material3SettingsItem(
                     title = { Text("Prefer Extension Audio") },
-                    description = { Text("Search extensions before YouTube Music") },
+                    description = { Text("Search extensions before capuchicaja musical Music") },
                     icon = painterResource(R.drawable.extension),
                     trailingContent = {
                         Switch(

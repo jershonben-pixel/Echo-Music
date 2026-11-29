@@ -24,7 +24,7 @@
     <string name="most_played_artists">Legtöbbet játszott előadók</string>
     <string name="most_played_albums">Legtöbbet játszott albumok</string>
     <string name="search">Keresés</string>
-    <string name="search_yt_music">Keresés a YouTube Musicban…</string>
+    <string name="search_yt_music">Keresés a capuchicaja musical Musicban…</string>
     <string name="search_library">Keresés a könyvtárban…</string>
     <string name="filter_library">Könyvtár</string>
     <string name="filter_liked">Kedvelt</string>
@@ -231,7 +231,7 @@
     <string name="remove_download_playlist_confirm">Biztosan eltávolítod a(z) „%s” lejátszási lista összes dalát a letöltött dalok közül?</string>
     <string name="delete_playlist_confirm">Biztosan törlöd a(z) „%s” lejátszási listát?</string>
     <string name="remove_all_from_library">Összes eltávolítása a könyvtárból</string>
-    <string name="your_youtube_playlists">Saját YouTube-lejátszási listák</string>
+    <string name="your_youtube_playlists">Saját capuchicaja musical-lejátszási listák</string>
     <string name="add_all_to_library">Összes hozzáadása a könyvtárhoz</string>
     <string name="remove_from_playlist">Eltávolítás a lejátszási listáról</string>
     <string name="remove_from_queue">Eltávolítás a lejátszási sorból</string>
@@ -435,7 +435,7 @@
     <string name="youtube_decryption_settings">DJ Capuchino Extractor</string>
     <string name="youtube_decryption_desc">A kinyerő beállításainak konfigurálása</string>
     <string name="youtube_decryption_support">DJ Capuchino Extractor</string>
-    <string name="youtube_decryption_support_desc">Automatikusan kinyeri a YouTube lejátszási konfigurációit. Mindig aktív.</string>
+    <string name="youtube_decryption_support_desc">Automatikusan kinyeri a capuchicaja musical lejátszási konfigurációit. Mindig aktív.</string>
     <string name="force_update_cipher">Konfigurációk kényszerített frissítése</string>
     <string name="force_update_cipher_desc">A kinyerő legújabb felülírási leképezéseinek letöltése. Naponta legfeljebb 3 frissítés engedélyezett.</string>
     <string name="youtube_decryption_info">A kinyerő leképezései dinamikusan töltődnek le a saját üzemeltetésű csomópontodról. A felül látható visszaszámláló a következő automatikus szinkronizálási ellenőrzésig hátralévő időt mutatja. Ha háromnál több kézi frissítést kérsz, a frissítések egy napra letiltásra kerülnek.</string>

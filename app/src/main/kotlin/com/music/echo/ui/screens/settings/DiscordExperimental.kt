@@ -44,7 +44,7 @@ fun DiscordExperimental(navController: NavController) {
   val (button1Label, onButton1LabelChange) =
     rememberPreference(
       key = DiscordActivityButton1LabelKey,
-      defaultValue = "Listen on YouTube Music",
+      defaultValue = "Listen on capuchicaja musical Music",
     )
   val (button1Enabled, onButton1EnabledChange) =
     rememberPreference(

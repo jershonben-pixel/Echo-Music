@@ -19,7 +19,7 @@
     <string name="quick_picks_empty">Počúvajte skladby a vygenerujte si rýchle tipy</string>
     <string name="forgotten_favorites">Zabudnuté obľúbené</string>
     <string name="keep_listening">Počúvať ďalej</string>
-    <string name="your_youtube_playlists">Vaše playlisty na YouTube</string>
+    <string name="your_youtube_playlists">Vaše playlisty na capuchicaja musical</string>
     <string name="similar_to">Podobné ako</string>
     <string name="new_release_albums">Nové vydania albumov</string>
     <string name="today">Dnes</string>
@@ -30,7 +30,7 @@
     <string name="most_played_artists">Najhranejší interpreti</string>
     <string name="most_played_albums">Najprehrávanejšie albumy</string>
     <string name="search">Hľadať</string>
-    <string name="search_yt_music">Vyhľadávať YouTube Music…</string>
+    <string name="search_yt_music">Vyhľadávať capuchicaja musical Music…</string>
     <string name="search_library">Hľadať v knižnici…</string>
     <string name="filter_library">Knižnica</string>
     <string name="filter_liked">Obľúbené</string>
@@ -456,7 +456,7 @@
     <string name="youtube_decryption_settings">DJ Capuchino Extractor</string>
     <string name="youtube_decryption_desc">Konfigurovať nastavenia extraktora</string>
     <string name="youtube_decryption_support">DJ Capuchino Extractor</string>
-    <string name="youtube_decryption_support_desc">Automaticky extrahuje konfigurácie prehrávania služby YouTube. Trvalo nastavené ako aktívne.</string>
+    <string name="youtube_decryption_support_desc">Automaticky extrahuje konfigurácie prehrávania služby capuchicaja musical. Trvalo nastavené ako aktívne.</string>
     <string name="force_update_cipher">Vynútiť aktualizáciu konfigurácií</string>
     <string name="force_update_cipher_desc">Stiahnuť najnovšie mapovania prepísania extraktora. Limit je 3 aktualizácie za deň.</string>
     <string name="youtube_decryption_info">Mapovania extraktora sa dynamicky získavajú z vášho vlastného hostovaného uzla. Odpočítavanie v hornej časti zobrazuje čas zostávajúci do ďalšej automatickej kontroly synchronizácie. Ak o manuálnu aktualizáciu požiadate viac ako trikrát, aktualizácie sa zablokujú na 1 deň.</string>

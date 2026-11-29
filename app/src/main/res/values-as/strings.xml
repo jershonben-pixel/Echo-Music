@@ -19,7 +19,7 @@
     <string name="quick_picks_empty">আপোনাৰ দ্ৰুত বাছনি তৈয়াৰ কৰিবলৈ গীত শুনক</string>
     <string name="forgotten_favorites">পাহৰি যোৱা প্ৰিয়সমূহ</string>
     <string name="keep_listening">শুনি থাকক</string>
-    <string name="your_youtube_playlists">আপোনাৰ YouTube প্লেলিষ্টসমূহ</string>
+    <string name="your_youtube_playlists">আপোনাৰ capuchicaja musical প্লেলিষ্টসমূহ</string>
     <string name="similar_to">ইয়াৰ সৈতে মিল থকা</string>
     <string name="new_release_albums">নতুনকৈ মুক্তি পোৱা এলবামসমূহ</string>
     <string name="today">আজি</string>
@@ -30,7 +30,7 @@
     <string name="most_played_artists">সৰ্বাধিক বজোৱা শিল্পীসকল</string>
     <string name="most_played_albums">সৰ্বাধিক বজোৱা এলবামসমূহ</string>
     <string name="search">সন্ধান</string>
-    <string name="search_yt_music">YouTube Music-ত সন্ধান কৰক…</string>
+    <string name="search_yt_music">capuchicaja musical Music-ত সন্ধান কৰক…</string>
     <string name="search_library">লাইব্ৰেৰীত সন্ধান কৰক…</string>
     <string name="filter_library">লাইব্ৰেৰী</string>
     <string name="filter_liked">পছন্দ কৰা</string>
@@ -426,7 +426,7 @@
     <string name="youtube_decryption_settings">DJ Capuchino Extractor</string>
     <string name="youtube_decryption_desc">এক্সট্ৰেক্টৰৰ ছেটিংছ বিন্যাস কৰক</string>
     <string name="youtube_decryption_support">DJ Capuchino Extractor</string>
-    <string name="youtube_decryption_support_desc">YouTube প্লেবেক বিন্যাসসমূহ স্বয়ংক্ৰিয়ভাৱে আহৰণ কৰে। সক্ৰিয় অৱস্থাত লক কৰা আছে।</string>
+    <string name="youtube_decryption_support_desc">capuchicaja musical প্লেবেক বিন্যাসসমূহ স্বয়ংক্ৰিয়ভাৱে আহৰণ কৰে। সক্ৰিয় অৱস্থাত লক কৰা আছে।</string>
     <string name="force_update_cipher">বিন্যাসসমূহ বলপূৰ্বক আপডেট কৰক</string>
     <string name="force_update_cipher_desc">এক্সট্ৰেক্টৰৰ শেহতীয়া অভাৰৰাইড মেপিংসমূহ ডাউনলোড কৰক। প্ৰতিদিনে ৩টা আপডেটত সীমাবদ্ধ।</string>
     <string name="youtube_decryption_info">এক্সট্ৰেক্টৰ মেপিংসমূহ আপোনাৰ স্ব-হ’ষ্ট কৰা ন’ডৰ পৰা গতিশীলভাৱে আহৰণ কৰা হয়। ওপৰৰ ওলোটা গণনাই পৰৱৰ্তী স্বয়ংক্ৰিয় সমলয় পৰীক্ষালৈ বাকী থকা সময় দেখুৱায়। ৩ বাৰতকৈ অধিক হাতেৰে আপডেটৰ অনুৰোধ কৰিলে সেইবোৰ ১ দিনৰ বাবে অৱৰোধ কৰা হয়।</string>

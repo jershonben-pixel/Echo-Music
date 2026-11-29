@@ -264,7 +264,7 @@ fun DiscordSettings(
   val (button1Label) =
     rememberPreference(
       key = DiscordActivityButton1LabelKey,
-      defaultValue = "Listen on YouTube Music",
+      defaultValue = "Listen on capuchicaja musical Music",
     )
   val (button1Enabled) =
     rememberPreference(
@@ -1170,7 +1170,7 @@ fun RichPresence(
   largeImageCustomUrl: String = "",
   smallImageType: String = "artist",
   smallImageCustomUrl: String = "",
-  button1Label: String = "Listen on YouTube Music",
+  button1Label: String = "Listen on capuchicaja musical Music",
   button1Enabled: Boolean = true,
   button1UrlSource: String = "songurl",
   button1CustomUrl: String = "",

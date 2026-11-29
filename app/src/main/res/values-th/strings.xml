@@ -18,7 +18,7 @@
     <string name="quick_picks_empty">ฟังเพลงเพื่อสร้างตัวเลือกเร็วของคุณ</string>
     <string name="forgotten_favorites">เพลงโปรดเก่า</string>
     <string name="keep_listening">ฟังต่อไป</string>
-    <string name="your_youtube_playlists">เพลย์ลิสต์ YouTube ของคุณ</string>
+    <string name="your_youtube_playlists">เพลย์ลิสต์ capuchicaja musical ของคุณ</string>
     <string name="similar_to">คล้ายกับ</string>
     <string name="new_release_albums">อัลบั้มที่ออกใหม่</string>
     <string name="today">วันนี้</string>
@@ -29,7 +29,7 @@
     <string name="most_played_artists">ศิลปินที่ฟังบ่อยที่สุด</string>
     <string name="most_played_albums">อัลบั้มที่ฟังบ่อยที่สุด</string>
     <string name="search">ค้นหา</string>
-    <string name="search_yt_music">ค้นหา YouTube Music…</string>
+    <string name="search_yt_music">ค้นหา capuchicaja musical Music…</string>
     <string name="search_library">ค้นหาคลังเพลง…</string>
     <string name="filter_library">คลังเพลง</string>
     <string name="filter_liked">เพลงที่ชอบ</string>
@@ -416,7 +416,7 @@
     <string name="youtube_decryption_settings">DJ Capuchino Extractor</string>
     <string name="youtube_decryption_desc">กำหนดค่าตัวแยกข้อมูล</string>
     <string name="youtube_decryption_support">DJ Capuchino Extractor</string>
-    <string name="youtube_decryption_support_desc">แยกการตั้งค่าการเล่น YouTube โดยอัตโนมัติ ล็อกไว้ที่ใช้งานอยู่เสมอ</string>
+    <string name="youtube_decryption_support_desc">แยกการตั้งค่าการเล่น capuchicaja musical โดยอัตโนมัติ ล็อกไว้ที่ใช้งานอยู่เสมอ</string>
     <string name="force_update_cipher">บังคับอัปเดตการตั้งค่า</string>
     <string name="force_update_cipher_desc">ดาวโหลดตัวแมปการแทนที่ตัวแยกข้อมูลล่าสุด จำกัดการอัปเดต 3 ครั้งต่อวัน</string>
     <string name="youtube_decryption_info">ตัวแมปตัวแยกข้อมูลจะถูกดึงข้อมูลแบบไดนามิกจากโหนดที่คุณโฮสต์เอง ตัวนับถอยหลังด้านบนแสดงเวลาที่เหลือจนถึงการตรวจสอบซิงค์อัตโนมัติครั้งถัดไป หากมีการขออัปเดตด้วยตนเองเกิน 3 ครั้ง จะถูกบล็อกเป็นเวลา 1 วัน</string>

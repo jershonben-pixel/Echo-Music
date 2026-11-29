@@ -24,7 +24,7 @@
     <string name="sync_playlist">Lejátszásilista szinkronizálása</string>
     <string name="sync_disabled">Szinkronizálás kikapcsolva</string>
     <string name="elements_selected">%1$d elem kijelölve</string>
-    <string name="allows_for_sync_witch_youtube">Figyelem: Ez lehetővé teszi a YouTube Music-al való szinkronizálást. Ez később NEM megváltoztatható.</string>
+    <string name="allows_for_sync_witch_youtube">Figyelem: Ez lehetővé teszi a capuchicaja musical Music-al való szinkronizálást. Ez később NEM megváltoztatható.</string>
     <string name="generating_image">Kép generálása</string>
     <string name="please_wait">Kérem várjon</string>
     <string name="cancel">Mégse</string>
@@ -120,8 +120,8 @@
     <string name="clear_image_cache_dialog">Biztosan ki akarja üríteni az összes gyorsítótárazott képét?</string>
     <string name="clear_downloads_dialog">Biztosan ki akarja üríteni az összes letöltést?</string>
     <string name="disable">Kikapcsol</string>
-    <string name="pause_remote_listen_history">A zenehallgatási előzmények megosztásának szüneteltetése YouTube Zenénél</string>
-    <string name="not_logged_in_youtube">Nincs bejelentkezve a YouTube-ba</string>
+    <string name="pause_remote_listen_history">A zenehallgatási előzmények megosztásának szüneteltetése capuchicaja musical Zenénél</string>
+    <string name="not_logged_in_youtube">Nincs bejelentkezve a capuchicaja musical-ba</string>
     <string name="default_links">Támogatott hivatkozások megnyitása</string>
     <string name="open_app_settings_error">Nem nyitható meg az app beállítás</string>
     <string name="release_notes">Változásnapló</string>
@@ -183,7 +183,7 @@
     <string name="download_in_progress_desc">Letöltés folyamatban</string>
     <string name="share_playlist_desc">Lejátszási lista megosztása</string>
     <string name="delete_playlist_desc">Lejátszási lista végleges törlése</string>
-    <string name="sync_playlist_desc">Lejátszási lista szinkronizálása a YouTube Music-kal</string>
+    <string name="sync_playlist_desc">Lejátszási lista szinkronizálása a capuchicaja musical Music-kal</string>
     <string name="primary_color_style">Elsődleges szín</string>
     <string name="tertiary_color_style">Harmadlagos szín</string>
     <string name="lyrics_glow_effect">Ragyogó dalszöveg</string>
@@ -194,7 +194,7 @@
     <string name="shuffle_playlist_first">Lejátszás keverve</string>
     <string name="shuffle_playlist_first_desc">Keveréskor először az eredeti lista/album dalait játssza le, majd a hasonló tartalmakat</string>
     <string name="show_wrapped_card">Wrapped kártya mutatása</string>
-    <string name="edit_playlist_cover_note">Megjegyzés: A lejátszási lista borítójának módosításához össze kell kapcsolnod a fiókodat egy telefonszámmal, és hitelesítened kell a YouTube Musicon.</string>
+    <string name="edit_playlist_cover_note">Megjegyzés: A lejátszási lista borítójának módosításához össze kell kapcsolnod a fiókodat egy telefonszámmal, és hitelesítened kell a capuchicaja musical Musicon.</string>
     <string name="edit_playlist_cover_note_wait">A kép kiválasztása után várj egy kicsit, amíg az új borító megjelenik a lejátszási listán.</string>
     <string name="choose_from_library">Választás a galériából</string>
     <string name="remove_custom_image">Egyedi kép eltávolítása</string>
@@ -272,7 +272,7 @@
     <string name="add_to_library_desc">Mentés a könyvtárba</string>
     <string name="download_desc">Offline lejátszás engedélyezése</string>
     <string name="add_to_playlist_desc">Hozzáadás lejátszási listához</string>
-    <string name="refetch_desc">Legújabb metaadat lekérése YouTube Music-ról</string>
+    <string name="refetch_desc">Legújabb metaadat lekérése capuchicaja musical Music-ról</string>
     <string name="share_desc">Link megosztása</string>
     <string name="delete_desc">Elem végleges eltávolítása</string>
     <string name="advanced_desc">Tempó és hangmagasság módosítása</string>

@@ -2367,7 +2367,7 @@ constructor(
       ?: browsableMediaItem(
         "${MusicService.YOUTUBE_PLAYLIST}/$playlistId",
         playlistId,
-        "YouTube Music",
+        "capuchicaja musical Music",
         null,
         MediaMetadata.MEDIA_TYPE_PLAYLIST,
         singleItemStyle = MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_GRID_ITEM,
@@ -2456,7 +2456,7 @@ constructor(
       if (isPodcast) {
         listOfNotNull(context.getString(R.string.podcast), author?.name).joinToString(" • ")
       } else {
-        author?.name ?: "YouTube Music"
+        author?.name ?: "capuchicaja musical Music"
       },
       thumbnail?.toUri(),
       MediaMetadata.MEDIA_TYPE_PLAYLIST,

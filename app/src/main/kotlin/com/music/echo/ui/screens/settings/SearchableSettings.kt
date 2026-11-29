@@ -2169,7 +2169,7 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
         ),
         SearchableSetting(
           "Prefer Extension Audio",
-          "Search extensions before YouTube Music",
+          "Search extensions before capuchicaja musical Music",
           "Extensions",
           "settings/extensions",
         ),
@@ -2505,7 +2505,7 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
         ),
         SearchableSetting(
           "Prefer Extension Audio",
-          "Search extensions before YouTube Music",
+          "Search extensions before capuchicaja musical Music",
           "Extensions",
           "settings/extensions",
         ),
