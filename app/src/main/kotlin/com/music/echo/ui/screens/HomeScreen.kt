@@ -41,6 +41,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -79,6 +80,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -442,6 +444,7 @@ fun HomeScreen(
   val database = LocalDatabase.current
   val playerConnection = LocalPlayerConnection.current ?: return
   val haptic = LocalHapticFeedback.current
+  val uriHandler = LocalUriHandler.current
 
   val isPlaying by playerConnection.isEffectivelyPlaying.collectAsState()
   val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
@@ -838,7 +841,15 @@ fun HomeScreen(
       ) {
         // No greeting header: Home opens on its filters, as YouTube Music does, with "Surprise me"
         // as the first of them.
-        item(key = "home_chips") {
+        item(key = "radio_garden") {
+      Button(
+        onClick = { uriHandler.openUri("https://radio.garden/") },
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+      ) {
+        Text("Radio Garden")
+      }
+    }
+    item(key = "home_chips") {
           ChipsRow(
             chips =
               homePage
