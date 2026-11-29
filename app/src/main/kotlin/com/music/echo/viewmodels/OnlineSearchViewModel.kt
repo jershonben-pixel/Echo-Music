@@ -13,6 +13,8 @@ import com.music.innertube.models.filterExplicit
 import com.music.innertube.models.filterVideoSongs
 import com.music.innertube.models.filterYoutubeShorts
 import com.music.innertube.pages.SearchSummaryPage
+import com.music.innertube.pages.SearchSummary
+import com.music.innertube.models.YTItem
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import echo.music.iad1tya.constants.HideExplicitKey
@@ -24,8 +26,16 @@ import echo.music.iad1tya.utils.get
 import echo.music.iad1tya.utils.reportException
 import java.net.URLDecoder
 import javax.inject.Inject
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+
+const val CAPUCHINERAS_SEARCH_TOKEN = "capuchineras_combined_search"
+const val CAPUCHINERAS_SEARCH_LABEL = "Éxitos Capuchineras"
+
+private val CAPUCHINERAS_SEARCH_QUERIES =
+  listOf("Jershon Zablov", "DJ Capuchino", "Moka Nenja")
 
 @HiltViewModel
 class OnlineSearchViewModel
@@ -44,6 +54,9 @@ constructor(
   val filter = MutableStateFlow<YouTube.SearchFilter?>(null)
   var summaryPage by mutableStateOf<SearchSummaryPage?>(null)
   val viewStateMap = mutableStateMapOf<String, ItemsPage?>()
+  private val isCapuchinerasSearch = query == CAPUCHINERAS_SEARCH_TOKEN
+  private val searchQueries =
+    if (isCapuchinerasSearch) CAPUCHINERAS_SEARCH_QUERIES else listOf(query)
 
   init {
     viewModelScope.launch {
@@ -53,45 +66,81 @@ constructor(
             val hideExplicit = context.dataStore.get(HideExplicitKey, false)
             val hideVideoSongs = context.dataStore.get(HideVideoSongsKey, false)
             val hideYoutubeShorts = context.dataStore.get(HideYoutubeShortsKey, false)
-            
+
             // No separate Addons section: a YouTube song plays from the addon when it has it,
             // so a second list of the same songs only made it look like the addon had to be
             // picked by hand.
-            YouTube.searchSummary(query)
-              .onSuccess {
-                summaryPage = it.filterExplicit(hideExplicit)
-                    .filterVideoSongs(hideVideoSongs)
-                    .filterYoutubeShorts(hideYoutubeShorts)
+            val searchResults =
+              searchQueries.map { searchQuery ->
+                async { YouTube.searchSummary(searchQuery) }
+              }.awaitAll()
+            val successfulPages =
+              searchResults.mapNotNull { result ->
+                result.onFailure { reportException(it) }.getOrNull()
               }
-              .onFailure { reportException(it) }
+            if (successfulPages.isNotEmpty()) {
+              val combinedPage =
+                if (isCapuchinerasSearch) combineSearchSummaryPages(successfulPages)
+                else successfulPages.single()
+              summaryPage =
+                combinedPage.filterExplicit(hideExplicit)
+                  .filterVideoSongs(hideVideoSongs)
+                  .filterYoutubeShorts(hideYoutubeShorts)
+            }
           }
         } else {
           if (viewStateMap[filter.value] == null) {
-            YouTube.search(query, filter)
-              .onSuccess { result ->
-                val hideExplicit = context.dataStore.get(HideExplicitKey, false)
-                val hideVideoSongs = context.dataStore.get(HideVideoSongsKey, false)
-                val hideYoutubeShorts = context.dataStore.get(HideYoutubeShortsKey, false)
-                viewStateMap[filter.value] =
-                  ItemsPage(
-                    result.items
-                      .distinctBy { it.id }
-                      .filterExplicit(
-                        hideExplicit,
-                      )
-                      .let { items ->
-                        if (filter.value == YouTube.SearchFilter.FILTER_VIDEO.value) items
-                        else items.filterVideoSongs(hideVideoSongs)
-                      }
-                      .filterYoutubeShorts(hideYoutubeShorts),
-                    result.continuation,
-                  )
+            val selectedFilter = filter
+            val searchResults =
+              searchQueries.map { searchQuery ->
+                async { YouTube.search(searchQuery, selectedFilter) }
+              }.awaitAll()
+            val successfulResults =
+              searchResults.mapNotNull { result ->
+                result.onFailure { reportException(it) }.getOrNull()
               }
-              .onFailure { reportException(it) }
+            if (successfulResults.isNotEmpty()) {
+              val hideExplicit = context.dataStore.get(HideExplicitKey, false)
+              val hideVideoSongs = context.dataStore.get(HideVideoSongsKey, false)
+              val hideYoutubeShorts = context.dataStore.get(HideYoutubeShortsKey, false)
+              viewStateMap[selectedFilter.value] =
+                ItemsPage(
+                  successfulResults
+                    .flatMap { it.items }
+                    .distinctBy { it.id }
+                    .filterExplicit(hideExplicit)
+                    .let { items ->
+                      if (selectedFilter.value == YouTube.SearchFilter.FILTER_VIDEO.value) items
+                      else items.filterVideoSongs(hideVideoSongs)
+                    }
+                    .filterYoutubeShorts(hideYoutubeShorts),
+                  if (isCapuchinerasSearch) null else successfulResults.single().continuation,
+                )
+            }
           }
         }
       }
     }
+  }
+
+  private fun combineSearchSummaryPages(pages: List<SearchSummaryPage>): SearchSummaryPage {
+    val seenItemIds = mutableSetOf<String>()
+    val summariesByTitle = linkedMapOf<String, MutableList<YTItem>>()
+
+    pages.forEach { page ->
+      page.summaries.forEach { summary ->
+        val uniqueItems = summary.items.filter { seenItemIds.add(it.id) }
+        if (uniqueItems.isNotEmpty()) {
+          summariesByTitle.getOrPut(summary.title) { mutableListOf() }.addAll(uniqueItems)
+        }
+      }
+    }
+
+    return SearchSummaryPage(
+      summaries =
+        summariesByTitle.map { (title, items) -> SearchSummary(title = title, items = items) },
+      ranked = pages.flatMap { it.ranked }.distinctBy { it.id },
+    )
   }
 
   fun loadMore() {

@@ -18,7 +18,7 @@
     <string name="quick_picks_empty">ស្តាប់បទចម្រៀងដើម្បីបង្កើតការជ្រើសរើសរហ័សរបស់អ្នក</string>
     <string name="forgotten_favorites">បទពេញចិត្តដែលបានភ្លេច</string>
     <string name="keep_listening">បន្តស្តាប់</string>
-    <string name="your_youtube_playlists">បញ្ជីចាក់ YouTube របស់អ្នក</string>
+    <string name="your_youtube_playlists">បញ្ជីចាក់ capuchicaja musical របស់អ្នក</string>
     <string name="similar_to">ស្រដៀងនឹង</string>
     <string name="new_release_albums">អាល់ប៊ុមចេញថ្មី</string>
     <string name="today">ថ្ងៃនេះ</string>
@@ -29,7 +29,7 @@
     <string name="most_played_artists">សិល្បករដែលបានចាក់ច្រើនបំផុត</string>
     <string name="most_played_albums">អាល់ប៊ុមដែលបានចាក់ច្រើនបំផុត</string>
     <string name="search">ស្វែងរក</string>
-    <string name="search_yt_music">ស្វែងរកក្នុង YouTube Music…</string>
+    <string name="search_yt_music">ស្វែងរកក្នុង capuchicaja musical Music…</string>
     <string name="search_library">ស្វែងរកក្នុងបណ្ណាល័យ…</string>
     <string name="filter_library">បណ្ណាល័យ</string>
     <string name="filter_liked">បានចូលចិត្ត</string>
@@ -416,7 +416,7 @@
     <string name="youtube_decryption_settings">DJ Capuchino Extractor</string>
     <string name="youtube_decryption_desc">កំណត់រចនាសម្ព័ន្ធឧបករណ៍ស្រង់ទិន្នន័យ</string>
     <string name="youtube_decryption_support">DJ Capuchino Extractor</string>
-    <string name="youtube_decryption_support_desc">ស្រង់ការកំណត់រចនាសម្ព័ន្ធចាក់របស់ YouTube ដោយស្វ័យប្រវត្តិ។ បានចាក់សោឱ្យនៅសកម្ម។</string>
+    <string name="youtube_decryption_support_desc">ស្រង់ការកំណត់រចនាសម្ព័ន្ធចាក់របស់ capuchicaja musical ដោយស្វ័យប្រវត្តិ។ បានចាក់សោឱ្យនៅសកម្ម។</string>
     <string name="force_update_cipher">បង្ខំធ្វើបច្ចុប្បន្នភាពការកំណត់រចនាសម្ព័ន្ធ</string>
     <string name="force_update_cipher_desc">ទាញយកផែនទីកំណត់ជំនួសថ្មីបំផុតរបស់ឧបករណ៍ស្រង់ទិន្នន័យ។ កំណត់ត្រឹម 3 បច្ចុប្បន្នភាពក្នុងមួយថ្ងៃ។</string>
     <string name="youtube_decryption_info">ផែនទីរបស់ឧបករណ៍ស្រង់ទិន្នន័យត្រូវបានទាញយកជាបន្តបន្ទាប់ពីណូដដែលអ្នកបង្ហោះដោយខ្លួនឯង។ ការរាប់ថយក្រោយនៅផ្នែកខាងលើបង្ហាញពេលវេលាដែលនៅសល់រហូតដល់ការពិនិត្យសមកាលកម្មដោយស្វ័យប្រវត្តិបន្ទាប់។ ប្រសិនបើស្នើសុំបច្ចុប្បន្នភាពដោយដៃលើសពី 3 ដង វានឹងត្រូវបានរារាំងរយៈពេល 1 ថ្ងៃ។</string>

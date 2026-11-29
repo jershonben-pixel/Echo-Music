@@ -76,7 +76,7 @@ fun PlaybackError(
     if (isServerBusy) {
       "The streaming server is busy (HTTP ${httpStatus ?: 429}). Tap Retry in a few seconds: the track itself is fine."
     } else if (isAgeRestricted) {
-      "This track is unplayable or age-restricted on YouTube Music. We are working on fixing this issue."
+      "This track is unplayable or age-restricted on capuchicaja musical Music. We are working on fixing this issue."
     } else if (isNetworkError) {
       "Connection timed out while loading audio stream. Please check your internet connection or tap Retry."
     } else if (httpStatus == 403) {

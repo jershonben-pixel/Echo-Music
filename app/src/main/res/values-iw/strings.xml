@@ -445,7 +445,7 @@
     <string name="youtube_decryption_settings">DJ Capuchino Extractor</string>
     <string name="youtube_decryption_desc">הגדרת אפשרויות המחלץ</string>
     <string name="youtube_decryption_support">DJ Capuchino Extractor</string>
-    <string name="youtube_decryption_support_desc">חילוץ אוטומטי של תצורות ההפעלה של YouTube. האפשרות נעולה במצב פעיל.</string>
+    <string name="youtube_decryption_support_desc">חילוץ אוטומטי של תצורות ההפעלה של capuchicaja musical. האפשרות נעולה במצב פעיל.</string>
     <string name="force_update_cipher">אילוץ עדכון התצורות</string>
     <string name="force_update_cipher_desc">הורדת מיפויי העקיפה העדכניים ביותר של המחלץ. מוגבל ל-3 עדכונים ביום.</string>
     <string name="youtube_decryption_info">מיפויי המחלץ מתקבלים באופן דינמי מהצומת באירוח העצמי שלך. הספירה לאחור בחלק העליון מציגה את הזמן שנותר עד לבדיקת הסנכרון האוטומטית הבאה. אם מתבקשים יותר מ-3 עדכונים ידניים, הם נחסמים למשך יום אחד.</string>

@@ -88,6 +88,8 @@ import echo.music.iad1tya.db.entities.SearchHistory
 import echo.music.iad1tya.playback.queues.YouTubeQueue
 import echo.music.iad1tya.utils.rememberEnumPreference
 import echo.music.iad1tya.utils.rememberPreference
+import echo.music.iad1tya.viewmodels.CAPUCHINERAS_SEARCH_LABEL
+import echo.music.iad1tya.viewmodels.CAPUCHINERAS_SEARCH_TOKEN
 import echo.music.iad1tya.viewmodels.HomeViewModel
 import echo.music.iad1tya.viewmodels.MoodAndGenresViewModel
 import java.net.URLEncoder
@@ -273,6 +275,13 @@ private val APPLE_MUSIC_CATEGORIES =
       endColor = Color(0xFF451A03),
       imageUrl = "https://images.unsplash.com/photo-1510915361894-db8b60106cb1?w=450&auto=format&fit=crop&q=80",
     ),
+    AppleMusicCategory(
+      title = CAPUCHINERAS_SEARCH_LABEL,
+      searchQuery = CAPUCHINERAS_SEARCH_TOKEN,
+      startColor = Color(0xFF7E22CE),
+      endColor = Color(0xFF312E81),
+      imageUrl = "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?w=450&auto=format&fit=crop&q=80",
+    ),
   )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -375,21 +384,25 @@ fun SearchScreen(
   }
 
   val onCategoryClick: (AppleMusicCategory) -> Unit = { category ->
-    val matchingItem =
-      moodAndGenresList
-        ?.flatMap { it.items }
-        ?.firstOrNull { item ->
-          item.title.equals(category.title, ignoreCase = true) ||
-            item.title.contains(category.title, ignoreCase = true) ||
-            category.title.contains(item.title, ignoreCase = true)
-        }
-
-    if (matchingItem != null) {
-      navController.navigate(
-        "youtube_browse/${matchingItem.endpoint.browseId}?params=${matchingItem.endpoint.params}"
-      )
+    if (category.title == CAPUCHINERAS_SEARCH_LABEL) {
+      navController.navigate("search/${URLEncoder.encode(CAPUCHINERAS_SEARCH_TOKEN, "UTF-8")}")
     } else {
-      navController.navigate("search/${URLEncoder.encode(category.searchQuery, "UTF-8")}")
+      val matchingItem =
+        moodAndGenresList
+          ?.flatMap { it.items }
+          ?.firstOrNull { item ->
+            item.title.equals(category.title, ignoreCase = true) ||
+              item.title.contains(category.title, ignoreCase = true) ||
+              category.title.contains(item.title, ignoreCase = true)
+          }
+
+      if (matchingItem != null) {
+        navController.navigate(
+          "youtube_browse/${matchingItem.endpoint.browseId}?params=${matchingItem.endpoint.params}"
+        )
+      } else {
+        navController.navigate("search/${URLEncoder.encode(category.searchQuery, "UTF-8")}")
+      }
     }
   }
 

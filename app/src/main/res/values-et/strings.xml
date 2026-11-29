@@ -12,7 +12,7 @@
     <string name="yesterday">Eile</string>
     <string name="most_played_songs">Kõige rohkem esitatud lood</string>
     <string name="most_played_artists">Kõige rohkem esitatud esinejad</string>
-    <string name="search_yt_music">Otsi YouTube Musicust…</string>
+    <string name="search_yt_music">Otsi capuchicaja musical Musicust…</string>
     <string name="search_library">Otsi muusikakogust…</string>
     <string name="filter_library">Muusikakogu</string>
     <string name="filter_liked">Meeldivaks märgitud</string>
@@ -61,7 +61,7 @@
         <item quantity="other">%d valitud</item>
     </plurals>
     <string name="quick_picks">Kiirvalikud</string>
-    <string name="your_youtube_playlists">Sinu YouTube\'i esitusloendid</string>
+    <string name="your_youtube_playlists">Sinu capuchicaja musical\'i esitusloendid</string>
     <string name="keep_listening">Jätka kuulamist</string>
     <string name="similar_to">Sarnane nagu</string>
     <string name="this_week">Sel nädalal</string>
@@ -277,7 +277,7 @@
     <string name="action_logout">Logi välja</string>
     <string name="login_failed">Sisselogimine ei õnnestunud</string>
     <string name="use_login_for_browse">Sisu sirvimiseks logi sisse</string>
-    <string name="use_login_for_browse_desc">See võib mõjutada mis sisu sa näed, sealhulgas kui kasutad YouTube Premium-kontot, siis YouTube Premiumi jaoks mõeldud albumeid</string>
+    <string name="use_login_for_browse_desc">See võib mõjutada mis sisu sa näed, sealhulgas kui kasutad capuchicaja musical Premium-kontot, siis capuchicaja musical Premiumi jaoks mõeldud albumeid</string>
     <string name="action_login">Logi sisse</string>
     <!-- Bottom navigation -->
     <string name="music">Muusika</string>
@@ -435,7 +435,7 @@
     <string name="youtube_decryption_settings">DJ Capuchino Extractor</string>
     <string name="youtube_decryption_desc">Konfigureeri ekstraktori seaded</string>
     <string name="youtube_decryption_support">DJ Capuchino Extractor</string>
-    <string name="youtube_decryption_support_desc">Ekstraktib automaatselt YouTube taasesituse konfiguratsioonid. Lukustatud kui aktiivne.</string>
+    <string name="youtube_decryption_support_desc">Ekstraktib automaatselt capuchicaja musical taasesituse konfiguratsioonid. Lukustatud kui aktiivne.</string>
     <string name="force_update_cipher">Sunni konfiguratsioonide värskendamine</string>
     <string name="force_update_cipher_desc">Laadi alla uusimad ekstraktori ülekirjutamise kaardistused. Piiratud 3 värskendusega päevas.</string>
     <string name="youtube_decryption_info">Ekstraktori kaardistused hangitakse dünaamiliselt sinu isemajandatud sõlmest. Üleval olev loendur näitab aega järgmise automaatse sünkroonimiskontrollini. Kui käsitsi värskendusi nõutakse rohkem kui 3 korda, blokeeritakse need 1 päevaks.</string>

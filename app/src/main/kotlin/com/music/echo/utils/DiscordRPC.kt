@@ -273,7 +273,7 @@ class DiscordRPC(
 
   private suspend fun resolveButtons(song: Song): List<DiscordPresenceButton> {
     val button1Label =
-      context.dataStore[DiscordActivityButton1LabelKey] ?: "Listen on YouTube Music"
+      context.dataStore[DiscordActivityButton1LabelKey] ?: "Listen on capuchicaja musical Music"
     val button1Enabled = context.dataStore[DiscordActivityButton1EnabledKey] ?: true
     val button2Label = context.dataStore[DiscordActivityButton2LabelKey] ?: "Go to DJ Capuchino Music"
     val button2Enabled = context.dataStore[DiscordActivityButton2EnabledKey] ?: true

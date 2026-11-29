@@ -24,7 +24,7 @@
     <string name="most_played_artists">Eniten soitetut artistit</string>
     <string name="most_played_albums">Eniten soitetut albumit</string>
     <string name="search">Etsi</string>
-    <string name="search_yt_music">Hae YouTube Musicista…</string>
+    <string name="search_yt_music">Hae capuchicaja musical Musicista…</string>
     <string name="search_library">Hae kirjastosta…</string>
     <string name="filter_library">Kirjasto</string>
     <string name="filter_liked">Tykätty</string>
@@ -190,7 +190,7 @@
     <string name="big">Suuri</string>
     <string name="library_artist_empty">Kirjaston artistit näkyvät täällä</string>
     <string name="keep_listening">Jatka kuuntelemista</string>
-    <string name="your_youtube_playlists">YouTube-soittolistasi</string>
+    <string name="your_youtube_playlists">capuchicaja musical-soittolistasi</string>
     <string name="library_song_empty">Kirjaston kappaleet näkyvät täällä</string>
     <string name="library_album_empty">Kirjaston albumit näkyvät täällä</string>
     <string name="library_playlist_empty">Soittolistasi näkyvät täällä</string>
@@ -435,7 +435,7 @@
     <string name="youtube_decryption_settings">DJ Capuchino Extractor</string>
     <string name="youtube_decryption_desc">Määritä poimijan asetukset</string>
     <string name="youtube_decryption_support">DJ Capuchino Extractor</string>
-    <string name="youtube_decryption_support_desc">Poimii YouTuben toistomääritykset automaattisesti. Lukittu aktiiviseksi.</string>
+    <string name="youtube_decryption_support_desc">Poimii capuchicaja musicaln toistomääritykset automaattisesti. Lukittu aktiiviseksi.</string>
     <string name="force_update_cipher">Pakota määritysten päivitys</string>
     <string name="force_update_cipher_desc">Lataa uusimmat poimijan ohitusmääritykset. Enintään 3 päivitystä päivässä.</string>
     <string name="youtube_decryption_info">Poimijan määritykset haetaan dynaamisesti itse ylläpitämästäsi solmusta. Yläreunan ajastin näyttää seuraavaan automaattiseen synkronointitarkistukseen jäljellä olevan ajan. Jos manuaalista päivitystä pyydetään yli 3 kertaa, päivitykset estetään vuorokaudeksi.</string>

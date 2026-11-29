@@ -26,7 +26,7 @@
     <string name="most_played_artists">Najczęściej słuchani artyści</string>
     <string name="most_played_albums">Najczęściej słuchane albumy</string>
     <string name="search">Szukaj</string>
-    <string name="search_yt_music">Szukaj w YouTube Music…</string>
+    <string name="search_yt_music">Szukaj w capuchicaja musical Music…</string>
     <string name="search_library">Szukaj w bibliotece…</string>
     <string name="filter_library">Biblioteka</string>
     <string name="filter_liked">Polubione</string>
@@ -255,7 +255,7 @@
     <string name="default_">Domyślny</string>
     <string name="remove_from_playlist">Usuń z playlisty</string>
     <string name="remove_all_from_library">Usuń wszystko z biblioteki</string>
-    <string name="your_youtube_playlists">Twoje playlisty YouTube</string>
+    <string name="your_youtube_playlists">Twoje playlisty capuchicaja musical</string>
     <string name="enable_discord_rpc">Włącz Rich Presence</string>
     <string name="remove_from_queue">Usuń z kolejki</string>
     <string name="login_failed">Błąd logowania</string>
@@ -456,7 +456,7 @@
     <string name="youtube_decryption_settings">DJ Capuchino Extractor</string>
     <string name="youtube_decryption_desc">Skonfiguruj ustawienia ekstraktora</string>
     <string name="youtube_decryption_support">DJ Capuchino Extractor</string>
-    <string name="youtube_decryption_support_desc">Automatycznie wyodrębnia konfiguracje odtwarzania YouTube. Opcja jest stale włączona.</string>
+    <string name="youtube_decryption_support_desc">Automatycznie wyodrębnia konfiguracje odtwarzania capuchicaja musical. Opcja jest stale włączona.</string>
     <string name="force_update_cipher">Wymuś aktualizację konfiguracji</string>
     <string name="force_update_cipher_desc">Pobierz najnowsze mapowania zastępcze ekstraktora. Limit wynosi 3 aktualizacje dziennie.</string>
     <string name="youtube_decryption_info">Mapowania ekstraktora są pobierane dynamicznie z Twojego samodzielnie hostowanego węzła. Odliczanie u góry pokazuje czas pozostały do następnego automatycznego sprawdzenia synchronizacji. Jeśli ręczna aktualizacja zostanie zażądana więcej niż 3 razy, zostanie zablokowana na 1 dzień.</string>

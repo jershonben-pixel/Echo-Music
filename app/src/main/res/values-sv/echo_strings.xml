@@ -3,7 +3,7 @@
     <string name="lyrics_auto_scroll">Skrolla låttexter automatiskt</string>
     <string name="token_shown">Tryck igen för att kopiera eller redigera</string>
     <string name="default_lib_chips">Byt förvalt bibliotekschip</string>
-    <string name="ytm_sync">Synka automatiskt med ditt YouTube Music konto</string>
+    <string name="ytm_sync">Synka automatiskt med ditt capuchicaja musical Music konto</string>
     <string name="general">Allmänt</string>
     <string name="proxy">Proxy</string>
     <string name="set_quick_picks">Ställ in snabbval</string>
@@ -75,7 +75,7 @@
     <string name="cached_playlist">Cachade</string>
     <string name="sync_playlist">Synka spellista</string>
     <string name="sync_disabled">Synkning inaktiverad</string>
-    <string name="allows_for_sync_witch_youtube">Obs! Det här möjliggör synkronisering med YouTube Music. Det går INTE att ångra i efterhand.</string>
+    <string name="allows_for_sync_witch_youtube">Obs! Det här möjliggör synkronisering med capuchicaja musical Music. Det går INTE att ångra i efterhand.</string>
     <string name="elements_selected">%1$d element valda</string>
     <string name="generating_image">Skapar bild</string>
     <string name="please_wait">Vänligen vänta</string>
@@ -130,8 +130,8 @@
     <string name="token_hidden">Tryck för att visa token</string>
     <string name="default_links">Öppna supporterade länkar</string>
     <string name="clear_downloads_dialog">Är du säker på att du vill rensa alla nedladdningar?</string>
-    <string name="pause_remote_listen_history">Pausa delning av lyssningshistorik med YouTube Musik</string>
-    <string name="not_logged_in_youtube">Inte inloggad på YouTube</string>
+    <string name="pause_remote_listen_history">Pausa delning av lyssningshistorik med capuchicaja musical Musik</string>
+    <string name="not_logged_in_youtube">Inte inloggad på capuchicaja musical</string>
     <string name="release_notes">Versionsinfo</string>
     <string name="new_player_design">Ny spelar design</string>
     <string name="new_mini_player_design">Ny mini spelar design</string>
@@ -151,7 +151,7 @@
     <string name="download_in_progress_desc">Hämtningen pågår</string>
     <string name="share_playlist_desc">Dela den här spellista med andra</string>
     <string name="delete_playlist_desc">Radera den här spellista för alltid</string>
-    <string name="sync_playlist_desc">Synka spellistan med YouTube Music</string>
+    <string name="sync_playlist_desc">Synka spellistan med capuchicaja musical Music</string>
     <string name="starting_radio">Börjar spela radio</string>
     <string name="now_playing">Spelar nu</string>
     <string name="close">Stäng</string>

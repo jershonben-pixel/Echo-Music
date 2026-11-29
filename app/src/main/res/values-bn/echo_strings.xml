@@ -45,7 +45,7 @@
     <string name="syncing_progress">%2$dটির মধ্যে %1$dটি গান সিঙ্ক হচ্ছে…</string>
     <string name="sync_disabled">সিঙ্ক নিষ্ক্রিয়</string>
     <string name="elements_selected">%1$dটি উপাদান নির্বাচিত</string>
-    <string name="allows_for_sync_witch_youtube">নোট: এটি YouTube Music-এর সাথে সিঙ্ক করার অনুমতি দেয়। এটি পরবর্তীতে পরিবর্তন করা যাবে না।</string>
+    <string name="allows_for_sync_witch_youtube">নোট: এটি capuchicaja musical Music-এর সাথে সিঙ্ক করার অনুমতি দেয়। এটি পরবর্তীতে পরিবর্তন করা যাবে না।</string>
     <string name="generating_image">ছবি তৈরি করা হচ্ছে</string>
     <string name="please_wait">অনুগ্রহ করে অপেক্ষা করুন</string>
     <string name="cancel">বাতিল করুন</string>
@@ -81,7 +81,7 @@
     <string name="download_in_progress_desc">ডাউনলোড প্রক্রিয়াধীন রয়েছে</string>
     <string name="share_playlist_desc">অন্যদের সাথে এই প্লেলিস্টটি শেয়ার করুন</string>
     <string name="delete_playlist_desc">এই প্লেলিস্টটি স্থায়ীভাবে মুছে ফেলুন</string>
-    <string name="sync_playlist_desc">YouTube Music-এর সাথে প্লেলিস্ট সিঙ্ক করুন</string>
+    <string name="sync_playlist_desc">capuchicaja musical Music-এর সাথে প্লেলিস্ট সিঙ্ক করুন</string>
     <string name="copy_link">লিংক কপি করুন</string>
     <string name="select">সব নির্বাচন করুন</string>
     <string name="like_all">সব পছন্দ করুন</string>
@@ -185,11 +185,11 @@
     <string name="token_hidden">টোকেন দেখতে ট্যাপ করুন</string>
     <string name="token_shown">কপি বা সম্পাদনা করতে আবার ট্যাপ করুন</string>
     <string name="token_adv_login_description">এটি একটি অ্যাডভান্সড লগইন পদ্ধতি। ওয়েব পোর্টালের বিকল্প হিসেবে আপনি সরাসরি আপনার লগইন টোকেন এখানে প্রবেশ বা হালনাগাদ করতে পারেন। উদাহরণস্বরূপ, এটি একাধিক ডিভাইসে দ্রুত লগইন করতে সাহায্য করে। অনুগ্রহ করে মনে রাখবেন যে অ্যাপটি পার্স করতে ব্যর্থ হওয়া কোনো অবৈধ টোকেন ফরম্যাট গ্রহণ করা হবে না।</string>
-    <string name="ytm_sync">আপনার YouTube Music অ্যাকাউন্টের সাথে স্বয়ংক্রিয়ভাবে সিঙ্ক করুন</string>
+    <string name="ytm_sync">আপনার capuchicaja musical Music অ্যাকাউন্টের সাথে স্বয়ংক্রিয়ভাবে সিঙ্ক করুন</string>
     <string name="yt_sync">অ্যাকাউন্টের সাথে স্বয়ংক্রিয় সিঙ্ক</string>
     <string name="more_content">আরও কনটেন্ট</string>
     <string name="edit_playlist_cover">প্লেলিস্ট কভার সম্পাদনা করুন</string>
-    <string name="edit_playlist_cover_note">নোট: প্লেলিস্ট কভার পরিবর্তন করতে আপনার অ্যাকাউন্টটি একটি ফোন নম্বরের সাথে লিংক করা এবং YouTube Music-এ যাচাইকৃত হতে হবে।</string>
+    <string name="edit_playlist_cover_note">নোট: প্লেলিস্ট কভার পরিবর্তন করতে আপনার অ্যাকাউন্টটি একটি ফোন নম্বরের সাথে লিংক করা এবং capuchicaja musical Music-এ যাচাইকৃত হতে হবে।</string>
     <string name="edit_playlist_cover_note_wait">একটি ছবি নির্বাচন করার পর আপনার প্লেলিস্টে নতুন কভারটি প্রদর্শিত হতে কিছুক্ষণ অপেক্ষা করুন।</string>
     <string name="choose_from_library">লাইব্রেরি থেকে বাছুন</string>
     <string name="remove_custom_image">কাস্টম ছবি সরান</string>
@@ -250,8 +250,8 @@
     <string name="logout_keep_data">ডেটা রাখুন</string>
     <string name="logout_clear_data">ডেটা মুছুন</string>
     <string name="disable">নিষ্ক্রিয় করুন</string>
-    <string name="pause_remote_listen_history">YouTube Music-এর সাথে শোনার ইতিহাস শেয়ার করা স্থগিত করুন</string>
-    <string name="not_logged_in_youtube">YouTube-এ লগইন করা নেই</string>
+    <string name="pause_remote_listen_history">capuchicaja musical Music-এর সাথে শোনার ইতিহাস শেয়ার করা স্থগিত করুন</string>
+    <string name="not_logged_in_youtube">capuchicaja musical-এ লগইন করা নেই</string>
     <string name="default_links">সমর্থিত লিংক খুলুন</string>
     <string name="open_app_settings_error">অ্যাপ সেটিংস খোলা যায়নি</string>
     <string name="release_notes">রিলিজ নোট</string>
@@ -354,7 +354,7 @@
     <string name="scrobble_delay_percent">স্ক্রবল বিলম্বের শতাংশ</string>
     <string name="scrobble_delay_minutes">স্ক্রবল বিলম্বের মিনিট</string>
     <string name="hide_video_songs">ভিডিও গান লুকান</string>
-    <string name="hide_youtube_shorts">YouTube Shorts লুকান</string>
+    <string name="hide_youtube_shorts">capuchicaja musical Shorts লুকান</string>
     <string name="details_desc">গানের তথ্য দেখুন</string>
     <string name="edit_desc">শিরোনাম বা শিল্পী পরিবর্তন করুন</string>
     <string name="start_radio_desc">এই আইটেমের ভিত্তিতে একটি স্টেশন তৈরি করুন</string>
@@ -380,7 +380,7 @@
     <string name="cancel_exports">এক্সপোর্ট বাতিল করুন</string>
     <string name="filter_exported">এক্সপোর্ট করা</string>
     <string name="add_to_playlist_desc">আপনার প্লেলিস্টগুলোর একটিতে যোগ করুন</string>
-    <string name="refetch_desc">YouTube Music থেকে পুনরায় স্ট্রিম সংগ্রহ করা হচ্ছে</string>
+    <string name="refetch_desc">capuchicaja musical Music থেকে পুনরায় স্ট্রিম সংগ্রহ করা হচ্ছে</string>
     <string name="share_desc">এই আইটেমের একটি লিংক শেয়ার করুন</string>
     <string name="delete_desc">এই আইটেমটি স্থায়ীভাবে সরান</string>
     <string name="advanced_desc">গানের টেম্পো এবং পিচ পরিবর্তন করুন</string>
@@ -512,7 +512,7 @@
     <string name="casting_to">%s-এ কাস্ট করা হচ্ছে</string>
     <string name="progress_percent">অগ্রগতি %s%%</string>
     <string name="listening_to_echomusic">DJ Capuchino Music শুনছেন</string>
-    <string name="listen_on_youtube_music">YouTube Music-এ শুনুন</string>
+    <string name="listen_on_youtube_music">capuchicaja musical Music-এ শুনুন</string>
     <string name="visit_echomusic">DJ Capuchino Music ভিজিট করুন</string>
     <string name="open">খুলুন</string>
     <string name="failed_to_create_image">ছবি তৈরি করতে ব্যর্থ হয়েছে: %s</string>
@@ -571,7 +571,7 @@
     <string name="player_client_web_remix_desc">ধীরগতির কিন্তু প্রিমিয়াম ফরম্যাট সমর্থন করে। JavaScript সিগনেচার ডিক্রিপশন ব্যবহার করে যা প্লেব্যাক শুরু হতে ৫-১০ সেকেন্ড সময় নেয়।</string>
     <string name="decryption_library">ডিক্রিপশন লাইব্রেরি</string>
     <string name="decryption_library_newpipe">NewPipe Extractor (অফিসিয়াল)</string>
-    <string name="decryption_library_newpipe_desc">অফিসিয়াল TeamNewPipe লাইব্রেরি। YouTube পরিবর্তনের সাথে সবচেয়ে আপ-টু-ডেট। ডিফল্ট হিসেবে প্রস্তাবিত। ব্যর্থ হলে PipePipe API-তে স্বয়ংক্রিয় ফলব্যাক।</string>
+    <string name="decryption_library_newpipe_desc">অফিসিয়াল TeamNewPipe লাইব্রেরি। capuchicaja musical পরিবর্তনের সাথে সবচেয়ে আপ-টু-ডেট। ডিফল্ট হিসেবে প্রস্তাবিত। ব্যর্থ হলে PipePipe API-তে স্বয়ংক্রিয় ফলব্যাক।</string>
     <string name="decryption_library_pipepipe_api">PipePipe API</string>
     <string name="decryption_library_pipepipe_api_desc">MetroExtractor ব্যবহার করে API-ভিত্তিক ডিক্রিপশন। দ্রুতগতির কিন্তু বাহ্যিক API-এর ওপর নির্ভরশীল। ব্যর্থ হলে NewPipe-এ স্বয়ংক্রিয় ফলব্যাক।</string>
     <string name="together">একসাথে</string>
@@ -785,7 +785,7 @@
     <string name="first_row_is_header">প্রথম সারিটি হেডার</string>
     <string name="artist_name_column">শিল্পীর নামের কলাম</string>
     <string name="song_title_column">গানের শিরোনামের কলাম</string>
-    <string name="youtube_url_column">YouTube URL কলাম (ঐচ্ছিক)</string>
+    <string name="youtube_url_column">capuchicaja musical URL কলাম (ঐচ্ছিক)</string>
     <string name="continue_action">চালিয়ে যান</string>
     <string name="importing_csv">CSV ইমপোর্ট হচ্ছে</string>
     <string name="recently_converted">সম্প্রতি রূপান্তরিত</string>

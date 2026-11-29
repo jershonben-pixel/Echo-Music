@@ -49,7 +49,7 @@
     <string name="syncing_progress">Syncing %1$d of %2$d songs…</string>
     <string name="sync_disabled">Sync disabled</string>
     <string name="elements_selected">%1$d elements selected</string>
-    <string name="allows_for_sync_witch_youtube">Note: This allows for syncing with YouTube Music. This is NOT changeable later.</string>
+    <string name="allows_for_sync_witch_youtube">Note: This allows for syncing with capuchicaja musical Music. This is NOT changeable later.</string>
     <string name="generating_image">Generating image</string>
     <string name="please_wait">Please wait</string>
     <string name="cancel">Cancel</string>
@@ -89,7 +89,7 @@
     <string name="download_in_progress_desc">Download is in progress</string>
     <string name="share_playlist_desc">Share this playlist with others</string>
     <string name="delete_playlist_desc">Remove this playlist permanently</string>
-    <string name="sync_playlist_desc">Sync playlist with YouTube Music</string>
+    <string name="sync_playlist_desc">Sync playlist with capuchicaja musical Music</string>
     <string name="copy_link">Copy link</string>
     <string name="select">Select all</string>
     <string name="like_all">Like all</string>
@@ -201,13 +201,13 @@
     <string name="token_hidden">Tap to show token</string>
     <string name="token_shown">Tap again to copy or edit</string>
     <string name="token_adv_login_description">This is an ADVANCED login method. As an alternative to the web portal, you may directly enter or update your login token here. For example, this can speed up logging in on multiple devices. Please note that any invalid token formats the app fails to parse will not be accepted</string>
-    <string name="ytm_sync">Automatically sync with your YouTube Music account</string>
+    <string name="ytm_sync">Automatically sync with your capuchicaja musical Music account</string>
     <string name="yt_sync">Auto sync with account</string>
     <string name="more_content">More content</string>
     
     <!-- Playlist cover edit -->
     <string name="edit_playlist_cover">Edit playlist cover</string>
-    <string name="edit_playlist_cover_note">Note: Your account must be linked to a phone number and verified on YouTube Music to change playlist cover.</string>
+    <string name="edit_playlist_cover_note">Note: Your account must be linked to a phone number and verified on capuchicaja musical Music to change playlist cover.</string>
     <string name="edit_playlist_cover_note_wait">After selecting an image, please wait a moment for the new cover to appear in your playlist.</string>
     <string name="choose_from_library">Choose from library</string>
     <string name="remove_custom_image">Remove custom image</string>
@@ -277,8 +277,8 @@
 
     <string name="disable">Disable</string>
 
-    <string name="pause_remote_listen_history">Pause share listen history with YouTube Music</string>
-    <string name="not_logged_in_youtube">Not logged in to YouTube</string>
+    <string name="pause_remote_listen_history">Pause share listen history with capuchicaja musical Music</string>
+    <string name="not_logged_in_youtube">Not logged in to capuchicaja musical</string>
 
     <string name="default_links">Open supported links</string>
     <string name="open_app_settings_error">Couldn\'t open app settings</string>
@@ -404,7 +404,7 @@
     <string name="scrobble_delay_percent">Scrobble delay percent</string>
     <string name="scrobble_delay_minutes">Scrobble delay minutes</string>
     <string name="hide_video_songs">Hide video songs</string>
-    <string name="hide_youtube_shorts">Hide YouTube Shorts</string>
+    <string name="hide_youtube_shorts">Hide capuchicaja musical Shorts</string>
 
     <string name="details_desc">View the song\'s information</string>
     <string name="edit_desc">Change the title or artist</string>
@@ -431,7 +431,7 @@
     <string name="cancel_exports">Cancel exports</string>
     <string name="filter_exported">Exported</string>
     <string name="add_to_playlist_desc">Add to one of your playlists</string>
-    <string name="refetch_desc">Refetching the stream from YouTube Music</string>
+    <string name="refetch_desc">Refetching the stream from capuchicaja musical Music</string>
     <string name="share_desc">Share a link to this item</string>
     <string name="delete_desc">Permanently remove this item</string>
     <string name="advanced_desc">Change the song\'s tempo and pitch</string>
@@ -573,7 +573,7 @@
     <string name="casting_to">Casting to %s</string>
     <string name="progress_percent">Progress %s%%</string>
     <string name="listening_to_echomusic">Listening to DJ Capuchino Music</string>
-    <string name="listen_on_youtube_music">Listen on YouTube Music</string>
+    <string name="listen_on_youtube_music">Listen on capuchicaja musical Music</string>
     <string name="visit_echomusic">Visit DJ Capuchino Music</string>
     <string name="open">Open</string>
     <string name="failed_to_create_image">Failed to create image: %s</string>
@@ -641,7 +641,7 @@
     <!-- Decryption Library Settings -->
     <string name="decryption_library">Decryption library</string>
     <string name="decryption_library_newpipe">NewPipe Extractor (Official)</string>
-    <string name="decryption_library_newpipe_desc">Official TeamNewPipe library. Most up-to-date with YouTube changes. Recommended as default. Automatic fallback to PipePipe API if fails.</string>
+    <string name="decryption_library_newpipe_desc">Official TeamNewPipe library. Most up-to-date with capuchicaja musical changes. Recommended as default. Automatic fallback to PipePipe API if fails.</string>
     <string name="decryption_library_pipepipe_api">PipePipe API</string>
     <string name="decryption_library_pipepipe_api_desc">API-based decryption using MetroExtractor. Faster but depends on external API. Automatic fallback to NewPipe if fails.</string>
 
@@ -869,7 +869,7 @@
     <string name="first_row_is_header">First row is header</string>
     <string name="artist_name_column">Artist Name Column</string>
     <string name="song_title_column">Song Title Column</string>
-    <string name="youtube_url_column">YouTube URL Column (Optional)</string>
+    <string name="youtube_url_column">capuchicaja musical URL Column (Optional)</string>
     <string name="continue_action">Continue</string>
     <string name="importing_csv">Importing CSV</string>
     <string name="recently_converted">Recently Converted</string>

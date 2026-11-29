@@ -17,7 +17,7 @@
     <string name="quick_picks_empty">দ্রুত বাছাই তৈরি করতে কিছু গান শুনুন</string>
     <string name="forgotten_favorites">ভুলে যাওয়া প্রিয় গান</string>
     <string name="keep_listening">শুনতে থাকুন</string>
-    <string name="your_youtube_playlists">আপনার YouTube প্লেলিস্ট</string>
+    <string name="your_youtube_playlists">আপনার capuchicaja musical প্লেলিস্ট</string>
     <string name="similar_to">যার অনুরূপ:</string>
     <string name="new_release_albums">নতুন প্রকাশিত অ্যালবাম</string>
     <string name="today">আজ</string>
@@ -28,7 +28,7 @@
     <string name="most_played_artists">সর্বাধিক শোনা শিল্পী</string>
     <string name="most_played_albums">সর্বাধিক শোনা অ্যালবাম</string>
     <string name="search">অনুসন্ধান</string>
-    <string name="search_yt_music">YouTube Music-এ অনুসন্ধান করুন…</string>
+    <string name="search_yt_music">capuchicaja musical Music-এ অনুসন্ধান করুন…</string>
     <string name="search_library">লাইব্রেরিতে অনুসন্ধান করুন…</string>
     <string name="filter_library">লাইব্রেরি</string>
     <string name="filter_liked">পছন্দ করা</string>
@@ -105,9 +105,9 @@
     <string name="create_playlist_normally">সাধারণভাবে</string>
     <string name="create_playlist_with_ai">AI দিয়ে তৈরি করুন</string>
     <string name="import_from_spotify">Spotify থেকে ইমপোর্ট করুন</string>
-    <string name="import_from_youtube_music">YouTube Music থেকে ইমপোর্ট করুন</string>
-    <string name="import_youtube_music_playlist_title">YouTube Music থেকে প্লেলিস্ট ইমপোর্ট করুন</string>
-    <string name="import_youtube_music_playlist_desc">নিচে পাবলিক YouTube Music প্লেলিস্টের লিংকটি পেস্ট করুন</string>
+    <string name="import_from_youtube_music">capuchicaja musical Music থেকে ইমপোর্ট করুন</string>
+    <string name="import_youtube_music_playlist_title">capuchicaja musical Music থেকে প্লেলিস্ট ইমপোর্ট করুন</string>
+    <string name="import_youtube_music_playlist_desc">নিচে পাবলিক capuchicaja musical Music প্লেলিস্টের লিংকটি পেস্ট করুন</string>
     <string name="invalid_playlist_url">প্লেলিস্টের URL সঠিক নয়</string>
     <string name="sort_by_create_date">যোগ করার তারিখ</string>
     <string name="sort_by_name">নাম</string>
@@ -455,7 +455,7 @@
     <string name="youtube_decryption_settings">DJ Capuchino Extractor</string>
     <string name="youtube_decryption_desc">এক্সট্র্যাক্টরের সেটিংস কনফিগার করুন</string>
     <string name="youtube_decryption_support">DJ Capuchino Extractor</string>
-    <string name="youtube_decryption_support_desc">YouTube প্লেব্যাকের কনফিগারেশন স্বয়ংক্রিয়ভাবে বের করে। সক্রিয় অবস্থায় লক করা।</string>
+    <string name="youtube_decryption_support_desc">capuchicaja musical প্লেব্যাকের কনফিগারেশন স্বয়ংক্রিয়ভাবে বের করে। সক্রিয় অবস্থায় লক করা।</string>
     <string name="force_update_cipher">কনফিগারেশন জোরপূর্বক আপডেট করুন</string>
     <string name="force_update_cipher_desc">এক্সট্র্যাক্টরের সর্বশেষ ওভাররাইড ম্যাপিং ডাউনলোড করুন। প্রতিদিন সর্বোচ্চ ৩টি আপডেট করা যাবে।</string>
     <string name="youtube_decryption_info">এক্সট্র্যাক্টর ম্যাপিং আপনার স্ব-হোস্ট করা নোড থেকে গতিশীলভাবে সংগ্রহ করা হয়। ওপরের কাউন্টডাউনে পরবর্তী স্বয়ংক্রিয় সিঙ্ক পরীক্ষার বাকি সময় দেখানো হয়। ৩ বারের বেশি ম্যানুয়াল আপডেটের অনুরোধ করা হলে তা ১ দিনের জন্য বন্ধ করে দেওয়া হয়।</string>
@@ -622,7 +622,7 @@
     <string name="grid_cell_size_desc">গ্রিড সেল সাইজ সেটিংস পরিচালনা করুন</string>
     <string name="hide_explicit_desc">স্পষ্ট বিষয়বস্তু লুকান বা দেখান</string>
     <string name="hide_video_songs_desc">ভিডিও গান লুকান বা দেখান</string>
-    <string name="hide_youtube_shorts_desc">YouTube Shorts লুকান বা দেখান</string>
+    <string name="hide_youtube_shorts_desc">capuchicaja musical Shorts লুকান বা দেখান</string>
     <string name="history_duration_desc">ইতিহাসের সময়সীমা সেটিংস পরিচালনা করুন</string>
     <string name="home_desc">হোম সেটিংস পরিচালনা করুন</string>
     <string name="image_cache_desc">ছবির ক্যাশ সংক্রান্ত সেটিংস পরিচালনা করুন</string>
@@ -848,7 +848,7 @@
     </plurals>
     <string name="duplicates_title">ডুপ্লিকেটসমূহ</string>
     <string name="import_failed">ইমপোর্ট ব্যর্থ হয়েছে</string>
-    <string name="imported_from_youtube">YouTube থেকে ইমপোর্ট করা হয়েছে</string>
+    <string name="imported_from_youtube">capuchicaja musical থেকে ইমপোর্ট করা হয়েছে</string>
     <string name="queue_cleared">সারি মোছা হয়েছে</string>
     <string name="queue_shuffled">সারি শাফেল করা হয়েছে</string>
     <string name="remove_download_confirm">ডাউনলোড সরাতে চান?</string>
@@ -887,7 +887,7 @@
     <string name="typography_preview">টাইপোগ্রাফি প্রিভিউ</string>
     <string name="preview_text_quote">The quick brown fox jumps over the lazy dog</string>
     <string name="recommendation_source">রেকমেন্ডেশনের উৎস</string>
-    <string name="recommendation_source_youtube">YouTube Music</string>
+    <string name="recommendation_source_youtube">capuchicaja musical Music</string>
     <string name="recommendation_source_spotify">Spotify</string>
     <string name="spotify_recommendation_login_required">Spotify সংযুক্ত নেই। Spotify রেকমেন্ডেশন ব্যবহার করতে সেটিংস &gt; ইন্টিগ্রেশন থেকে আপনার অ্যাকাউন্ট সংযুক্ত করুন।</string>
     <string name="varispeed">ভ্যারিস্পিড চালু করুন</string>

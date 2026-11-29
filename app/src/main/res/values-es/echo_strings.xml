@@ -49,7 +49,7 @@
     <string name="syncing_progress">Sincronizando %1$d de %2$d canciones…</string>
     <string name="sync_disabled">Sincronización desactivada</string>
     <string name="elements_selected">%1$d elementos seleccionados</string>
-    <string name="allows_for_sync_witch_youtube">Nota: Esto permite sincronizar con YouTube Music. NO se puede cambiar más adelante.</string>
+    <string name="allows_for_sync_witch_youtube">Nota: Esto permite sincronizar con capuchicaja musical Music. NO se puede cambiar más adelante.</string>
     <string name="generating_image">Generando imagen</string>
     <string name="please_wait">Espera un momento</string>
     <string name="cancel">Cancelar</string>
@@ -89,7 +89,7 @@
     <string name="download_in_progress_desc">Descarga en curso</string>
     <string name="share_playlist_desc">Compartir esta lista de reproducción con otros</string>
     <string name="delete_playlist_desc">Eliminar esta lista de reproducción de forma permanente</string>
-    <string name="sync_playlist_desc">Sincronizar lista de reproducción con YouTube Music</string>
+    <string name="sync_playlist_desc">Sincronizar lista de reproducción con capuchicaja musical Music</string>
     <string name="copy_link">Copiar enlace</string>
     <string name="select">Seleccionar todo</string>
     <string name="like_all">Me gusta a todo</string>
@@ -201,13 +201,13 @@
     <string name="token_hidden">Toca para mostrar el token</string>
     <string name="token_shown">Toca de nuevo para copiar o editar</string>
     <string name="token_adv_login_description">Este es un método de inicio de sesión AVANZADO. Como alternativa al portal web, puedes introducir o actualizar directamente tu token de acceso aquí. Por ejemplo, esto permite agilizar el inicio de sesión en varios dispositivos. Ten en cuenta que no se aceptará ningún formato de token inválido que la aplicación no pueda procesar</string>
-    <string name="ytm_sync">Sincronizar automáticamente con tu cuenta de YouTube Music</string>
+    <string name="ytm_sync">Sincronizar automáticamente con tu cuenta de capuchicaja musical Music</string>
     <string name="yt_sync">Sincronización automática con la cuenta</string>
     <string name="more_content">Más contenido</string>
     
     <!-- Playlist cover edit -->
     <string name="edit_playlist_cover">Editar portada de la lista</string>
-    <string name="edit_playlist_cover_note">Nota: Tu cuenta debe estar vinculada a un número de teléfono y verificada en YouTube Music para cambiar la portada de la lista.</string>
+    <string name="edit_playlist_cover_note">Nota: Tu cuenta debe estar vinculada a un número de teléfono y verificada en capuchicaja musical Music para cambiar la portada de la lista.</string>
     <string name="edit_playlist_cover_note_wait">Tras seleccionar una imagen, espera un momento hasta que aparezca la nueva portada en tu lista de reproducción.</string>
     <string name="choose_from_library">Elegir de la galería</string>
     <string name="remove_custom_image">Eliminar imagen personalizada</string>
@@ -277,8 +277,8 @@
 
     <string name="disable">Desactivar</string>
 
-    <string name="pause_remote_listen_history">Pausar el envío del historial de reproducción a YouTube Music</string>
-    <string name="not_logged_in_youtube">No has iniciado sesión en YouTube</string>
+    <string name="pause_remote_listen_history">Pausar el envío del historial de reproducción a capuchicaja musical Music</string>
+    <string name="not_logged_in_youtube">No has iniciado sesión en capuchicaja musical</string>
 
     <string name="default_links">Abrir enlaces compatibles</string>
     <string name="open_app_settings_error">No se pudieron abrir los ajustes de la aplicación</string>
@@ -404,7 +404,7 @@
     <string name="scrobble_delay_percent">Porcentaje de espera para scrobble</string>
     <string name="scrobble_delay_minutes">Minutos de espera para scrobble</string>
     <string name="hide_video_songs">Ocultar canciones en video</string>
-    <string name="hide_youtube_shorts">Ocultar YouTube Shorts</string>
+    <string name="hide_youtube_shorts">Ocultar capuchicaja musical Shorts</string>
 
     <string name="details_desc">Ver la información de la canción</string>
     <string name="edit_desc">Cambiar el título o el artista</string>
@@ -431,7 +431,7 @@
     <string name="cancel_exports">Cancelar exportaciones</string>
     <string name="filter_exported">Exportadas</string>
     <string name="add_to_playlist_desc">Añadir a una de tus listas de reproducción</string>
-    <string name="refetch_desc">Volviendo a obtener el stream desde YouTube Music</string>
+    <string name="refetch_desc">Volviendo a obtener el stream desde capuchicaja musical Music</string>
     <string name="share_desc">Compartir un enlace a este elemento</string>
     <string name="delete_desc">Eliminar este elemento de forma permanente</string>
     <string name="advanced_desc">Cambiar el tempo y el tono de la canción</string>
@@ -571,7 +571,7 @@
     <string name="casting_to">Transmitiendo a %s</string>
     <string name="progress_percent">Progreso %s%%</string>
     <string name="listening_to_echomusic">Escuchando en DJ Capuchino Music</string>
-    <string name="listen_on_youtube_music">Escuchar en YouTube Music</string>
+    <string name="listen_on_youtube_music">Escuchar en capuchicaja musical Music</string>
     <string name="visit_echomusic">Visitar DJ Capuchino Music</string>
     <string name="open">Abrir</string>
     <string name="failed_to_create_image">Error al crear la imagen: %s</string>
@@ -639,7 +639,7 @@
     <!-- Decryption Library Settings -->
     <string name="decryption_library">Biblioteca de descifrado</string>
     <string name="decryption_library_newpipe">NewPipe Extractor (Oficial)</string>
-    <string name="decryption_library_newpipe_desc">Biblioteca oficial de TeamNewPipe. Es la más actualizada frente a los cambios de YouTube. Recomendada por defecto. Cambia automáticamente a la API de PipePipe si falla.</string>
+    <string name="decryption_library_newpipe_desc">Biblioteca oficial de TeamNewPipe. Es la más actualizada frente a los cambios de capuchicaja musical. Recomendada por defecto. Cambia automáticamente a la API de PipePipe si falla.</string>
     <string name="decryption_library_pipepipe_api">API de PipePipe</string>
     <string name="decryption_library_pipepipe_api_desc">Descifrado basado en API mediante MetroExtractor. Es más rápido, pero depende de una API externa. Cambia automáticamente a NewPipe si falla.</string>
 
@@ -867,7 +867,7 @@
     <string name="first_row_is_header">La primera fila es el encabezado</string>
     <string name="artist_name_column">Columna del nombre del artista</string>
     <string name="song_title_column">Columna del título de la canción</string>
-    <string name="youtube_url_column">Columna de URL de YouTube (Opcional)</string>
+    <string name="youtube_url_column">Columna de URL de capuchicaja musical (Opcional)</string>
     <string name="continue_action">Continuar</string>
     <string name="importing_csv">Importando CSV</string>
     <string name="recently_converted">Convertidos recientemente</string>

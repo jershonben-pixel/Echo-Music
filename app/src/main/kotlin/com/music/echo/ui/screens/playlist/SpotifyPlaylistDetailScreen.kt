@@ -232,7 +232,7 @@ fun SpotifyPlaylistDetailScreen(
                       },
                       onError = {
                         coroutineScope.launch {
-                          snackbarHostState.showSnackbar("Unable to match stream on YouTube/Addon")
+                          snackbarHostState.showSnackbar("Unable to match stream on capuchicaja musical/Addon")
                         }
                       }
                     )
@@ -254,7 +254,7 @@ fun SpotifyPlaylistDetailScreen(
                     },
                     onError = {
                       coroutineScope.launch {
-                        snackbarHostState.showSnackbar("Unable to match stream on YouTube/Addon")
+                        snackbarHostState.showSnackbar("Unable to match stream on capuchicaja musical/Addon")
                       }
                     }
                   )

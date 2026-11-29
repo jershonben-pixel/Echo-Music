@@ -26,7 +26,7 @@
     <string name="sync_playlist">Senkroniz playlist</string>
     <string name="sync_disabled">Senkronizasyon dezaktivé</string>
     <string name="elements_selected">%1$d eleman selekté</string>
-    <string name="allows_for_sync_witch_youtube">Note: Sa paramet la permet senkronizasyon ek YouTube Music. Ou PA pu resi resanze li apre.</string>
+    <string name="allows_for_sync_witch_youtube">Note: Sa paramet la permet senkronizasyon ek capuchicaja musical Music. Ou PA pu resi resanze li apre.</string>
     <string name="generating_image">Generate zimage</string>
     <string name="please_wait">Patienté silvouple</string>
     <string name="cancel">Cancel</string>
@@ -106,7 +106,7 @@
     <string name="yt_sync">Senkroniz ar compte automikman</string>
     <string name="more_content">Plis konteni</string>
     <string name="edit_playlist_cover">Edit cover playlist</string>
-    <string name="edit_playlist_cover_note">Note: Ou compte bizin inn link ek enn limero téléphone et vérifié lor YouTube Music pu resi sanz cover playlist.</string>
+    <string name="edit_playlist_cover_note">Note: Ou compte bizin inn link ek enn limero téléphone et vérifié lor capuchicaja musical Music pu resi sanz cover playlist.</string>
     <string name="edit_playlist_cover_note_wait">Apre ki ou inn swazir n zimaz, patiente enn moment pu nouvo cover la aparet dan ou playlist.</string>
     <string name="choose_from_library">Soizir depi library</string>
     <string name="remove_custom_image">Tir zimaz personalizé</string>

@@ -96,6 +96,8 @@ import echo.music.iad1tya.ui.menu.YouTubePlaylistMenu
 import echo.music.iad1tya.ui.menu.YouTubeSongMenu
 import echo.music.iad1tya.utils.listItemShape
 import echo.music.iad1tya.utils.rememberPreference
+import echo.music.iad1tya.viewmodels.CAPUCHINERAS_SEARCH_LABEL
+import echo.music.iad1tya.viewmodels.CAPUCHINERAS_SEARCH_TOKEN
 import echo.music.iad1tya.viewmodels.OnlineSearchViewModel
 import java.net.URLDecoder
 import java.net.URLEncoder
@@ -141,10 +143,12 @@ fun OnlineSearchResult(
         encodedQuery
       }
     }
+  val displayedQuery =
+    if (decodedQuery == CAPUCHINERAS_SEARCH_TOKEN) CAPUCHINERAS_SEARCH_LABEL else decodedQuery
 
   var query by
     rememberSaveable(stateSaver = TextFieldValue.Saver) {
-      mutableStateOf(TextFieldValue(decodedQuery, TextRange(decodedQuery.length)))
+      mutableStateOf(TextFieldValue(displayedQuery, TextRange(displayedQuery.length)))
     }
 
   val onSearch: (String) -> Unit = remember {
@@ -171,7 +175,7 @@ fun OnlineSearchResult(
   LaunchedEffect(decodedQuery) {
     isSearchFocused = false
     isInitialFocus = true
-    query = TextFieldValue(decodedQuery, TextRange(decodedQuery.length))
+    query = TextFieldValue(displayedQuery, TextRange(displayedQuery.length))
     focusManager.clearFocus(force = true)
     keyboardController?.hide()
     delay(400)

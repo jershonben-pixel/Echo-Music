@@ -613,7 +613,7 @@ fun PodcastVideoScreen(navController: NavController) {
                   )
                   Spacer(Modifier.width(4.dp))
                   Text(
-                    text = "Video",
+                    text = DJ Capuchino TV,
                     color = Color.White,
                     style =
                       MaterialTheme.typography.labelSmall.copy(

@@ -268,7 +268,7 @@ fun PlayerSettings(
       values = listOf(echo.music.iad1tya.constants.DownloadQuality.YOUTUBE),
       valueText = {
         when (it) {
-          echo.music.iad1tya.constants.DownloadQuality.YOUTUBE -> "YouTube Music (AAC/Default)"
+          echo.music.iad1tya.constants.DownloadQuality.YOUTUBE -> "capuchicaja musical Music (AAC/Default)"
           else -> ""
         }
       }
@@ -469,8 +469,8 @@ fun PlayerSettings(
                 Text(
                   when (downloadQuality) {
                     echo.music.iad1tya.constants.DownloadQuality.YOUTUBE ->
-                      "YouTube Music (AAC/Default)"
-                    else -> "YouTube Music (AAC/Default)"
+                      "capuchicaja musical Music (AAC/Default)"
+                    else -> "capuchicaja musical Music (AAC/Default)"
                   }
                 )
               },

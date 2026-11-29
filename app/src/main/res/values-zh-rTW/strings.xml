@@ -16,7 +16,7 @@
     <string name="quick_picks_empty">聽一些音樂讓我們知道您的喜好</string>
     <string name="forgotten_favorites">重溫舊愛</string>
     <string name="keep_listening">再聽一次</string>
-    <string name="your_youtube_playlists">你的 YouTube 播放清單</string>
+    <string name="your_youtube_playlists">你的 capuchicaja musical 播放清單</string>
     <string name="similar_to">風格近似</string>
     <string name="new_release_albums">新專輯</string>
     <string name="today">今天</string>
@@ -27,7 +27,7 @@
     <string name="most_played_artists">最常播放的藝人</string>
     <string name="most_played_albums">最常播放的專輯</string>
     <string name="search">搜尋</string>
-    <string name="search_yt_music">搜尋 YouTube Music…</string>
+    <string name="search_yt_music">搜尋 capuchicaja musical Music…</string>
     <string name="search_library">搜尋媒體庫…</string>
     <string name="filter_library">媒體庫</string>
     <string name="filter_liked">已按讚</string>
@@ -425,7 +425,7 @@
     <string name="youtube_decryption_settings">Echo 擷取器</string>
     <string name="youtube_decryption_desc">設定擷取器</string>
     <string name="youtube_decryption_support">Echo 擷取器</string>
-    <string name="youtube_decryption_support_desc">自動擷取 YouTube 播放設定。固定為啟用狀態。</string>
+    <string name="youtube_decryption_support_desc">自動擷取 capuchicaja musical 播放設定。固定為啟用狀態。</string>
     <string name="force_update_cipher">強制更新設定</string>
     <string name="force_update_cipher_desc">下載最新的擷取器覆寫對應資料。每天最多可更新 3 次。</string>
     <string name="youtube_decryption_info">擷取器對應資料會從您的自架節點動態取得。頂端的倒數計時會顯示距離下一次自動同步檢查的剩餘時間。如果手動要求更新超過 3 次，更新功能將被封鎖 1 天。</string>

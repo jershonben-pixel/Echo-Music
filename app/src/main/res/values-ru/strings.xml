@@ -19,7 +19,7 @@
     <string name="quick_picks_empty">Послушайте несколько композиций, чтобы создать ваш быстрый выбор</string>
     <string name="forgotten_favorites">Забытые избранные</string>
     <string name="keep_listening">Продолжайте слушать</string>
-    <string name="your_youtube_playlists">Ваши плейлисты YouTube</string>
+    <string name="your_youtube_playlists">Ваши плейлисты capuchicaja musical</string>
     <string name="similar_to">Похожие на</string>
     <string name="new_release_albums">Новые релизы альбомов</string>
     <string name="today">Сегодня</string>
@@ -30,7 +30,7 @@
     <string name="most_played_artists">Самые прослушиваемые исполнители</string>
     <string name="most_played_albums">Самые прослушиваемые альбомы</string>
     <string name="search">Поиск</string>
-    <string name="search_yt_music">Поиск в YouTube Music…</string>
+    <string name="search_yt_music">Поиск в capuchicaja musical Music…</string>
     <string name="search_library">Поиск в библиотеке…</string>
     <string name="filter_library">Библиотека</string>
     <string name="filter_liked">Понравившиеся</string>
@@ -456,7 +456,7 @@
     <string name="youtube_decryption_settings">DJ Capuchino Extractor</string>
     <string name="youtube_decryption_desc">Настройка параметров извлекателя</string>
     <string name="youtube_decryption_support">DJ Capuchino Extractor</string>
-    <string name="youtube_decryption_support_desc">Автоматически извлекает конфигурации воспроизведения YouTube. Заблокировано для активного состояния.</string>
+    <string name="youtube_decryption_support_desc">Автоматически извлекает конфигурации воспроизведения capuchicaja musical. Заблокировано для активного состояния.</string>
     <string name="force_update_cipher">Принудительное обновление конфигураций</string>
     <string name="force_update_cipher_desc">Загрузить последние сопоставления переопределений извлекателя. Ограничение: 3 обновления в день.</string>
     <string name="youtube_decryption_info">Сопоставления извлекателя динамически подгружаются с вашего собственного узла. Таймер в верхней части отображает время, оставшееся до следующей автоматической проверки синхронизации. Если ручные обновления запрашиваются более 3 раз, они блокируются на 1 день.</string>
