@@ -165,9 +165,9 @@
 
     <!-- Import Playlist -->
     <string name="import_from_spotify">Importer depuis Spotify</string>
-    <string name="import_from_youtube_music">Importer depuis YouTube Music</string>
-    <string name="import_youtube_music_playlist_title">Importer une playlist depuis YouTube Music</string>
-    <string name="import_youtube_music_playlist_desc">Collez le lien de la playlist publique YouTube Music ci-dessous</string>
+    <string name="import_from_youtube_music">Importer depuis capuchicaja musical Music</string>
+    <string name="import_youtube_music_playlist_title">Importer une playlist depuis capuchicaja musical Music</string>
+    <string name="import_youtube_music_playlist_desc">Collez le lien de la playlist publique capuchicaja musical Music ci-dessous</string>
     <string name="invalid_playlist_url">URL de playlist invalide</string>
 
     <!-- Sort menu -->
@@ -492,7 +492,7 @@
     <string name="listen_together_smart_resync">Resynchronisation réseau intelligente</string>
     <string name="listen_together_smart_resync_desc">Rattraper automatiquement l\'hôte après une coupure de connexion</string>
     <string name="spotify_import_title">Importer depuis Spotify</string>
-    <string name="spotify_import_desc">Connectez Spotify, choisissez des playlists et reproduisez-les dans des playlists locales d\'Echo Music.</string>
+    <string name="spotify_import_desc">Connectez Spotify, choisissez des playlists et reproduisez-les dans des playlists locales d\'DJ Capuchino Music.</string>
     <string name="spotify_connect">Connecter Spotify</string>
     <string name="spotify_refresh">Actualiser la bibliothèque Spotify</string>
     <string name="spotify_select_sources">Sélectionner des playlists Spotify</string>
@@ -558,11 +558,11 @@
     <string name="export_directory_unavailable">Impossible d\'accéder à un dossier d\'exportation sur cet appareil. Veuillez en définir un manuellement.</string>
     <string name="set_listenbrainz_token">Définir le jeton ListenBrainz</string>
 
-    <!-- Echo Extractor Settings -->
-    <string name="youtube_decryption_settings">Echo Extractor</string>
+    <!-- DJ Capuchino Extractor Settings -->
+    <string name="youtube_decryption_settings">DJ Capuchino Extractor</string>
     <string name="youtube_decryption_desc">Configurer les paramètres de l\'extracteur</string>
-    <string name="youtube_decryption_support">Echo Extractor</string>
-    <string name="youtube_decryption_support_desc">Extrait automatiquement les configurations de lecture YouTube. Verrouillé sur Actif.</string>
+    <string name="youtube_decryption_support">DJ Capuchino Extractor</string>
+    <string name="youtube_decryption_support_desc">Extrait automatiquement les configurations de lecture capuchicaja musical. Verrouillé sur Actif.</string>
     <string name="force_update_cipher">Forcer la mise à jour des configurations</string>
     <string name="force_update_cipher_desc">Télécharger les dernières correspondances de remplacement de l\'extracteur. Limité à 3 mises à jour par jour.</string>
     <string name="youtube_decryption_info">Les correspondances de l\'extracteur sont récupérées dynamiquement depuis votre nœud auto-hébergé. Le compte à rebours en haut affiche le temps restant avant la prochaine vérification de synchronisation automatique. Si les mises à jour manuelles sont demandées plus de 3 fois, elles sont bloquées pendant 1 jour.</string>
@@ -734,7 +734,7 @@
     <string name="grid_cell_size_desc">Gérer les paramètres de taille des cellules de la grille</string>
     <string name="hide_explicit_desc">Masquer ou afficher le contenu explicite</string>
     <string name="hide_video_songs_desc">Masquer ou afficher les titres vidéo</string>
-    <string name="hide_youtube_shorts_desc">Masquer ou afficher les YouTube Shorts</string>
+    <string name="hide_youtube_shorts_desc">Masquer ou afficher les capuchicaja musical Shorts</string>
     <string name="history_duration_desc">Gérer les paramètres de durée de l\'historique</string>
     <string name="home_desc">Gérer les paramètres d\'accueil</string>
     <string name="image_cache_desc">Gérer les paramètres du cache des images</string>
@@ -888,7 +888,7 @@
     <string name="scrobble_delay_minutes_desc">Gérer les paramètres Minutes de délai de scrobbling</string>
     <string name="ai_recommendations_refresh_desc">Configurer les paramètres IA pour Actualiser les recommandations</string>
     <string name="last_updated_desc">Gérer les paramètres Dernière mise à jour</string>
-    <string name="youtube_decryption_settings_desc">Gérer les paramètres Echo Extractor</string>
+    <string name="youtube_decryption_settings_desc">Gérer les paramètres DJ Capuchino Extractor</string>
     <string name="refresh_desc">Gérer les paramètres d\'actualisation</string>
     <string name="activity_status_desc">Gérer les paramètres activity_status</string>
     <string name="platform_status_desc">Gérer les paramètres platform_status</string>
@@ -908,7 +908,7 @@
     <string name="listen_together_logs_desc">Gérer les paramètres Journaux de connexion</string>
     <string name="listen_together_choose_server_desc">Gérer les paramètres Choisir un serveur</string>
 
-    <!-- Echo Brain -->
+    <!-- DJ Capuchino Brain -->
     <string name="echo_brain_analyzed_artists">Artistes analysés</string>
     <plurals name="echo_brain_artists_mapped">
         <item quantity="one">%1$d artiste cartographié</item>
@@ -921,7 +921,7 @@
         <item quantity="one">%1$d genre distinct identifié</item>
         <item quantity="other">%1$d genres distincts identifiés</item>
     </plurals>
-    <string name="echo_brain_enable">Activer Echo Brain</string>
+    <string name="echo_brain_enable">Activer DJ Capuchino Brain</string>
     <string name="echo_brain_enable_desc">Ajouter automatiquement des recommandations IA selon vos habitudes d\'écoute</string>
     <string name="echo_brain_export_failed">Échec de l\'exportation</string>
     <string name="echo_brain_export_profile">Exporter le profil</string>

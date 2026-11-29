@@ -406,7 +406,7 @@ private fun DesktopReleaseBannerCard(
           }
           Spacer(Modifier.height(2.dp))
           Text(
-            text = "Echo Music for your desktop",
+            text = "DJ Capuchino Music for your desktop",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )

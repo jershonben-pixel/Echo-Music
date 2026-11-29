@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -34,6 +35,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Button
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -59,6 +61,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -108,7 +111,7 @@ data class AppleMusicCategory(
 private val APPLE_MUSIC_CATEGORIES =
   listOf(
     AppleMusicCategory(
-      title = "Apple Music Live",
+      title = "DJ Capuchino Live",
       searchQuery = "Live Concert Music",
       startColor = Color(0xFF1E2124),
       endColor = Color(0xFF0F1012),
@@ -116,7 +119,7 @@ private val APPLE_MUSIC_CATEGORIES =
         "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?w=450&auto=format&fit=crop&q=80",
     ),
     AppleMusicCategory(
-      title = "Hits",
+      title = "DJ Capuchino con flow",
       searchQuery = "Top Hits",
       startColor = Color(0xFFF59E0B),
       endColor = Color(0xFFD97706),
@@ -319,6 +322,7 @@ fun SearchScreen(
   val database = LocalDatabase.current
   val coroutineScope = rememberCoroutineScope()
   val focusManager = LocalFocusManager.current
+    val uriHandler = LocalUriHandler.current
   val focusRequester = remember { FocusRequester() }
   val keyboardController = LocalSoftwareKeyboardController.current
   val isPlayerExpanded = LocalIsPlayerExpanded.current
@@ -673,7 +677,15 @@ fun SearchScreen(
           verticalArrangement = Arrangement.spacedBy(12.dp),
           modifier = Modifier.fillMaxSize(),
         ) {
-          items(items = APPLE_MUSIC_CATEGORIES, key = { it.title }) { category ->
+          item(span = { GridItemSpan(2) }) {
+            Button(
+                onClick = { uriHandler.openUri("https://radio.garden/") },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text("Radio Garden")
+            }
+        }
+        items(items = APPLE_MUSIC_CATEGORIES, key = { it.title }) { category ->
             AppleMusicCategoryCard(
               category = category,
               onClick = { onCategoryClick(category) },

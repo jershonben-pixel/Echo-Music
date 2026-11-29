@@ -299,7 +299,7 @@ object WrappedShareHelper {
           color = 0x24FFFFFF.toInt()
         }
 
-      // 2. Header: Echo Music Logo + Wordmark + 2026 WRAPPED
+      // 2. Header: DJ Capuchino Music Logo + Wordmark + 2026 WRAPPED
       try {
         val logoDrawable =
           androidx.core.content.ContextCompat.getDrawable(context, R.drawable.ic_launcher_nobg)
@@ -322,7 +322,7 @@ object WrappedShareHelper {
           letterSpacing = -0.04f
           typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         }
-      canvas.drawText("Echo Music", marginX + 70f, 156f, wordmarkPaint)
+      canvas.drawText("DJ Capuchino Music", marginX + 70f, 156f, wordmarkPaint)
 
       val yearPaint =
         Paint().apply {
@@ -659,12 +659,12 @@ object WrappedShareHelper {
             ComposeToImage.saveBitmapAsFile(
               context = context,
               bitmap = bitmap,
-              fileName = "Echo_Wrapped_${data.yearLabel}_${System.currentTimeMillis()}",
+              fileName = "DJ Capuchino Wrapped_${data.yearLabel}_${System.currentTimeMillis()}",
             )
           } catch (_: Exception) {
             val cachePath = java.io.File(context.cacheDir, "images").apply { mkdirs() }
             val imageFile =
-              java.io.File(cachePath, "Echo_Wrapped_${System.currentTimeMillis()}.png")
+              java.io.File(cachePath, "DJ Capuchino Wrapped_${System.currentTimeMillis()}.png")
             java.io.FileOutputStream(imageFile).use { out ->
               bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
             }

@@ -117,8 +117,8 @@ data class LanPeerState(
 
 /**
  * Zero-server-cost LAN sync manager using Android NsdManager (_echomusic._tcp.) and an embedded
- * lightweight HTTP/1.1 JSON server for playback handoff, Echo Connect remote control, and podcast
- * progress synchronization with Echo Music Desktop.
+ * lightweight HTTP/1.1 JSON server for playback handoff, DJ Capuchino Connect remote control, and podcast
+ * progress synchronization with DJ Capuchino Music Desktop.
  */
 class LanSyncManager private constructor(private val appContext: Context) {
 
@@ -875,7 +875,7 @@ class LanSyncManager private constructor(private val appContext: Context) {
                 peerMap[id]
                   ?: LanPeer(
                     id = id,
-                    name = obj.optString("deviceName").ifBlank { "Echo Desktop" },
+                    name = obj.optString("deviceName").ifBlank { "DJ Capuchino Desktop" },
                     platform = obj.optString("platform", "desktop"),
                     host =
                       obj.optString("host").ifBlank {
@@ -1057,7 +1057,7 @@ class LanSyncManager private constructor(private val appContext: Context) {
       val safeIndex = index.coerceIn(0, mediaItems.lastIndex)
       conn.playQueue(
         ListQueue(
-          title = source?.takeIf { it.isNotBlank() } ?: "Echo Connect",
+          title = source?.takeIf { it.isNotBlank() } ?: "DJ Capuchino Connect",
           items = mediaItems,
           startIndex = safeIndex,
           position = positionMs.coerceAtLeast(0L),

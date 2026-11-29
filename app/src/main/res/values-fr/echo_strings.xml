@@ -49,7 +49,7 @@
     <string name="syncing_progress">Synchronisation de %1$d titres sur %2$d…</string>
     <string name="sync_disabled">Synchronisation désactivée</string>
     <string name="elements_selected">%1$d éléments sélectionnés</string>
-    <string name="allows_for_sync_witch_youtube">Remarque : cela permet la synchronisation avec YouTube Music. Ce choix ne pourra PAS être modifié par la suite.</string>
+    <string name="allows_for_sync_witch_youtube">Remarque : cela permet la synchronisation avec capuchicaja musical Music. Ce choix ne pourra PAS être modifié par la suite.</string>
     <string name="generating_image">Génération de l\'image</string>
     <string name="please_wait">Veuillez patienter</string>
     <string name="cancel">Annuler</string>
@@ -201,13 +201,13 @@
     <string name="token_hidden">Touchez pour afficher le jeton</string>
     <string name="token_shown">Touchez à nouveau pour copier ou modifier</string>
     <string name="token_adv_login_description">Il s\'agit d\'une méthode de connexion AVANCÉE. Comme alternative au portail web, vous pouvez saisir ou mettre à jour directement votre jeton de connexion ici. Par exemple, cela peut accélérer la connexion sur plusieurs appareils. Veuillez noter que tout format de jeton invalide que l\'application ne parvient pas à analyser ne sera pas accepté</string>
-    <string name="ytm_sync">Synchroniser automatiquement avec votre compte YouTube Music</string>
+    <string name="ytm_sync">Synchroniser automatiquement avec votre compte capuchicaja musical Music</string>
     <string name="yt_sync">Synchronisation automatique avec le compte</string>
     <string name="more_content">Plus de contenu</string>
     
     <!-- Playlist cover edit -->
     <string name="edit_playlist_cover">Modifier la couverture de la playlist</string>
-    <string name="edit_playlist_cover_note">Remarque : votre compte doit être associé à un numéro de téléphone et vérifié sur YouTube Music pour modifier la couverture de la playlist.</string>
+    <string name="edit_playlist_cover_note">Remarque : votre compte doit être associé à un numéro de téléphone et vérifié sur capuchicaja musical Music pour modifier la couverture de la playlist.</string>
     <string name="edit_playlist_cover_note_wait">Après avoir sélectionné une image, veuillez patienter un instant pour que la nouvelle couverture apparaisse dans votre playlist.</string>
     <string name="choose_from_library">Choisir dans la bibliothèque</string>
     <string name="remove_custom_image">Supprimer l\'image personnalisée</string>
@@ -404,7 +404,7 @@
     <string name="scrobble_delay_percent">Pourcentage de délai de scrobbling</string>
     <string name="scrobble_delay_minutes">Minutes de délai de scrobbling</string>
     <string name="hide_video_songs">Masquer les titres vidéo</string>
-    <string name="hide_youtube_shorts">Masquer les YouTube Shorts</string>
+    <string name="hide_youtube_shorts">Masquer les capuchicaja musical Shorts</string>
 
     <string name="details_desc">Afficher les informations du titre</string>
     <string name="edit_desc">Modifier le titre ou l\'artiste</string>
@@ -431,7 +431,7 @@
     <string name="cancel_exports">Annuler les exportations</string>
     <string name="filter_exported">Exportés</string>
     <string name="add_to_playlist_desc">Ajouter à l\'une de vos playlists</string>
-    <string name="refetch_desc">Récupération du flux depuis YouTube Music</string>
+    <string name="refetch_desc">Récupération du flux depuis capuchicaja musical Music</string>
     <string name="share_desc">Partager un lien vers cet élément</string>
     <string name="delete_desc">Supprimer définitivement cet élément</string>
     <string name="advanced_desc">Modifier le tempo et la hauteur tonale du titre</string>
@@ -554,7 +554,7 @@
     <string name="eq_preset_dirac_game">Dirac Jeu</string>
     <string name="eq_enable_title">Égaliseur</string>
     <string name="eq_enable_summary">Activer ou désactiver le traitement audio professionnel</string>
-    <string name="eq_label_echo">Signature Echo</string>
+    <string name="eq_label_echo">Signature DJ Capuchino</string>
     <string name="eq_label_dolby">Dolby Atmos</string>
     <string name="eq_label_dirac">Dirac Audio</string>
     <string name="eq_reset">Réinitialiser</string>
@@ -601,25 +601,25 @@
     <string name="widget_description">Widget de lecteur musical avec commandes de lecture</string>
     <string name="queue_widget_description">Lecteur musical avec aperçu de la file d\'attente</string>
     <string name="turntable_widget_description">Widget musical circulaire avec commandes de lecture et de j\'aime</string>
-    <string name="widget_music_player">Echo Classique (4×1)</string>
-    <string name="widget_turntable">Echo Platine Classique (2×2)</string>
-    <string name="widget_modern_name">Echo Moderne (4×2)</string>
+    <string name="widget_music_player">DJ Capuchino Classique (4×1)</string>
+    <string name="widget_turntable">DJ Capuchino Platine Classique (2×2)</string>
+    <string name="widget_modern_name">DJ Capuchino Moderne (4×2)</string>
     <string name="widget_modern_desc">Lecteur épuré avec barre de progression, favoris et commandes de bibliothèque</string>
-    <string name="widget_device_name">Echo Flux (4×2)</string>
+    <string name="widget_device_name">DJ Capuchino Flux (4×2)</string>
     <string name="widget_device_desc">Carte moderne affichant l\'appareil de lecture actif et la sortie audio</string>
-    <string name="widget_square_name">Echo Compact (2×2)</string>
+    <string name="widget_square_name">DJ Capuchino Compact (2×2)</string>
     <string name="widget_square_desc">Lecteur carré minimaliste avec commandes lumineuses éclatantes</string>
-    <string name="widget_showcase_name">Echo Vitrine (4×4)</string>
+    <string name="widget_showcase_name">DJ Capuchino Vitrine (4×4)</string>
     <string name="widget_showcase_desc">Carte étendue avec bannière d\'illustration complète et en-tête de marque</string>
-    <string name="widget_slim_name">Echo Pilule (4×1)</string>
+    <string name="widget_slim_name">DJ Capuchino Pilule (4×1)</string>
     <string name="widget_slim_desc">Bande horizontale ultra-compacte avec progression de lecture en direct</string>
-    <string name="widget_vinyl_name">Echo Disque Vinyle (Carré)</string>
+    <string name="widget_vinyl_name">DJ Capuchino Disque Vinyle (Carré)</string>
     <string name="widget_vinyl_desc">Platine vinyle réaliste en rotation avec bras de lecture et verre dépoli sombre</string>
-    <string name="widget_aurora_name">Echo Studio Aurore (4×2)</string>
+    <string name="widget_aurora_name">DJ Capuchino Studio Aurore (4×2)</string>
     <string name="widget_aurora_desc">Carte à effet de verre Aurore avec paroles synchronisées, sélecteur d\'appareil et commandes lumineuses</string>
-    <string name="widget_vintage_name">Echo Platine Rétro (4×2)</string>
+    <string name="widget_vintage_name">DJ Capuchino Platine Rétro (4×2)</string>
     <string name="widget_vintage_desc">Platine rétro façon parchemin chaud avec disque vinyle en rotation et touches chocolat</string>
-    <string name="widget_adaptive_name">Echo Lecteur Adaptatif</string>
+    <string name="widget_adaptive_name">DJ Capuchino Lecteur Adaptatif</string>
     <string name="widget_adaptive_desc">Lecteur 2-en-1 adaptatif qui s\'étend pour afficher la file d\'attente des titres à venir</string>
     <string name="widget_queue_empty">Aucun titre à venir</string>
 
@@ -641,7 +641,7 @@
     <!-- Decryption Library Settings -->
     <string name="decryption_library">Bibliothèque de déchiffrement</string>
     <string name="decryption_library_newpipe">NewPipe Extractor (Officiel)</string>
-    <string name="decryption_library_newpipe_desc">Bibliothèque officielle TeamNewPipe. La plus à jour face aux changements de YouTube. Recommandée par défaut. Basculement automatique vers l\'API PipePipe en cas d\'échec.</string>
+    <string name="decryption_library_newpipe_desc">Bibliothèque officielle TeamNewPipe. La plus à jour face aux changements de capuchicaja musical. Recommandée par défaut. Basculement automatique vers l\'API PipePipe en cas d\'échec.</string>
     <string name="decryption_library_pipepipe_api">API PipePipe</string>
     <string name="decryption_library_pipepipe_api_desc">Déchiffrement basé sur une API utilisant MetroExtractor. Plus rapide, mais dépend d\'une API externe. Basculement automatique vers NewPipe en cas d\'échec.</string>
 
@@ -747,7 +747,7 @@
     <string name="ai_lyrics_translation">Hub IA</string>
     <string name="contribute_to_lossless">Contribuer à la musique sans perte</string>
     <string name="lossless_music_hub">Hub musique sans perte</string>
-    <string name="lossless_desc">Ajoutez de l\'audio sans perte .flac haute fidélité à l\'écosystème Echo Music. Taille maximale du fichier : 99 Mo.</string>
+    <string name="lossless_desc">Ajoutez de l\'audio sans perte .flac haute fidélité à l\'écosystème DJ Capuchino Music. Taille maximale du fichier : 99 Mo.</string>
     <string name="login_with_github">Se connecter avec GitHub</string>
     <string name="lossless_audio_file">Fichier audio sans perte</string>
     <string name="choose_file">Choisir un fichier .flac (99 Mo maximum)</string>
@@ -861,7 +861,7 @@
     <string name="delete_from_history">Supprimer de l\'historique</string>
     <string name="re_listen">Réécouter</string>
     <string name="hold_to_recognize">Maintenez l\'icône de recherche pour reconnaître la musique</string>
-    <string name="play_on_app">Lire dans Echo Music</string>
+    <string name="play_on_app">Lire dans DJ Capuchino Music</string>
     <string name="recognized_track">Titre reconnu</string>
 
     <!-- CSV Import Strings -->
@@ -869,7 +869,7 @@
     <string name="first_row_is_header">La première ligne est l\'en-tête</string>
     <string name="artist_name_column">Colonne du nom de l\'artiste</string>
     <string name="song_title_column">Colonne du titre du morceau</string>
-    <string name="youtube_url_column">Colonne de l\'URL YouTube (facultatif)</string>
+    <string name="youtube_url_column">Colonne de l\'URL capuchicaja musical (facultatif)</string>
     <string name="continue_action">Continuer</string>
     <string name="importing_csv">Importation du fichier CSV</string>
     <string name="recently_converted">Convertis récemment</string>
@@ -1059,7 +1059,7 @@
     <string name="local_songs_empty_desc">Ouvrez les paramètres depuis la barre supérieure et lancez une analyse de l\'appareil pour trouver les fichiers audio hors ligne sur cet appareil.</string>
     <string name="local_songs_no_matches_desc">Essayez un autre nom de titre, d\'artiste ou d\'album.</string>
     <!-- Music Recognizer Widget strings -->
-    <string name="widget_recognizer_name">Echo Reconnaissance (1×1)</string>
+    <string name="widget_recognizer_name">DJ Capuchino Reconnaissance (1×1)</string>
     <string name="widget_recognizer_description">Identifier les morceaux diffusés autour de vous directement depuis votre écran d\'accueil</string>
     <string name="widget_recognizer_tap_to_search">Touchez pour identifier un morceau</string>
     <string name="widget_recognizer_listening">Écoute en cours…</string>
@@ -1073,7 +1073,7 @@
     <string name="widget_recognizer_channel_name">Reconnaissance musicale</string>
     <string name="widget_recognizer_channel_desc">Affiche une notification pendant l\'identification d\'un morceau depuis le widget</string>
     <string name="widget_recognizer_notification_text">Enregistrement audio pour identifier le morceau…</string>
-    <string name="widget_playlists">Echo Playlists (4×2)</string>
+    <string name="widget_playlists">DJ Capuchino Playlists (4×2)</string>
     <string name="widget_playlists_description">Raccourcis de playlists avec commandes du mini-lecteur</string>
 
     <string name="choose_something_below">Choisissez une option ci-dessous</string>
