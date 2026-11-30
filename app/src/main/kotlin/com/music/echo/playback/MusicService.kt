@@ -1807,10 +1807,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
         }
         // A random slot could fall before the current episode, and playback would end there.
         if (player.shuffleModeEnabled) {
-          applyShuffleOrder(
-            player.currentMediaItemIndex,
-            player.mediaItemCount,
-            dataStore.get(ShufflePlaylistFirstKey, false),
+          appendNewIndicesToShuffleOrder()
           )
         }
       } finally {
@@ -2461,6 +2458,8 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
       player.playWhenReady = playWhenReady
     }
 
+    // Cola nueva: el historial de ya sonadas es de la cola anterior.
+    playedMediaIds.clear()
     if (player.shuffleModeEnabled) {
       if (
         restoredShuffledIndices != null && restoredShuffledIndices.size == player.mediaItemCount
@@ -2532,7 +2531,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
           queueTitle = initialStatus.title
         }
 
-        val radioItems = initialStatus.items.filter { item -> item.mediaId != currentMediaId }
+        val radioItems = initialStatus.items.filter { item -> item.mediaId != currentMediaId && item.mediaId !in playedMediaIds }
 
         if (radioItems.isNotEmpty()) {
           val itemCount = player.mediaItemCount
@@ -2544,11 +2543,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
           player.addMediaItems(currentIndex + 1, radioItems)
           if (player.shuffleModeEnabled) {
             val shufflePlaylistFirst = dataStore.get(ShufflePlaylistFirstKey, false)
-            applyShuffleOrder(
-              player.currentMediaItemIndex,
-              player.mediaItemCount,
-              shufflePlaylistFirst,
-            )
+            appendNewIndicesToShuffleOrder()
           }
           if (jumpToFirst) {
             player.seekToDefaultPosition(currentIndex + 1)
@@ -2573,7 +2568,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
             relatedPage?.songs?.let { songs ->
               val radioItems =
                 songs
-                  .filter { it.id != currentMediaId }
+                  .filter { it.id != currentMediaId && it.id !in playedMediaIds }
                   .map { it.toMediaItem() }
                   .filterExplicit(dataStore.get(HideExplicitKey, false))
                   .filterVideoSongs(
@@ -2589,11 +2584,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
                 player.addMediaItems(currentIndex + 1, radioItems)
                 if (player.shuffleModeEnabled) {
                   val shufflePlaylistFirst = dataStore.get(ShufflePlaylistFirstKey, false)
-                  applyShuffleOrder(
-                    player.currentMediaItemIndex,
-                    player.mediaItemCount,
-                    shufflePlaylistFirst,
-                  )
+                  appendNewIndicesToShuffleOrder()
                 }
                 if (jumpToFirst) {
                   player.seekToDefaultPosition(currentIndex + 1)
@@ -2626,11 +2617,11 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
             .onSuccess { firstResult ->
               YouTube.next(WatchEndpoint(playlistId = firstResult.endpoint.playlistId))
                 .onSuccess { secondResult ->
-                  automixItems.value = secondResult.items.map { song -> song.toMediaItem() }
+                  automixItems.value = secondResult.items.filter { it.id !in playedMediaIds }.map { song -> song.toMediaItem() }
                 }
                 .onFailure {
                   if (firstResult.items.isNotEmpty()) {
-                    automixItems.value = firstResult.items.map { song -> song.toMediaItem() }
+                    automixItems.value = firstResult.items.filter { it.id !in playedMediaIds }.map { song -> song.toMediaItem() }
                   }
                 }
             }
@@ -2641,7 +2632,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
                 YouTube.next(WatchEndpoint(videoId = currentSong.id))
                   .onSuccess { radioResult ->
                     val filteredItems =
-                      radioResult.items.filter { it.id != currentSong.id }.map { it.toMediaItem() }
+                      radioResult.items.filter { it.id != currentSong.id && it.id !in playedMediaIds }.map { it.toMediaItem() }
                     if (filteredItems.isNotEmpty()) {
                       automixItems.value = filteredItems
                     }
@@ -2809,7 +2800,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
       player.addMediaItems(insertIndex, state.removedItems)
       if (player.shuffleModeEnabled) {
         val shufflePlaylistFirst = dataStore.get(ShufflePlaylistFirstKey, false)
-        applyShuffleOrder(player.currentMediaItemIndex, player.mediaItemCount, shufflePlaylistFirst)
+        appendNewIndicesToShuffleOrder()
       }
     }
 
@@ -2993,7 +2984,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
 
     if (player.shuffleModeEnabled) {
       val shufflePlaylistFirst = dataStore.get(ShufflePlaylistFirstKey, false)
-      applyShuffleOrder(player.currentMediaItemIndex, player.mediaItemCount, shufflePlaylistFirst)
+      appendNewIndicesToShuffleOrder()
     }
     player.prepare()
     if (player.playWhenReady) {
@@ -3205,6 +3196,8 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
   ) {
     cutoffGuard.onTrackChanged(mediaItem?.mediaId)
     val prevItem = trackedMediaItem
+    notePlayed(prevItem?.mediaId)
+    notePlayed(mediaItem?.mediaId)
     resumePodcastPosition(mediaItem, prevItem, reason)
     applyEpisodeSpeed()
     if (prevItem != null) {
@@ -3349,11 +3342,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
             player.addMediaItems(mediaItems)
             if (player.shuffleModeEnabled) {
               val shufflePlaylistFirst = dataStore.get(ShufflePlaylistFirstKey, false)
-              applyShuffleOrder(
-                player.currentMediaItemIndex,
-                player.mediaItemCount,
-                shufflePlaylistFirst,
-              )
+              appendNewIndicesToShuffleOrder()
             }
           }
         }
@@ -3467,15 +3456,12 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
           return@launch
         val queued =
           (0 until player.mediaItemCount).map { player.getMediaItemAt(it).mediaId }.toHashSet()
-        val newItems = items.filter { it.mediaId !in queued }
+        val newItems = items.filter { it.mediaId !in queued && it.mediaId !in playedMediaIds }
         if (newItems.isEmpty()) return@launch
         player.addMediaItems(newItems)
         currentQueue = radioQueue
         if (player.shuffleModeEnabled) {
-          applyShuffleOrder(
-            player.currentMediaItemIndex,
-            player.mediaItemCount,
-            dataStore.get(ShufflePlaylistFirstKey, false),
+          appendNewIndicesToShuffleOrder()
           )
         }
       } finally {
@@ -3563,7 +3549,15 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
       }
 
       if (cachedRepeatMode == REPEAT_MODE_ALL && player.mediaItemCount > 0) {
-        player.seekTo(0, 0)
+        // Repetir-todo con shuffle: permutacion NUEVA (no seekTo(0, 0),
+        // que repetiria la misma permutacion) y empezar por su primer elemento.
+        if (player.shuffleModeEnabled) {
+          applyShuffleOrder(player.currentMediaItemIndex, player.mediaItemCount, false, freshCycle = true)
+          val firstShuffled = player.currentTimeline.getFirstWindowIndex(true)
+          if (firstShuffled != C.INDEX_UNSET) player.seekTo(firstShuffled, 0)
+        } else {
+          player.seekTo(0, 0)
+        }
         player.prepare()
         if (player.playWhenReady) {
           player.play()
@@ -3765,44 +3759,78 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
     updateWidgetUI(player.isPlaying)
   }
 
-  private fun applyShuffleOrder(currentIndex: Int, totalCount: Int, shufflePlaylistFirst: Boolean) {
-    if (totalCount == 0) return
+      // --- Fix aleatorio 1.4.10.2 (privado): no re-mezclar lo ya sonado ---
+    // Historial de canciones ya sonadas en la cola actual, por mediaId (estable
+    // aunque cambien los indices al anadir o quitar items de la cola).
+    private val playedMediaIds = LinkedHashSet<String>()
 
-    if (shufflePlaylistFirst && originalQueueSize > 0 && originalQueueSize < totalCount) {
-
-      val originalIndices =
-        (0 until originalQueueSize).filter { it != currentIndex }.toMutableList()
-      val addedIndices =
-        (originalQueueSize until totalCount).filter { it != currentIndex }.toMutableList()
-
-      originalIndices.shuffle()
-      addedIndices.shuffle()
-
-      val shuffledIndices = IntArray(totalCount)
-      var pos = 0
-      shuffledIndices[pos++] = currentIndex
-
-      if (currentIndex < originalQueueSize) {
-        originalIndices.forEach { shuffledIndices[pos++] = it }
-        addedIndices.forEach { shuffledIndices[pos++] = it }
-      } else {
-        (0 until originalQueueSize).shuffled().forEach { shuffledIndices[pos++] = it }
-        addedIndices.forEach { shuffledIndices[pos++] = it }
-      }
-      player.setShuffleOrder(DefaultShuffleOrder(shuffledIndices, System.currentTimeMillis()))
-    } else {
-      val shuffledIndices = IntArray(totalCount) { it }
-      shuffledIndices.shuffle()
-
-      val currentItemIndexInShuffled = shuffledIndices.indexOf(currentIndex)
-      if (currentItemIndexInShuffled != -1) {
-        val temp = shuffledIndices[0]
-        shuffledIndices[0] = shuffledIndices[currentItemIndexInShuffled]
-        shuffledIndices[currentItemIndexInShuffled] = temp
-      }
-      player.setShuffleOrder(DefaultShuffleOrder(shuffledIndices, System.currentTimeMillis()))
+    private fun notePlayed(mediaId: String?) {
+        if (!mediaId.isNullOrBlank()) playedMediaIds.add(mediaId)
     }
-  }
+
+    // Orden mezclado actual, recorrido con getNextWindowIndex (mismo patron que
+    // playNext/clearQueue), sin re-mezclar nada.
+    private fun shuffleOrderIndices(): List<Int> {
+        val timeline = player.currentTimeline
+        if (timeline.isEmpty) return emptyList()
+        val order = mutableListOf<Int>()
+        var index = timeline.getFirstWindowIndex(player.shuffleModeEnabled)
+        var guard = 0
+        while (index != C.INDEX_UNSET && index !in order && guard++ <= player.mediaItemCount) {
+            order.add(index)
+            index = timeline.getNextWindowIndex(index, Player.REPEAT_MODE_OFF, player.shuffleModeEnabled)
+        }
+        return order
+    }
+
+    // Conserva el orden mezclado restante y anade al final solo los indices
+    // nuevos (tras addToQueue, extendQueue, loadMore, etc.). No re-mezcla las
+    // canciones ya sonadas ni las pendientes.
+    private fun appendNewIndicesToShuffleOrder() {
+        if (!player.shuffleModeEnabled || player.mediaItemCount == 0) return
+        val existing = shuffleOrderIndices().filter { it in 0 until player.mediaItemCount }
+        if (existing.isEmpty()) {
+            applyShuffleOrder(player.currentMediaItemIndex, player.mediaItemCount, false)
+            return
+        }
+        if (existing.size >= player.mediaItemCount) return
+        val known = existing.toHashSet()
+        val appended = (0 until player.mediaItemCount).filter { it !in known }
+        if (appended.isEmpty()) return
+        player.setShuffleOrder(DefaultShuffleOrder((existing + appended).toIntArray(), System.currentTimeMillis()))
+    }
+
+  private fun applyShuffleOrder(
+        currentIndex: Int,
+        totalCount: Int,
+        shufflePlaylistFirst: Boolean,
+        freshCycle: Boolean = false,
+    ) {
+        if (totalCount == 0) return
+        // Ciclo nuevo (repetir-todo): historial vacio y permutacion totalmente nueva.
+        if (freshCycle) playedMediaIds.clear()
+        // La cancion actual cuenta como sonada, salvo en un ciclo nuevo.
+        if (!freshCycle && currentIndex in 0 until totalCount) {
+            notePlayed(player.getMediaItemAt(currentIndex).mediaId)
+        }
+        // Ya sonadas, en el orden mezclado anterior: van primero, en ese orden,
+        // para que no vuelvan a sonar hasta que termine la cola.
+        val previousOrder = shuffleOrderIndices()
+        val playedInPreviousOrder = previousOrder.filter { index ->
+            index in 0 until totalCount && player.getMediaItemAt(index).mediaId in playedMediaIds
+        }
+        val playedSet = playedInPreviousOrder.toHashSet()
+        val unplayed = (0 until totalCount).filter { it !in playedSet }
+        val shuffledUnplayed = if (shufflePlaylistFirst && originalQueueSize > 0 && originalQueueSize < totalCount) {
+            val originalUnplayed = unplayed.filter { it < originalQueueSize }.shuffled()
+            val addedUnplayed = unplayed.filter { it >= originalQueueSize }.shuffled()
+            originalUnplayed + addedUnplayed
+        } else {
+            unplayed.shuffled()
+        }
+        val newOrder = playedInPreviousOrder + shuffledUnplayed
+        player.setShuffleOrder(DefaultShuffleOrder(newOrder.toIntArray(), System.currentTimeMillis()))
+    }
 
   override fun onPlaybackParametersChanged(playbackParameters: PlaybackParameters) {
     super.onPlaybackParametersChanged(playbackParameters)
@@ -6139,6 +6167,11 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
       secPlayer.volume = 0f
       secPlayer.repeatMode = savedRepeatMode
       secPlayer.shuffleModeEnabled = savedShuffleEnabled
+      // Copiar el orden mezclado del reproductor principal al secundario
+      // (misma cola): el crossfade no re-mezcla nada tras el intercambio.
+      if (savedShuffleEnabled && secPlayer.mediaItemCount == player.mediaItemCount) {
+        secPlayer.setShuffleOrder(player.shuffleOrder)
+      }
       secPlayer.prepare()
     }
 
@@ -6147,10 +6180,8 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
 
     performCrossfadeSwap()
 
-    if (savedShuffleEnabled) {
-      val shufflePlaylistFirst = dataStore.get(ShufflePlaylistFirstKey, false)
-      applyShuffleOrder(player.currentMediaItemIndex, player.mediaItemCount, shufflePlaylistFirst)
-    }
+    // El orden mezclado ya se copio al reproductor secundario antes del
+    // intercambio; no re-mezclar aqui (repetiria canciones ya sonadas).
   }
 
   private fun performCrossfadeSwap() {

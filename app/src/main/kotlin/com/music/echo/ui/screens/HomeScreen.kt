@@ -73,6 +73,13 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -842,13 +849,31 @@ fun HomeScreen(
         // No greeting header: Home opens on its filters, as YouTube Music does, with "Surprise me"
         // as the first of them.
         item(key = "radio_garden") {
-      Button(
-        onClick = { uriHandler.openUri("https://radio.garden/") },
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-      ) {
-        Text("Radio Garden")
-      }
-    }
+            // Radio DJ Capuchino: blinking green button, still opening Radio Garden.
+            val radioBlink = rememberInfiniteTransition(label = "radio_dj_capuchino_blink")
+            val radioBlinkAlpha by radioBlink.animateFloat(
+                initialValue = 1f,
+                targetValue = 0.35f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(durationMillis = 700),
+                    repeatMode = RepeatMode.Reverse,
+                ),
+                label = "radio_dj_capuchino_alpha",
+            )
+            Button(
+                onClick = { uriHandler.openUri("https://radio.garden/") },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                    .alpha(radioBlinkAlpha),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF1DB954),
+                    contentColor = Color.White,
+                ),
+            ) {
+                Text("Radio DJ Capuchino")
+            }
+        }
     item(key = "home_chips") {
           ChipsRow(
             chips =

@@ -697,7 +697,7 @@ constructor(
                   episodes?.forEach(PodcastProgress::mergeRemote)
                   val songs =
                     (episodes?.withoutHiddenEpisodes() ?: page?.songs)
-                      ?.take(100)
+                      ?.take(1000)
                       ?.filterExplicit(context.dataStore.get(HideExplicitKey, false))
                       ?.filterVideoSongs(
                         context.dataStore.get(HideVideoSongsKey, false) ||
@@ -1277,8 +1277,8 @@ constructor(
         val songId = path.getOrNull(1) ?: return@coroutineScope defaultResult
         val allSongs = database.songsByCreateDateAsc().first()
         val index = allSongs.indexOfFirst { it.id == songId }.takeIf { it != -1 } ?: 0
-        val start = maxOf(0, index - 100)
-        val end = minOf(allSongs.size, index + 100)
+        val start = maxOf(0, index - 1000)
+        val end = minOf(allSongs.size, index + 1000)
         MediaItemsWithStartPosition(
           allSongs.subList(start, end).map { it.toMediaItem() },
           index - start,
@@ -1333,14 +1333,14 @@ constructor(
 
         if (songId == MusicService.SHUFFLE_ACTION) {
           MediaItemsWithStartPosition(
-            songs.shuffled().take(200).map { it.toMediaItem() },
+            songs.shuffled().take(1000).map { it.toMediaItem() },
             0,
             C.TIME_UNSET,
           )
         } else {
           val index = songs.indexOfFirst { it.id == songId }.takeIf { it != -1 } ?: 0
-          val start = maxOf(0, index - 100)
-          val end = minOf(songs.size, index + 100)
+          val start = maxOf(0, index - 1000)
+          val end = minOf(songs.size, index + 1000)
           MediaItemsWithStartPosition(
             songs.subList(start, end).map { it.toMediaItem() },
             index - start,

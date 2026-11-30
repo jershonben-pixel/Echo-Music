@@ -165,14 +165,14 @@ constructor(
   }
 
   /**
-   * Loads the remaining pages, up to [FULL_LOAD_LIMIT] songs, for what needs the whole playlist
-   * rather than the part loaded so far: search, save, download.
+   * Loads the remaining pages, up to [limit] songs (at most [FULL_LOAD_LIMIT] by default), for what needs the whole playlist
+   * rather than the part loaded so far: search, save, download, shuffle.
    */
-  suspend fun loadAllSongs(): List<SongItem> =
+  suspend fun loadAllSongs(limit: Int = FULL_LOAD_LIMIT): List<SongItem> =
     withContext(Dispatchers.IO) {
       proactiveLoadJob?.cancel()
       _isLoadingMore.first { !it }
-      while (playlistSongs.value.size < FULL_LOAD_LIMIT) {
+      while (playlistSongs.value.size < limit) {
         val token = continuation ?: break
         val result = YouTube.playlistContinuation(token)
         val page = result.getOrNull()
@@ -215,10 +215,12 @@ constructor(
     proactiveLoadJob?.cancel()
   }
 
-  private companion object {
-    /** Songs loaded without the user scrolling; enough for typical playlists and shuffle. */
-    const val PROACTIVE_LOAD_LIMIT = 200
+  companion object {
+    /** Songs loaded without the user scrolling; enough for typical playlists and shuffle (up to 1000 songs). */
+    const val PROACTIVE_LOAD_LIMIT = 1000
     /** Cap for [loadAllSongs], as personal mixes never run out of pages. */
     const val FULL_LOAD_LIMIT = 5000
+    /** Songs loaded for shuffle, so the shuffle queue covers up to 1000 songs. */
+    const val SHUFFLE_LOAD_LIMIT = 1000
   }
 }

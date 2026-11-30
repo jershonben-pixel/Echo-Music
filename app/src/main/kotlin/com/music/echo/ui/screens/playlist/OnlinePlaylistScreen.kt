@@ -649,7 +649,7 @@ private fun OnlinePlaylistHeader(
   navController: NavController,
   coroutineScope: CoroutineScope,
   continuation: String?,
-  loadAllSongs: suspend () -> List<SongItem>,
+  loadAllSongs: suspend (Int) -> List<SongItem>,
   listedSongs: List<SongItem>,
   oldestFirst: Boolean,
   modifier: Modifier = Modifier,
@@ -819,7 +819,7 @@ private fun OnlinePlaylistHeader(
                 }
               } else {
                 // Save every song, not only the pages loaded so far.
-                val allSongs = loadAllSongs()
+                val allSongs = loadAllSongs(OnlinePlaylistViewModel.FULL_LOAD_LIMIT)
                 database.withTransaction {
                   val playlistEntity =
                     PlaylistEntity(
@@ -978,7 +978,7 @@ private fun OnlinePlaylistHeader(
           onCheckedChange = {
             coroutineScope.launch {
               // Cover every song, not only the pages loaded so far.
-              val allSongs = loadAllSongs()
+              val allSongs = loadAllSongs(OnlinePlaylistViewModel.FULL_LOAD_LIMIT)
               val downloads = downloadUtil.downloads.value
               val missingSongs = allSongs.filter { song ->
                 !DownloadUtil.hasDownload(song.id, downloads)
@@ -1050,16 +1050,23 @@ private fun OnlinePlaylistHeader(
         ToggleButton(
           checked = false,
           onCheckedChange = {
-            if (songs.isNotEmpty()) {
-              playerConnection.playQueue(
-                YouTubePlaylistQueue(
-                  playlistId = playlist.id,
-                  playlistTitle = playlist.title,
-                  initialSongs = songs.shuffled(),
-                  initialContinuation = continuation,
-                ),
-              )
-            }
+              coroutineScope.launch {
+                  // Shuffle covers up to 1000 songs, not only the pages loaded so far.
+                  val allSongs = loadAllSongs(OnlinePlaylistViewModel.SHUFFLE_LOAD_LIMIT)
+                  if (allSongs.isNotEmpty()) {
+                      playerConnection.playQueue(
+                          YouTubePlaylistQueue(
+                              playlistId = playlist.id,
+                              playlistTitle = playlist.title,
+                              initialSongs = allSongs.shuffled(),
+                              // The loaded songs are the shuffle queue; resuming
+                              // from the pre-load continuation would re-load
+                              // pages already included above.
+                              initialContinuation = null,
+                          ),
+                      )
+                  }
+              }
           },
           modifier = Modifier.weight(1f).semantics { role = Role.Button },
           shapes = ButtonGroupDefaults.connectedMiddleButtonShapes(),
