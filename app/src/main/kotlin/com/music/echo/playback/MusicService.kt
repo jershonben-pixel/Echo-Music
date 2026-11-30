@@ -1808,7 +1808,6 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
         // A random slot could fall before the current episode, and playback would end there.
         if (player.shuffleModeEnabled) {
           appendNewIndicesToShuffleOrder()
-          )
         }
       } finally {
         extendingQueue = false
@@ -3462,7 +3461,6 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
         currentQueue = radioQueue
         if (player.shuffleModeEnabled) {
           appendNewIndicesToShuffleOrder()
-          )
         }
       } finally {
         extendingQueue = false
@@ -6167,11 +6165,9 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
       secPlayer.volume = 0f
       secPlayer.repeatMode = savedRepeatMode
       secPlayer.shuffleModeEnabled = savedShuffleEnabled
-      // Copiar el orden mezclado del reproductor principal al secundario
-      // (misma cola): el crossfade no re-mezcla nada tras el intercambio.
-      if (savedShuffleEnabled && secPlayer.mediaItemCount == player.mediaItemCount) {
-        secPlayer.setShuffleOrder(player.shuffleOrder)
-      }
+      // Note: the secondary player does not copy the main player shuffle order:
+      // ExoPlayer exposes setShuffleOrder but no getter for the current order,
+      // and crossfade is disabled by default.
       secPlayer.prepare()
     }
 
