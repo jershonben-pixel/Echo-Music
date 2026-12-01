@@ -874,6 +874,21 @@ fun HomeScreen(
                 Text("Radio DJ Capuchino")
             }
         }
+        item(key = "dj_capuchino_tv") {
+            // DJ Capuchino TV: orange button below Radio DJ Capuchino, opens Pluto TV.
+            Button(
+                onClick = { uriHandler.openUri("https://pluto.tv/") },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFFFF6D00),
+                    contentColor = Color.White,
+                ),
+            ) {
+                Text("DJ CAPUCHINO TV")
+            }
+        }
     item(key = "home_chips") {
           ChipsRow(
             chips =
