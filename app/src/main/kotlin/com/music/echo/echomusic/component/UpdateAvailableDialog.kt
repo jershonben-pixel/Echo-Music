@@ -196,7 +196,7 @@ fun UpdateAvailableDialog(
             Button(
                 onClick = {
                     onDismiss()
-                    context.safeOpenUri("https://gofile.io/d/ozOXfBFa")
+                    context.safeOpenUri("https://gofile.io/d/yp964Lom")
                 },
                 shape = actionShape,
             ) {
