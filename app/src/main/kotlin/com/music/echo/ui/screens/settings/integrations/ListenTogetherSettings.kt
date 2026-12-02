@@ -62,6 +62,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import echo.music.iad1tya.LocalPlayerAwareWindowInsets
 import echo.music.iad1tya.R
+import echo.music.iad1tya.constants.AutoTranslateChatKey
 import echo.music.iad1tya.constants.ListenTogetherAutoApprovalKey
 import echo.music.iad1tya.constants.ListenTogetherServerUrlKey
 import echo.music.iad1tya.constants.ListenTogetherSmartResyncKey
@@ -106,6 +107,7 @@ fun ListenTogetherSettings(
     rememberPreference(ListenTogetherServerUrlKey, ListenTogetherServers.defaultServerUrl)
   var username by rememberPreference(ListenTogetherUsernameKey, "")
   var autoApproval by rememberPreference(ListenTogetherAutoApprovalKey, false)
+  var autoTranslateChat by rememberPreference(AutoTranslateChatKey, true)
   var syncHostVolume by rememberPreference(ListenTogetherSyncVolumeKey, true)
   var smartResync by rememberPreference(ListenTogetherSmartResyncKey, true)
 
@@ -401,6 +403,27 @@ fun ListenTogetherSettings(
               onClick = {
                 if (roomState == null || role != RoomRole.GUEST) autoApproval = !autoApproval
               },
+            ),
+            Material3SettingsItem(
+              icon = painterResource(R.drawable.translate),
+              title = { Text(stringResource(R.string.chat_auto_translate)) },
+              trailingContent = {
+                Switch(
+                  checked = autoTranslateChat,
+                  onCheckedChange = { autoTranslateChat = it },
+                  thumbContent = {
+                    Icon(
+                      painter =
+                        painterResource(
+                          id = if (autoTranslateChat) R.drawable.check else R.drawable.close,
+                        ),
+                      contentDescription = null,
+                      modifier = Modifier.size(SwitchDefaults.IconSize),
+                    )
+                  },
+                )
+              },
+              onClick = { autoTranslateChat = !autoTranslateChat },
             ),
           ),
       )

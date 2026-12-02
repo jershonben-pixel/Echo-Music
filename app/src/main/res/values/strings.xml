@@ -1027,4 +1027,9 @@
     <!-- Theme & UI -->
     <string name="theme_mode_monochrome">Monochrome</string>
     <string name="theme_mode_monochrome_desc">Pure neutral grayscale with high contrast</string>
+
+    <!-- DJ Capuchino -->
+    <string name="chat_translated">Translated</string>
+    <string name="chat_show_original">Show original</string>
+    <string name="chat_auto_translate">Translate messages automatically</string>
 </resources>
