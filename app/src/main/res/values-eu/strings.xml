@@ -471,4 +471,11 @@
     <string name="color_white">Zuria</string>
     <string name="color_light_gray">Gris argia</string>
     <string name="color_black">Beltza</string>
+
+    <!-- DJ Capuchino -->
+    <string name="dj_capuchino_chat">Chat DJ Capuchino</string>
+    <string name="dj_capuchino_chat_in_app">Txata aplikazioan</string>
+    <string name="whatsapp_not_installed">WhatsApp ez dago instalatuta</string>
+    <string name="signal_not_installed">Signal ez dago instalatuta</string>
+    <string name="downloading_percent">Deskargatzen… %1$d%%</string>
 </resources>

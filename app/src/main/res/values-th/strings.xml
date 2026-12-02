@@ -461,4 +461,11 @@
     <string name="color_white">ขาว</string>
     <string name="color_light_gray">เทาอ่อน</string>
     <string name="color_black">ดำ</string>
+
+    <!-- DJ Capuchino -->
+    <string name="dj_capuchino_chat">Chat DJ Capuchino</string>
+    <string name="dj_capuchino_chat_in_app">แชทในแอป</string>
+    <string name="whatsapp_not_installed">ไม่ได้ติดตั้ง WhatsApp</string>
+    <string name="signal_not_installed">ไม่ได้ติดตั้ง Signal</string>
+    <string name="downloading_percent">กำลังดาวน์โหลด… %1$d%%</string>
 </resources>

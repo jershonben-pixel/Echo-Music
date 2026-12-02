@@ -480,4 +480,11 @@
     <string name="color_white">Valge</string>
     <string name="color_light_gray">Helehall</string>
     <string name="color_black">Must</string>
+
+    <!-- DJ Capuchino -->
+    <string name="dj_capuchino_chat">Chat DJ Capuchino</string>
+    <string name="dj_capuchino_chat_in_app">Vestlus rakenduses</string>
+    <string name="whatsapp_not_installed">WhatsApp pole installitud</string>
+    <string name="signal_not_installed">Signal pole installitud</string>
+    <string name="downloading_percent">Allalaadimine… %1$d%%</string>
 </resources>

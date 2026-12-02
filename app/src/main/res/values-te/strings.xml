@@ -480,4 +480,11 @@
     <string name="color_white">తెలుపు</string>
     <string name="color_light_gray">లేత బూడిద రంగు</string>
     <string name="color_black">నలుపు</string>
+
+    <!-- DJ Capuchino -->
+    <string name="dj_capuchino_chat">Chat DJ Capuchino</string>
+    <string name="dj_capuchino_chat_in_app">యాప్‌లో చాట్</string>
+    <string name="whatsapp_not_installed">WhatsApp ఇన్‌స్టాల్ చేయబడలేదు</string>
+    <string name="signal_not_installed">Signal ఇన్‌స్టాల్ చేయబడలేదు</string>
+    <string name="downloading_percent">డౌన్‌లోడ్ అవుతోంది… %1$d%%</string>
 </resources>

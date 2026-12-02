@@ -493,4 +493,11 @@
     <string name="color_white">Puti</string>
     <string name="color_light_gray">Mapusyaw na Abo</string>
     <string name="color_black">Itim</string>
+
+    <!-- DJ Capuchino -->
+    <string name="dj_capuchino_chat">Chat DJ Capuchino</string>
+    <string name="dj_capuchino_chat_in_app">Chat sa loob ng app</string>
+    <string name="whatsapp_not_installed">Hindi naka-install ang WhatsApp</string>
+    <string name="signal_not_installed">Hindi naka-install ang Signal</string>
+    <string name="downloading_percent">Nagda-download… %1$d%%</string>
 </resources>

@@ -490,4 +490,11 @@
     <string name="color_white">לבן</string>
     <string name="color_light_gray">אפור בהיר</string>
     <string name="color_black">שחור</string>
+
+    <!-- DJ Capuchino -->
+    <string name="dj_capuchino_chat">Chat DJ Capuchino</string>
+    <string name="dj_capuchino_chat_in_app">צ\'אט בתוך האפליקציה</string>
+    <string name="whatsapp_not_installed">WhatsApp לא מותקן</string>
+    <string name="signal_not_installed">Signal לא מותקן</string>
+    <string name="downloading_percent">מוריד… %1$d%%</string>
 </resources>
