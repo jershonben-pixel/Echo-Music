@@ -676,7 +676,7 @@ private fun SpotifyProfileHeader(
             )
             Spacer(modifier = Modifier.width(6.dp))
             Text(
-              text = "Spotify Connected",
+              text = stringResource(R.string.spotify_connected),
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -692,7 +692,7 @@ private fun SpotifyProfileHeader(
       ) {
         Icon(
           painter = painterResource(R.drawable.cached),
-          contentDescription = "Refresh",
+          contentDescription = stringResource(R.string.refresh),
           tint = MaterialTheme.colorScheme.onSurfaceVariant,
           modifier = Modifier.graphicsLayer { rotationZ = rotation.value },
         )

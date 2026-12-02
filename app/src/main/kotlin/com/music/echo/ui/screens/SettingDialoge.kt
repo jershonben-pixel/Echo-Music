@@ -31,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
 import coil3.compose.AsyncImage
 import com.music.innertube.utils.parseCookieString
 import echo.music.iad1tya.BuildConfig
@@ -95,7 +96,7 @@ fun SettingDialoge(
 
       // Account Group
       Material3SettingsGroup(
-        title = "Account",
+        title = stringResource(R.string.account),
         compact = true,
         items =
           buildList {
@@ -111,7 +112,7 @@ fun SettingDialoge(
                     {
                       AsyncImage(
                         model = accountImageUrl,
-                        contentDescription = "Profile Photo",
+                        contentDescription = stringResource(R.string.profile_photo),
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.size(40.dp).clip(CircleShape),
                       )
@@ -133,7 +134,7 @@ fun SettingDialoge(
                 },
                 customIcon = {
                   Text(
-                    text = "Ai",
+                    text = stringResource(R.string.ai),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f),
@@ -147,8 +148,8 @@ fun SettingDialoge(
             )
             add(
               Material3SettingsItem(
-                title = { Text("Extensions") },
-                description = { Text("Manage third-party content plugins") },
+                title = { Text(stringResource(R.string.extensions)) },
+                description = { Text(stringResource(R.string.manage_third_party_content_plugins)) },
                 icon =
                   androidx.compose.ui.res.painterResource(echo.music.iad1tya.R.drawable.extension),
                 onClick = {
@@ -180,7 +181,7 @@ fun SettingDialoge(
                     }
                   }
                 },
-                description = { Text("Your year in sound & personal music recap") },
+                description = { Text(stringResource(R.string.your_year_in_sound_personal_music_recap)) },
                 icon = painterResource(R.drawable.ic_echo_wrapped),
                 onClick = {
                   onDismissRequest()
@@ -193,12 +194,12 @@ fun SettingDialoge(
 
       if (isLoggedIn) {
         Material3SettingsGroup(
-          title = "Preferences",
+          title = stringResource(R.string.preferences),
           compact = true,
           items =
             listOf(
               Material3SettingsItem(
-                title = { Text("Use Account for Browsing") },
+                title = { Text(stringResource(R.string.use_account_for_browsing)) },
                 icon = painterResource(R.drawable.add_circle),
                 trailingContent = {
                   Switch(
@@ -247,7 +248,7 @@ fun SettingDialoge(
       }
 
       Material3SettingsGroup(
-        title = "App",
+        title = stringResource(R.string.app),
         compact = true,
         items =
           listOf(
@@ -263,7 +264,7 @@ fun SettingDialoge(
               },
             ),
             Material3SettingsItem(
-              title = { Text("About") },
+              title = { Text(stringResource(R.string.about)) },
               icon = painterResource(R.drawable.info),
               trailingContent = {
                 Text(
@@ -287,7 +288,7 @@ fun SettingDialoge(
         horizontalArrangement = Arrangement.Center,
       ) {
         Text(
-          text = "Just vibe to the music — the dev's got the rest handled.",
+          text = stringResource(R.string.just_vibe_to_the_music_the_dev_s_got_the_rest_handled),
           style = MaterialTheme.typography.bodySmall,
           color = onSecondaryColor,
           modifier = Modifier.padding(4.dp),
@@ -382,7 +383,7 @@ private fun DesktopReleaseBannerCard(
         Column(modifier = Modifier.weight(1f)) {
           Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-              text = "Desktop Client is Out",
+              text = stringResource(R.string.desktop_client_is_out),
               style = MaterialTheme.typography.titleMedium,
               fontWeight = FontWeight.SemiBold,
               color = MaterialTheme.colorScheme.onSurface,
@@ -393,7 +394,7 @@ private fun DesktopReleaseBannerCard(
               shape = RoundedCornerShape(6.dp),
             ) {
               Text(
-                text = "NEW",
+                text = stringResource(R.string.new_badge),
                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                 style =
                   MaterialTheme.typography.labelSmall.copy(
@@ -406,7 +407,7 @@ private fun DesktopReleaseBannerCard(
           }
           Spacer(Modifier.height(2.dp))
           Text(
-            text = "DJ Capuchino Music for your desktop",
+            text = stringResource(R.string.dj_capuchino_music_for_your_desktop),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
@@ -418,7 +419,7 @@ private fun DesktopReleaseBannerCard(
         ) {
           Icon(
             painter = painterResource(R.drawable.close),
-            contentDescription = "Dismiss",
+            contentDescription = stringResource(R.string.dismiss),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(18.dp),
           )

@@ -8,7 +8,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import echo.music.iad1tya.R
 import echo.music.iad1tya.viewmodels.CreateAiPlaylistViewModel
 
 @Composable
@@ -46,20 +48,20 @@ fun CreateFromTasteDialog(
       ) {
         if (errorLog != null) {
           Text(
-            text = "Error",
+            text = stringResource(R.string.error_title),
             style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.error,
           )
           Text(text = errorLog ?: "", color = MaterialTheme.colorScheme.onSurfaceVariant)
           Button(onClick = onDismiss) {
-            Text("Close")
+            Text(stringResource(R.string.close))
           }
         } else {
           CircularProgressIndicator(
             color = MaterialTheme.colorScheme.primary,
           )
           Text(
-            text = generationLog ?: "Analyzing taste...",
+            text = generationLog ?: stringResource(R.string.analyzing_taste),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )

@@ -137,7 +137,7 @@ fun ThumbnailCornerRadiusModal(
                   customValue = thumbnailCornerRadius.roundToInt().toString()
                 }
               },
-              label = { Text(text = "Custom", style = MaterialTheme.typography.bodyMedium) },
+              label = { Text(text = stringResource(R.string.custom), style = MaterialTheme.typography.bodyMedium) },
               colors =
                 FilterChipDefaults.filterChipColors(
                   selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -161,7 +161,7 @@ fun ThumbnailCornerRadiusModal(
               },
               modifier = Modifier.weight(1f).height(62.dp),
               enabled = isCustomSelected,
-              label = { Text(text = "Value", style = MaterialTheme.typography.bodyMedium) },
+              label = { Text(text = stringResource(R.string.value), style = MaterialTheme.typography.bodyMedium) },
               singleLine = true,
               keyboardOptions =
                 KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
@@ -179,7 +179,7 @@ fun ThumbnailCornerRadiusModal(
           Spacer(modifier = Modifier.height(24.dp))
           Column(modifier = Modifier.fillMaxWidth()) {
             Text(
-              text = "Or adjust Radius",
+              text = stringResource(R.string.or_adjust_radius),
               style = MaterialTheme.typography.bodyMedium,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -221,7 +221,7 @@ fun ThumbnailCornerRadiusModal(
             }
 
             Text(
-              text = "Corner Radius: ${thumbnailCornerRadius.roundToInt()}dp",
+              text = stringResource(R.string.corner_radius_value, thumbnailCornerRadius.roundToInt()),
               style = MaterialTheme.typography.bodyMedium,
               modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
               textAlign = TextAlign.Center,

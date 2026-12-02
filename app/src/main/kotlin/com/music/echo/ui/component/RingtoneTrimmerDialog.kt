@@ -165,7 +165,7 @@ fun RingtoneTrimmerDialog(
 
         val selectedDurationSec = (rangeSec.endInclusive - rangeSec.start).toLong()
         Text(
-          text = "Selected duration: ${makeTimeString(selectedDurationSec * 1000)}",
+          text = stringResource(R.string.selected_duration, makeTimeString(selectedDurationSec * 1000)),
           style = MaterialTheme.typography.labelMedium,
           modifier = Modifier.align(Alignment.CenterHorizontally),
           color =
@@ -181,7 +181,7 @@ fun RingtoneTrimmerDialog(
           onConfirm((rangeSec.start * 1000).toLong(), (rangeSec.endInclusive * 1000).toLong())
         },
       ) {
-        Text("Set as Ringtone")
+        Text(stringResource(R.string.set_as_ringtone))
       }
     },
     dismissButton = {
