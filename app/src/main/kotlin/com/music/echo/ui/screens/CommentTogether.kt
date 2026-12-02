@@ -465,6 +465,19 @@ private fun formatMessageWithLinks(text: String): AnnotatedString {
 }
 
 private fun formatTime(timestamp: Long): String {
-  val sdf = SimpleDateFormat("HH:mm", Locale.getDefault())
-  return sdf.format(Date(timestamp))
+  val locale = Locale.getDefault()
+  val messageDate = Date(timestamp)
+  if (android.text.format.DateUtils.isToday(timestamp)) {
+    return SimpleDateFormat("HH:mm", locale).format(messageDate)
+  }
+  val messageCalendar =
+    java.util.Calendar.getInstance(locale).apply { time = messageDate }
+  val nowCalendar = java.util.Calendar.getInstance(locale)
+  return if (messageCalendar.get(java.util.Calendar.YEAR) ==
+      nowCalendar.get(java.util.Calendar.YEAR)
+  ) {
+    SimpleDateFormat("d MMM, HH:mm", locale).format(messageDate)
+  } else {
+    SimpleDateFormat("d MMM yyyy, HH:mm", locale).format(messageDate)
+  }
 }
