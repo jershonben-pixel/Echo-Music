@@ -70,7 +70,8 @@ object ChatTranslator {
   private suspend fun identifyLanguage(text: String): String? {
     return try {
       val tag = languageIdentifier.identifyLanguage(text).await()
-      if (tag == LanguageIdentification.UNDETERMINED_LANGUAGE_TAG) null else tag
+      // ML Kit returns "und" when the language cannot be determined.
+      if (tag == "und") null else tag
     } catch (_: Exception) {
       null
     }
