@@ -318,7 +318,7 @@ fun PlayerSettings(
         echo.music.iad1tya.utils.YTPlayerUtils.playbackEngine = it
         showPlaybackEngineDialog = false
       },
-      title = "Playback Engine",
+      title = stringResource(R.string.playback_engine),
       current = playbackEngine,
       values =
         listOf(
@@ -387,14 +387,14 @@ fun PlayerSettings(
 
     Material3SettingsGroup(
       scrollState = scrollState,
-      title = "Data Saver",
+      title = stringResource(R.string.data_saver),
       items =
         buildList {
           add(
             Material3SettingsItem(
               isHighlighted = (highlightKey == "Data Saver Mode (Beta)"),
               icon = painterResource(R.drawable.offline),
-              title = { Text("Data Saver Mode (Beta)") },
+              title = { Text(stringResource(R.string.data_saver_mode_beta)) },
               description = {
                 Text(
                   "Disable lyrics, videos, preloading, background syncs, and force Opus audio to save data.",
@@ -490,8 +490,8 @@ fun PlayerSettings(
             Material3SettingsItem(
               isHighlighted = (highlightKey == "Download with metadata"),
               icon = painterResource(R.drawable.download),
-              title = { Text("Download with metadata") },
-              description = { Text("Downloads lyrics when downloading a song") },
+              title = { Text(stringResource(R.string.download_with_metadata)) },
+              description = { Text(stringResource(R.string.downloads_lyrics_when_downloading_a_song)) },
               trailingContent = {
                 Switch(
                   checked = downloadWithMetadata,
@@ -547,7 +547,7 @@ fun PlayerSettings(
             Material3SettingsItem(
               isHighlighted = false,
               icon = painterResource(R.drawable.tune),
-              title = { Text("Playback Engine") },
+              title = { Text(stringResource(R.string.playback_engine)) },
               description = {
                 Text(
                   when (playbackEngine) {
@@ -725,8 +725,8 @@ fun PlayerSettings(
             Material3SettingsItem(
               isHighlighted = (highlightKey == "Bit-Perfect USB-DAC"),
               icon = painterResource(R.drawable.volume_up),
-              title = { Text("Bit-Perfect USB-DAC Output") },
-              description = { Text("Direct UAC1/UAC2 driver bypassing Android OS mixer") },
+              title = { Text(stringResource(R.string.bit_perfect_usb_dac_output)) },
+              description = { Text(stringResource(R.string.direct_uac1_uac2_driver_bypassing_android_os_mixer)) },
               trailingContent = {
                 Switch(
                   checked = enableBitPerfectUsbDac,
@@ -947,8 +947,8 @@ fun PlayerSettings(
             Material3SettingsItem(
               isHighlighted = (highlightKey == "Preload Next Song"),
               icon = painterResource(R.drawable.skip_next),
-              title = { Text("Preload Next Song") },
-              description = { Text("Cache the next song for gapless playback") },
+              title = { Text(stringResource(R.string.preload_next_song)) },
+              description = { Text(stringResource(R.string.cache_the_next_song_for_gapless_playback)) },
               trailingContent = {
                 Switch(
                   checked = preloadNextSongEnabled,
@@ -974,7 +974,7 @@ fun PlayerSettings(
               Material3SettingsItem(
                 isHighlighted = (highlightKey == "Preload Limit"),
                 icon = painterResource(R.drawable.library_music),
-                title = { Text("Preload Limit") },
+                title = { Text(stringResource(R.string.preload_limit)) },
                 description = {
                   Slider(
                     value = preloadNextSongLimit.toFloat(),
@@ -991,8 +991,8 @@ fun PlayerSettings(
               Material3SettingsItem(
                 isHighlighted = (highlightKey == "Preload Lyrics"),
                 icon = painterResource(R.drawable.queue_music),
-                title = { Text("Preload Lyrics") },
-                description = { Text("Also cache lyrics for the preloaded songs") },
+                title = { Text(stringResource(R.string.preload_lyrics)) },
+                description = { Text(stringResource(R.string.also_cache_lyrics_for_the_preloaded_songs)) },
                 trailingContent = {
                   Switch(
                     checked = preloadLyricsEnabled,
@@ -1454,7 +1454,7 @@ fun PlayerSettings(
             isHighlighted = (highlightKey == stringResource(R.string.export_desc)),
             icon = painterResource(R.drawable.file_export),
             title = { Text(stringResource(R.string.export_desc)) },
-            description = { Text("Show 'Export as MP3' in menus") },
+            description = { Text(stringResource(R.string.show_export_as_mp3_in_menus)) },
             trailingContent = {
               Switch(
                 checked = enableExportAsMp3,

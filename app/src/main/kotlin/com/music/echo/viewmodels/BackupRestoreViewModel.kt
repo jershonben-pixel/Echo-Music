@@ -228,7 +228,7 @@ constructor(
         .onFailure {
           reportException(it)
           withContext(Dispatchers.Main) {
-            Toast.makeText(context, "Failed to preview CSV file", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, R.string.csv_preview_failed, Toast.LENGTH_SHORT).show()
           }
         }
       csvState
@@ -325,7 +325,7 @@ constructor(
           reportException(it)
           Timber.tag("CSV_IMPORT").e(it, "CSV import failed")
           withContext(Dispatchers.Main) {
-            Toast.makeText(context, "Failed to import CSV file", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, R.string.csv_import_failed, Toast.LENGTH_SHORT).show()
           }
         }
 

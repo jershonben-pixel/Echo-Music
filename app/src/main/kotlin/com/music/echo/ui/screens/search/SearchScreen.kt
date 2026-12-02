@@ -106,6 +106,7 @@ data class AppleMusicCategory(
   val startColor: Color,
   val endColor: Color,
   val imageUrl: String,
+  val titleRes: Int? = null,
 )
 
 private val APPLE_MUSIC_CATEGORIES =
@@ -128,6 +129,7 @@ private val APPLE_MUSIC_CATEGORIES =
     ),
     AppleMusicCategory(
       title = "Alternative",
+      titleRes = R.string.alternative,
       searchQuery = "Alternative Rock",
       startColor = Color(0xFF84CC16),
       endColor = Color(0xFF65A30D),
@@ -136,6 +138,7 @@ private val APPLE_MUSIC_CATEGORIES =
     ),
     AppleMusicCategory(
       title = "Pop",
+      titleRes = R.string.eq_preset_pop,
       searchQuery = "Pop Hits",
       startColor = Color(0xFFEC4899),
       endColor = Color(0xFFDB2777),
@@ -152,6 +155,7 @@ private val APPLE_MUSIC_CATEGORIES =
     ),
     AppleMusicCategory(
       title = "Country",
+      titleRes = R.string.country,
       searchQuery = "Country Music",
       startColor = Color(0xFFD97706),
       endColor = Color(0xFFB45309),
@@ -160,6 +164,7 @@ private val APPLE_MUSIC_CATEGORIES =
     ),
     AppleMusicCategory(
       title = "Dance",
+      titleRes = R.string.dance,
       searchQuery = "Dance Electronic",
       startColor = Color(0xFF10B981),
       endColor = Color(0xFF047857),
@@ -168,6 +173,7 @@ private val APPLE_MUSIC_CATEGORIES =
     ),
     AppleMusicCategory(
       title = "Rock",
+      titleRes = R.string.eq_preset_rock,
       searchQuery = "Classic Rock",
       startColor = Color(0xFFEF4444),
       endColor = Color(0xFFB91C1C),
@@ -176,6 +182,7 @@ private val APPLE_MUSIC_CATEGORIES =
     ),
     AppleMusicCategory(
       title = "Latin",
+      titleRes = R.string.latin,
       searchQuery = "Latin Music",
       startColor = Color(0xFFF43F5E),
       endColor = Color(0xFFBE123C),
@@ -192,6 +199,7 @@ private val APPLE_MUSIC_CATEGORIES =
     ),
     AppleMusicCategory(
       title = "Indie",
+      titleRes = R.string.indie,
       searchQuery = "Indie Pop Folk",
       startColor = Color(0xFF06B6D4),
       endColor = Color(0xFF0E7490),
@@ -200,6 +208,7 @@ private val APPLE_MUSIC_CATEGORIES =
     ),
     AppleMusicCategory(
       title = "Workout",
+      titleRes = R.string.workout,
       searchQuery = "Workout Motivation Music",
       startColor = Color(0xFFF97316),
       endColor = Color(0xFFC2410C),
@@ -216,6 +225,7 @@ private val APPLE_MUSIC_CATEGORIES =
     ),
     AppleMusicCategory(
       title = "Party",
+      titleRes = R.string.party,
       searchQuery = "Party Hits",
       startColor = Color(0xFFA855F7),
       endColor = Color(0xFF7E22CE),
@@ -224,6 +234,7 @@ private val APPLE_MUSIC_CATEGORIES =
     ),
     AppleMusicCategory(
       title = "Focus",
+      titleRes = R.string.focus,
       searchQuery = "Deep Focus Study",
       startColor = Color(0xFF14B8A6),
       endColor = Color(0xFF0F766E),
@@ -232,6 +243,7 @@ private val APPLE_MUSIC_CATEGORIES =
     ),
     AppleMusicCategory(
       title = "Electronic",
+      titleRes = R.string.eq_preset_electronic,
       searchQuery = "Electronic EDM",
       startColor = Color(0xFF0284C7),
       endColor = Color(0xFF0369A1),
@@ -240,6 +252,7 @@ private val APPLE_MUSIC_CATEGORIES =
     ),
     AppleMusicCategory(
       title = "Classical",
+      titleRes = R.string.classical,
       searchQuery = "Classical Essentials",
       startColor = Color(0xFFCA8A04),
       endColor = Color(0xFFA16207),
@@ -248,6 +261,7 @@ private val APPLE_MUSIC_CATEGORIES =
     ),
     AppleMusicCategory(
       title = "Jazz",
+      titleRes = R.string.eq_preset_jazz,
       searchQuery = "Jazz Classics",
       startColor = Color(0xFF4338CA),
       endColor = Color(0xFF312E81),
@@ -264,6 +278,7 @@ private val APPLE_MUSIC_CATEGORIES =
     ),
     AppleMusicCategory(
       title = "Metal",
+      titleRes = R.string.metal,
       searchQuery = "Heavy Metal",
       startColor = Color(0xFF991B1B),
       endColor = Color(0xFF7F1D1D),
@@ -272,6 +287,7 @@ private val APPLE_MUSIC_CATEGORIES =
     ),
     AppleMusicCategory(
       title = "Soul",
+      titleRes = R.string.soul,
       searchQuery = "Soul Classics",
       startColor = Color(0xFFC2410C),
       endColor = Color(0xFF9A3412),
@@ -288,6 +304,7 @@ private val APPLE_MUSIC_CATEGORIES =
     ),
     AppleMusicCategory(
       title = "Sleep",
+      titleRes = R.string.sleep,
       searchQuery = "Sleep Relaxing Music",
       startColor = Color(0xFF334155),
       endColor = Color(0xFF1E293B),
@@ -296,6 +313,7 @@ private val APPLE_MUSIC_CATEGORIES =
     ),
     AppleMusicCategory(
       title = "Acoustic",
+      titleRes = R.string.eq_preset_acoustic,
       searchQuery = "Acoustic Chill",
       startColor = Color(0xFF78350F),
       endColor = Color(0xFF451A03),
@@ -566,7 +584,7 @@ fun SearchScreen(
                 ) {
                   Icon(
                     painter = painterResource(R.drawable.close),
-                    contentDescription = "Clear",
+                    contentDescription = stringResource(R.string.clear),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(20.dp),
                   )
@@ -592,7 +610,7 @@ fun SearchScreen(
                 ) {
                   Icon(
                     painter = painterResource(R.drawable.mic),
-                    contentDescription = "Voice Search",
+                    contentDescription = stringResource(R.string.voice_search),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(21.dp),
                   )
@@ -615,7 +633,7 @@ fun SearchScreen(
                         SearchSource.ONLINE -> R.drawable.globe_search
                       },
                     ),
-                  contentDescription = "Search Source",
+                  contentDescription = stringResource(R.string.search_source),
                   tint = MaterialTheme.colorScheme.primary,
                   modifier = Modifier.size(21.dp),
                 )
@@ -789,7 +807,7 @@ fun AppleMusicCategoryCard(
 
     // Category title at bottom left
     Text(
-      text = category.title,
+      text = category.titleRes?.let { stringResource(it) } ?: category.title,
       color = Color.White,
       fontSize = 17.sp,
       fontWeight = FontWeight.Bold,

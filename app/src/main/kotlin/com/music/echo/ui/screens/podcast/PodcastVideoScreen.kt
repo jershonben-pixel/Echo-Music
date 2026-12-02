@@ -65,6 +65,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.res.stringResource
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.media3.common.MediaItem
@@ -464,7 +465,7 @@ fun PodcastVideoScreen(navController: NavController) {
         horizontalAlignment = Alignment.CenterHorizontally,
       ) {
         Text(
-          text = "Video unavailable for this track",
+          text = stringResource(R.string.video_unavailable_for_this_track),
           color = Color.White,
           style = MaterialTheme.typography.titleMedium,
           fontWeight = FontWeight.SemiBold,
@@ -477,7 +478,7 @@ fun PodcastVideoScreen(navController: NavController) {
           border = BorderStroke(1.dp, Color.White.copy(alpha = 0.35f)),
         ) {
           Text(
-            text = "Return to Song",
+            text = stringResource(R.string.return_to_song),
             color = Color.White,
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
             style = MaterialTheme.typography.labelLarge,
@@ -529,7 +530,7 @@ fun PodcastVideoScreen(navController: NavController) {
             ) {
               Icon(
                 painter = painterResource(R.drawable.arrow_back),
-                contentDescription = "Back",
+                contentDescription = stringResource(R.string.cd_back),
                 tint = Color.White,
                 modifier = Modifier.size(22.dp),
               )
@@ -746,7 +747,7 @@ fun PodcastVideoScreen(navController: NavController) {
           ) {
             Icon(
               painter = painterResource(R.drawable.ic_replay_10),
-              contentDescription = "Seek -10s",
+              contentDescription = stringResource(R.string.seek_10s_2),
               tint = Color.White,
               modifier = Modifier.size(30.dp),
             )
@@ -784,7 +785,7 @@ fun PodcastVideoScreen(navController: NavController) {
           ) {
             Icon(
               painter = painterResource(R.drawable.ic_forward_10),
-              contentDescription = "Seek +10s",
+              contentDescription = stringResource(R.string.seek_10s),
               tint = Color.White,
               modifier = Modifier.size(30.dp),
             )

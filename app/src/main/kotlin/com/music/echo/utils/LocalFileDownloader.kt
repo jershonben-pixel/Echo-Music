@@ -31,7 +31,7 @@ object LocalFileDownloader {
       val channelId = "local_downloads"
       if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
         val channel =
-          NotificationChannel(channelId, "Downloads", NotificationManager.IMPORTANCE_LOW)
+          NotificationChannel(channelId, context.getString(R.string.downloads), NotificationManager.IMPORTANCE_LOW)
         notificationManager.createNotificationChannel(channel)
       }
       val notificationId = fileName.hashCode()
@@ -44,7 +44,7 @@ object LocalFileDownloader {
           withContext(Dispatchers.Main) {
             Toast.makeText(
                 context,
-                "Cannot write to selected destination. Please choose a valid directory.",
+                context.getString(R.string.cannot_write_to_selected_destination),
                 Toast.LENGTH_LONG,
               )
               .show()
@@ -57,19 +57,19 @@ object LocalFileDownloader {
 
         if (file == null) {
           withContext(Dispatchers.Main) {
-            Toast.makeText(context, "Failed to create file.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, R.string.failed_to_create_file, Toast.LENGTH_SHORT).show()
           }
           return@withContext
         }
 
         withContext(Dispatchers.Main) {
-          Toast.makeText(context, "Downloading $fileName...", Toast.LENGTH_SHORT).show()
+          Toast.makeText(context, context.getString(R.string.downloading_2, fileName), Toast.LENGTH_SHORT).show()
         }
 
         val notificationBuilder =
           NotificationCompat.Builder(context, channelId)
             .setContentTitle(fileName)
-            .setContentText("Downloading...")
+            .setContentText(context.getString(R.string.downloading_notification))
             .setSmallIcon(android.R.drawable.stat_sys_download)
             .setOngoing(true)
             .setProgress(100, 0, true)
@@ -86,7 +86,7 @@ object LocalFileDownloader {
 
         if (!response.isSuccessful) {
           withContext(Dispatchers.Main) {
-            Toast.makeText(context, "Download failed: ${response.code}", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.download_failed_2, response.code), Toast.LENGTH_SHORT).show()
           }
           notificationManager.cancel(notificationId)
           return@withContext
@@ -108,7 +108,7 @@ object LocalFileDownloader {
                   val progress = ((totalBytesRead * 100) / contentLength).toInt()
                   notificationBuilder
                     .setProgress(100, progress, false)
-                    .setContentText("Downloading ($progress%)")
+                    .setContentText(context.getString(R.string.downloading_progress, progress))
                   notificationManager.notify(notificationId, notificationBuilder.build())
                   lastUpdate = currentTime
                 }
@@ -118,11 +118,11 @@ object LocalFileDownloader {
         }
 
         withContext(Dispatchers.Main) {
-          Toast.makeText(context, "Download completed: $fileName", Toast.LENGTH_SHORT).show()
+          Toast.makeText(context, context.getString(R.string.download_completed_2, fileName), Toast.LENGTH_SHORT).show()
         }
 
         notificationBuilder
-          .setContentText("Download complete")
+          .setContentText(context.getString(R.string.download_complete))
           .setProgress(0, 0, false)
           .setOngoing(false)
           .setSmallIcon(android.R.drawable.stat_sys_download_done)
@@ -130,7 +130,7 @@ object LocalFileDownloader {
       } catch (e: Exception) {
         Timber.e(e, "Error downloading local file")
         withContext(Dispatchers.Main) {
-          Toast.makeText(context, "Download error: ${e.message}", Toast.LENGTH_LONG).show()
+          Toast.makeText(context, context.getString(R.string.download_error, e.message), Toast.LENGTH_LONG).show()
         }
         notificationManager.cancel(notificationId)
       }

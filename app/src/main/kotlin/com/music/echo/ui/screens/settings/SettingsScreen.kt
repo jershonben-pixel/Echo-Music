@@ -118,7 +118,7 @@ fun SettingsScreen(
       trailingIcon = {
         if (searchQuery.isNotEmpty()) {
           IconButton(onClick = { searchQuery = "" }) {
-            Icon(imageVector = Icons.Rounded.Clear, contentDescription = "Clear")
+            Icon(imageVector = Icons.Rounded.Clear, contentDescription = stringResource(R.string.clear))
           }
         }
       },
@@ -158,7 +158,7 @@ fun SettingsScreen(
             isHighlighted = (highlightKey == "DJ Capuchino Connect"),
             icon = painterResource(R.drawable.ic_echo_connect),
             title = { Text("DJ Capuchino Connect") },
-            description = { Text("Pair with Desktop, sync account, playlists & playback") },
+            description = { Text(stringResource(R.string.pair_with_desktop_sync_account_playlists_playbac)) },
             onClick = { navController.navigate("settings/echo_connect") },
           ),
         )
@@ -173,7 +173,7 @@ fun SettingsScreen(
             isHighlighted = (highlightKey == aiLyricsText),
             customIcon = {
               Text(
-                text = "Ai",
+                text = stringResource(R.string.ai),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
                 color =
@@ -210,7 +210,7 @@ fun SettingsScreen(
           Material3SettingsItem(
             icon = painterResource(echo.music.iad1tya.R.drawable.ic_echo_wrapped),
             title = { Text("DJ Capuchino Wrapped") },
-            description = { Text("Your year in sound & personal music recap") },
+            description = { Text(stringResource(R.string.your_year_in_sound_personal_music_recap)) },
             onClick = { navController.navigate("wrapped") },
           ),
         )
@@ -363,8 +363,8 @@ fun SettingsScreen(
             Material3SettingsItem(
               isHighlighted = (highlightKey == "supported links"),
               icon = painterResource(R.drawable.link),
-              title = { Text("Supported Links") },
-              description = { Text("App linking settings") },
+              title = { Text(stringResource(R.string.supported_links)) },
+              description = { Text(stringResource(R.string.app_linking_settings)) },
               onClick = {
                 try {
                   val intent =
@@ -378,10 +378,10 @@ fun SettingsScreen(
                   when (e) {
                     is ActivityNotFoundException,
                     is SecurityException -> {
-                      Toast.makeText(context, "Cannot open settings", Toast.LENGTH_SHORT).show()
+                      Toast.makeText(context, R.string.cannot_open_settings, Toast.LENGTH_SHORT).show()
                     }
                     else -> {
-                      Toast.makeText(context, "An error occurred", Toast.LENGTH_SHORT).show()
+                      Toast.makeText(context, R.string.an_error_occurred, Toast.LENGTH_SHORT).show()
                     }
                   }
                 }
@@ -444,7 +444,7 @@ fun SettingsScreen(
     if (searchQuery.isNotEmpty() && finalItemsList.isEmpty()) {
       Spacer(modifier = Modifier.height(32.dp))
       Text(
-        text = "No settings found for \"$searchQuery\"",
+        text = stringResource(R.string.no_settings_found_for, searchQuery),
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,

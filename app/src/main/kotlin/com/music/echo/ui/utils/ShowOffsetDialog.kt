@@ -167,7 +167,7 @@ fun ShowOffsetDialog(songProvider: () -> SongEntity?) {
           Icon(
             painter = painterResource(R.drawable.replay),
             tint = MaterialTheme.colorScheme.primary,
-            contentDescription = "Reset",
+            contentDescription = stringResource(R.string.reset),
           )
         }
       }
@@ -182,7 +182,7 @@ fun ShowOffsetDialog(songProvider: () -> SongEntity?) {
           textFieldValue = lyricsOffset.toString()
         },
       ) {
-        Icon(painter = painterResource(R.drawable.remove), contentDescription = "Decrease")
+        Icon(painter = painterResource(R.drawable.remove), contentDescription = stringResource(R.string.decrease))
       }
 
       Slider(
@@ -203,7 +203,7 @@ fun ShowOffsetDialog(songProvider: () -> SongEntity?) {
           textFieldValue = lyricsOffset.toString()
         },
       ) {
-        Icon(painter = painterResource(R.drawable.add), contentDescription = "Increase")
+        Icon(painter = painterResource(R.drawable.add), contentDescription = stringResource(R.string.increase))
       }
     }
 

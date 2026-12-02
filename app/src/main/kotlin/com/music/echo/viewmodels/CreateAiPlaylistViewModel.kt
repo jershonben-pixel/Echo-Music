@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import echo.music.iad1tya.R
 import echo.music.iad1tya.ai.AiPlaylistGenerator
 import echo.music.iad1tya.ai.weather.LocationProvider
 import echo.music.iad1tya.ai.weather.WeatherRepository
@@ -24,6 +26,7 @@ import kotlinx.coroutines.withContext
 class CreateAiPlaylistViewModel
 @Inject
 constructor(
+  @ApplicationContext private val context: Context,
   private val generationStatus: GenerationStatus,
   private val localTasteEngine: LocalTasteEngine,
 ) : ViewModel() {
@@ -41,7 +44,7 @@ constructor(
           }
           is GenerationState.Done -> {
             _isGenerating.value = false
-            _generationLog.value = "Playlist created!"
+            _generationLog.value = context.getString(R.string.playlist_created)
           }
           is GenerationState.Failed -> {
             _isGenerating.value = false
@@ -162,13 +165,13 @@ constructor(
             _weatherUiState.value =
               WeatherUiState.Error(
                 message =
-                  error.localizedMessage ?: "Failed to fetch weather data. Check your connection.",
+                  error.localizedMessage ?: context.getString(R.string.weather_fetch_failed),
               )
           },
         )
       } else {
         _weatherUiState.value =
-          WeatherUiState.Error(message = "Could not determine location from GPS or IP location.")
+          WeatherUiState.Error(message = context.getString(R.string.could_not_determine_location_from_gps_or_ip_loca))
       }
     }
   }
@@ -224,7 +227,7 @@ constructor(
           onSuccess = { playlistId ->
             isTasteGenerating = false
             _isGenerating.value = false
-            _generationLog.value = "Playlist created!"
+            _generationLog.value = context.getString(R.string.playlist_created)
             generationStatus.succeed(playlistId)
             onPlaylistCreated(playlistId)
           },
