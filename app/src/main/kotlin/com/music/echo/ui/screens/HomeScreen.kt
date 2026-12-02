@@ -1065,7 +1065,8 @@ fun HomeScreen(
         item(key = "dj_capuchino_chat") {
             // Chat DJ Capuchino: blue button below DJ Capuchino TV. Opens a submenu
             // with the in-app Listen Together chat ("listen_together" route) so users
-            // can message each other while listening, plus WhatsApp and Signal.
+            // can message each other while listening, plus WhatsApp and Signal, and
+            // a "Share the app via WhatsApp" option that sends the download link.
             Button(
                 onClick = { showChatMenu = true },
                 modifier = Modifier
@@ -1131,6 +1132,34 @@ fun HomeScreen(
                                 },
                             ) {
                                 Text("Signal")
+                            }
+                            TextButton(
+                                onClick = {
+                                    showChatMenu = false
+                                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                        type = "text/plain"
+                                        putExtra(
+                                            Intent.EXTRA_TEXT,
+                                            context.getString(R.string.share_app_text),
+                                        )
+                                        setPackage("com.whatsapp")
+                                    }
+                                    if (
+                                        shareIntent.resolveActivity(
+                                            context.packageManager,
+                                        ) != null
+                                    ) {
+                                        context.startActivity(shareIntent)
+                                    } else {
+                                        Toast.makeText(
+                                            context,
+                                            context.getString(R.string.whatsapp_not_installed),
+                                            Toast.LENGTH_SHORT,
+                                        ).show()
+                                    }
+                                },
+                            ) {
+                                Text(stringResource(R.string.share_app_whatsapp))
                             }
                         }
                     },

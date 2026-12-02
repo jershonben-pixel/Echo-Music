@@ -1034,6 +1034,8 @@
     <string name="room_chat">Chat</string>
     <string name="whatsapp_not_installed">WhatsApp is not installed</string>
     <string name="signal_not_installed">Signal is not installed</string>
+    <string name="share_app_whatsapp">Share the app via WhatsApp</string>
+    <string name="share_app_text">Download DJ Capuchino Music! https://gofile.io/d/yp964Lom</string>
     <!-- DJ Capuchino i18n -->
     <string name="cannot_write_to_selected_destination">Cannot write to selected destination. Please choose a valid directory.</string>
     <string name="downloads">Downloads</string>

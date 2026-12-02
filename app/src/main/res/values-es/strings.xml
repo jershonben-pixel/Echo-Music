@@ -991,6 +991,8 @@
     <string name="room_chat">Chat</string>
     <string name="whatsapp_not_installed">WhatsApp no está instalado</string>
     <string name="signal_not_installed">Signal no está instalado</string>
+    <string name="share_app_whatsapp">Compartir la app por WhatsApp</string>
+    <string name="share_app_text">¡Descarga DJ Capuchino Music! https://gofile.io/d/yp964Lom</string>
     <!-- DJ Capuchino i18n -->
     <string name="cannot_write_to_selected_destination">No se puede escribir en el destino seleccionado. Elige un directorio válido.</string>
     <string name="downloads">Descargas</string>
