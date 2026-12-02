@@ -394,7 +394,7 @@ private fun DesktopReleaseBannerCard(
               shape = RoundedCornerShape(6.dp),
             ) {
               Text(
-                text = stringResource(R.string.new),
+                text = stringResource(R.string.new_badge),
                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                 style =
                   MaterialTheme.typography.labelSmall.copy(

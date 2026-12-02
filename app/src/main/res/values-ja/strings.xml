@@ -616,7 +616,7 @@
     <string name="how_it_works_2">仕組み</string>
     <string name="icon_updated_restart_to_apply">アイコンを更新しました。適用するには再起動してください</string>
     <string name="id">ID: %1$s</string>
-    <string name="import">インポート</string>
+    <string name="import_action">インポート</string>
     <string name="import_data">データをインポート</string>
     <string name="import_from_local_file">ローカルファイルからインポート</string>
     <string name="increase">増やす</string>
@@ -654,7 +654,7 @@
     <string name="move_to_phone">スマホに移動</string>
     <string name="music_art_size">ミュージックアートのサイズ</string>
     <string name="my_top_songs_artists">マイ・トップソング＆アーティスト</string>
-    <string name="new">新着</string>
+    <string name="new_badge">新着</string>
     <string name="next_time">次回</string>
     <string name="next_week">来週</string>
     <string name="no">いいえ</string>

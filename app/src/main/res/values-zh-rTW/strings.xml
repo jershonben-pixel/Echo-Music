@@ -603,7 +603,7 @@
     <string name="how_it_works_2">運作方式</string>
     <string name="icon_updated_restart_to_apply">圖示已更新，重新啟動以套用</string>
     <string name="id">ID：%1$s</string>
-    <string name="import">匯入</string>
+    <string name="import_action">匯入</string>
     <string name="import_data">匯入資料</string>
     <string name="import_from_local_file">從本機檔案匯入</string>
     <string name="increase">增大</string>
@@ -641,7 +641,7 @@
     <string name="move_to_phone">移至手機</string>
     <string name="music_art_size">音樂封面大小</string>
     <string name="my_top_songs_artists">我的熱門歌曲和藝術家</string>
-    <string name="new">新</string>
+    <string name="new_badge">新</string>
     <string name="next_time">下次</string>
     <string name="next_week">下週</string>
     <string name="no">否</string>

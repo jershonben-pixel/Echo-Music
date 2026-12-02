@@ -1159,7 +1159,7 @@
     <string name="how_it_works_2">Comment ça marche</string>
     <string name="icon_updated_restart_to_apply">Icône mise à jour, redémarrez pour appliquer</string>
     <string name="id">ID : %1$s</string>
-    <string name="import">Importer</string>
+    <string name="import_action">Importer</string>
     <string name="import_data">Importer des données</string>
     <string name="import_from_local_file">Importer depuis un fichier local</string>
     <string name="increase">Augmenter</string>
@@ -1197,7 +1197,7 @@
     <string name="move_to_phone">Déplacer vers le téléphone</string>
     <string name="music_art_size">Taille de la pochette musicale</string>
     <string name="my_top_songs_artists">Mes meilleurs titres et artistes</string>
-    <string name="new">NOUVEAU</string>
+    <string name="new_badge">NOUVEAU</string>
     <string name="next_time">La prochaine fois</string>
     <string name="next_week">La semaine prochaine</string>
     <string name="no">Non</string>

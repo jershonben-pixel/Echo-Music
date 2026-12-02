@@ -627,7 +627,7 @@
     <string name="how_it_works_2">यह कैसे काम करता है</string>
     <string name="icon_updated_restart_to_apply">आइकन अपडेट हुआ, लागू करने के लिए पुनरारंभ करें</string>
     <string name="id">ID: %1$s</string>
-    <string name="import">आयात करें</string>
+    <string name="import_action">आयात करें</string>
     <string name="import_data">डेटा आयात करें</string>
     <string name="import_from_local_file">स्थानीय फ़ाइल से आयात करें</string>
     <string name="increase">बढ़ाएँ</string>
@@ -665,7 +665,7 @@
     <string name="move_to_phone">फ़ोन पर ले जाएँ</string>
     <string name="music_art_size">संगीत आर्ट आकार</string>
     <string name="my_top_songs_artists">मेरे शीर्ष गाने और कलाकार</string>
-    <string name="new">नया</string>
+    <string name="new_badge">नया</string>
     <string name="next_time">अगली बार</string>
     <string name="next_week">अगले सप्ताह</string>
     <string name="no">नहीं</string>

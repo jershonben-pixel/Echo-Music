@@ -641,7 +641,7 @@
     <string name="how_it_works_2">Як це працює</string>
     <string name="icon_updated_restart_to_apply">Значок оновлено, перезапустіть, щоб застосувати</string>
     <string name="id">ID: %1$s</string>
-    <string name="import">Імпорт</string>
+    <string name="import_action">Імпорт</string>
     <string name="import_data">Імпорт даних</string>
     <string name="import_from_local_file">Імпорт з локального файлу</string>
     <string name="increase">Збільшити</string>
@@ -679,7 +679,7 @@
     <string name="move_to_phone">Перемістити на телефон</string>
     <string name="music_art_size">Розмір обкладинки музики</string>
     <string name="my_top_songs_artists">Мої топ-пісні та виконавці</string>
-    <string name="new">НОВЕ</string>
+    <string name="new_badge">НОВЕ</string>
     <string name="next_time">Наступного разу</string>
     <string name="next_week">Наступний тиждень</string>
     <string name="no">Ні</string>

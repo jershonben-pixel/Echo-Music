@@ -613,7 +613,7 @@
     <string name="how_it_works_2">So funktioniert es</string>
     <string name="icon_updated_restart_to_apply">Symbol aktualisiert, zum Anwenden neu starten</string>
     <string name="id">ID: %1$s</string>
-    <string name="import">Importieren</string>
+    <string name="import_action">Importieren</string>
     <string name="import_data">Daten importieren</string>
     <string name="import_from_local_file">Aus lokaler Datei importieren</string>
     <string name="increase">Erhöhen</string>
@@ -651,7 +651,7 @@
     <string name="move_to_phone">Zum Telefon verschieben</string>
     <string name="music_art_size">Musikcover-Größe</string>
     <string name="my_top_songs_artists">Meine Top-Songs und -Künstler</string>
-    <string name="new">NEU</string>
+    <string name="new_badge">NEU</string>
     <string name="next_time">Nächstes Mal</string>
     <string name="next_week">Nächste Woche</string>
     <string name="no">Nein</string>

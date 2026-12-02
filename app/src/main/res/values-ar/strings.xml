@@ -653,7 +653,7 @@
     <string name="how_it_works_2">كيف يعمل</string>
     <string name="icon_updated_restart_to_apply">تم تحديث الأيقونة، أعد التشغيل للتطبيق</string>
     <string name="id">المعرّف: %1$s</string>
-    <string name="import">استيراد</string>
+    <string name="import_action">استيراد</string>
     <string name="import_data">استيراد البيانات</string>
     <string name="import_from_local_file">استيراد من ملف محلي</string>
     <string name="increase">زيادة</string>
@@ -691,7 +691,7 @@
     <string name="move_to_phone">نقل إلى الهاتف</string>
     <string name="music_art_size">حجم صورة الموسيقى</string>
     <string name="my_top_songs_artists">أفضل أغانيّ وفنانيّ</string>
-    <string name="new">جديد</string>
+    <string name="new_badge">جديد</string>
     <string name="next_time">في المرة القادمة</string>
     <string name="next_week">الأسبوع القادم</string>
     <string name="no">لا</string>

@@ -604,7 +604,7 @@
     <string name="how_it_works_2">工作原理</string>
     <string name="icon_updated_restart_to_apply">图标已更新，重启后生效</string>
     <string name="id">ID：%1$s</string>
-    <string name="import">导入</string>
+    <string name="import_action">导入</string>
     <string name="import_data">导入数据</string>
     <string name="import_from_local_file">从本地文件导入</string>
     <string name="increase">增大</string>
@@ -642,7 +642,7 @@
     <string name="move_to_phone">移至手机</string>
     <string name="music_art_size">音乐封面大小</string>
     <string name="my_top_songs_artists">我的热门歌曲和艺术家</string>
-    <string name="new">新</string>
+    <string name="new_badge">新</string>
     <string name="next_time">下次</string>
     <string name="next_week">下周</string>
     <string name="no">否</string>

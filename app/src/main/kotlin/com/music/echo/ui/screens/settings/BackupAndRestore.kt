@@ -168,7 +168,7 @@ fun BackupAndRestore(
                   },
                 ),
                 Material3SettingsItem(
-                  title = { Text(stringResource(R.string.import)) },
+                  title = { Text(stringResource(R.string.import_action)) },
                   description = { Text(stringResource(R.string.restore_data_from_backups_or_other_sources)) },
                   icon = painterResource(R.drawable.restore),
                   onClick = { currentScreen = BackupSubScreen.IMPORT },

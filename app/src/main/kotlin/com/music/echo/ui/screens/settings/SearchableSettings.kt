@@ -1532,7 +1532,7 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
       "Last.fm",
       "settings/lastfm",
     ),
-    SearchableSetting(stringResource(R.string.import), null, "Backup & Restore", "settings/backup_restore"),
+    SearchableSetting(stringResource(R.string.import_action), null, "Backup & Restore", "settings/backup_restore"),
     SearchableSetting(
       "DeepL ${stringResource(R.string.ai_api_key)}",
       stringResource(R.string.ai_api_key_desc),
@@ -2012,7 +2012,7 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
           "settings/backup_restore",
         ),
         SearchableSetting(
-          stringResource(R.string.import),
+          stringResource(R.string.import_action),
           "Import a local backup",
           "Backup and Restore",
           "settings/backup_restore",

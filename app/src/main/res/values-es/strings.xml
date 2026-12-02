@@ -1116,7 +1116,7 @@
     <string name="how_it_works_2">Cómo funciona</string>
     <string name="icon_updated_restart_to_apply">Icono actualizado, reinicia para aplicar</string>
     <string name="id">ID: %1$s</string>
-    <string name="import">Importar</string>
+    <string name="import_action">Importar</string>
     <string name="import_data">Importar datos</string>
     <string name="import_from_local_file">Importar desde archivo local</string>
     <string name="increase">Aumentar</string>
@@ -1154,7 +1154,7 @@
     <string name="move_to_phone">Mover al teléfono</string>
     <string name="music_art_size">Tamaño del arte musical</string>
     <string name="my_top_songs_artists">Mis canciones y artistas top</string>
-    <string name="new">NUEVO</string>
+    <string name="new_badge">NUEVO</string>
     <string name="next_time">La próxima vez</string>
     <string name="next_week">La próxima semana</string>
     <string name="no">No</string>

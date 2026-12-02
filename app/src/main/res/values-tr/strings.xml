@@ -636,7 +636,7 @@
     <string name="how_it_works_2">Nasıl çalışır</string>
     <string name="icon_updated_restart_to_apply">Simge güncellendi, uygulamak için yeniden başlat</string>
     <string name="id">Kimlik: %1$s</string>
-    <string name="import">İçe aktar</string>
+    <string name="import_action">İçe aktar</string>
     <string name="import_data">Verileri içe aktar</string>
     <string name="import_from_local_file">Yerel dosyadan içe aktar</string>
     <string name="increase">Artır</string>
@@ -674,7 +674,7 @@
     <string name="move_to_phone">Telefona taşı</string>
     <string name="music_art_size">Müzik görseli boyutu</string>
     <string name="my_top_songs_artists">En iyi şarkılarım ve sanatçılarım</string>
-    <string name="new">YENİ</string>
+    <string name="new_badge">YENİ</string>
     <string name="next_time">Sonraki sefer</string>
     <string name="next_week">Gelecek hafta</string>
     <string name="no">Hayır</string>
