@@ -116,6 +116,7 @@ fun CachePlaylistScreen(
   val playerConnection = LocalPlayerConnection.current ?: return
   val haptic = LocalHapticFeedback.current
   val focusManager = LocalFocusManager.current
+  val cacheSongsTitle = stringResource(R.string.cache_songs)
 
   val isPlaying by playerConnection.isEffectivelyPlaying.collectAsState()
   val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
@@ -303,7 +304,7 @@ fun CachePlaylistScreen(
                     } else {
                       playerConnection.playQueue(
                         ListQueue(
-                          title = stringResource(R.string.cache_songs),
+                          title = cacheSongsTitle,
                           items = cachedSongs.map { it.toMediaItem() },
                           startIndex = cachedSongs.indexOfFirst { it.id == song.id },
                         ),

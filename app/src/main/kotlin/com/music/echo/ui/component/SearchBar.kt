@@ -165,6 +165,8 @@ private fun SearchBarInputField(
     LocalTextStyle.current.color.takeOrElse {
       if (focused) colors.focusedTextColor else colors.unfocusedTextColor
     }
+  val searchContentDescription = stringResource(R.string.search)
+  val suggestionsAvailableDescription = stringResource(R.string.suggestions_available)
 
   Row(
     verticalAlignment = Alignment.CenterVertically,
@@ -191,9 +193,9 @@ private fun SearchBarInputField(
             }
           }
           .semantics {
-            contentDescription = stringResource(R.string.search)
+            contentDescription = searchContentDescription
             if (active) {
-              stateDescription = stringResource(R.string.suggestions_available)
+              stateDescription = suggestionsAvailableDescription
             }
           }
           .onKeyEvent {

@@ -552,7 +552,7 @@ private fun NewMiniPlayer(
         if (isCasting) {
           Icon(
             painter = painterResource(R.drawable.cast_connected),
-            contentDescription = stringResource(R.string.casting_to, castDeviceName ?: "device")device"}",
+            contentDescription = stringResource(R.string.casting_to, castDeviceName ?: "device"),
             tint = primaryColor,
             modifier = Modifier.size(20.dp),
           )

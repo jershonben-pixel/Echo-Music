@@ -113,6 +113,7 @@ inline fun <reified T : Enum<T>> SortHeader(
           }
         }
       } else {
+        val showSortOptionsDescription = stringResource(R.string.show_sort_options)
         SplitButtonDefaults.TrailingButton(
           checked = menuExpanded,
           onCheckedChange = { menuExpanded = it },
@@ -124,7 +125,7 @@ inline fun <reified T : Enum<T>> SortHeader(
           modifier =
             Modifier.semantics {
               stateDescription = if (menuExpanded) "Expanded" else "Collapsed"
-              contentDescription = stringResource(R.string.show_sort_options)
+              contentDescription = showSortOptionsDescription
             },
         ) {
           val rotation: Float by

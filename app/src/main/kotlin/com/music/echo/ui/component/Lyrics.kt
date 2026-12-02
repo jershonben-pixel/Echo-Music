@@ -886,7 +886,7 @@ fun Lyrics(
         if (isLyricsProviderShown) {
           item {
             Text(
-              text = stringResource(R.string.lyrics_from, lyricsEntity?.provider),
+              text = stringResource(R.string.lyrics_from, lyricsEntity?.provider.orEmpty()),
               fontSize = 12.sp,
               color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
               fontWeight = FontWeight.Medium,

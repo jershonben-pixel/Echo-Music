@@ -1869,7 +1869,7 @@ fun BottomSheetPlayer(
               )
               Spacer(Modifier.width(4.dp))
               Text(
-                text = stringResource(R.string.casting_to, castDeviceName),
+                text = stringResource(R.string.casting_to, castDeviceName ?: "device"),
                 style = MaterialTheme.typography.labelMedium,
                 color = TextBackgroundColor.copy(alpha = 0.7f),
               )
