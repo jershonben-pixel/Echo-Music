@@ -98,6 +98,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -191,6 +192,8 @@ import echo.music.iad1tya.viewmodels.PodcastsViewModel
 import kotlin.math.min
 import kotlin.random.Random
 import java.io.File
+import java.util.Date
+import java.util.Locale
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -933,6 +936,36 @@ fun HomeScreen(
         modifier = Modifier.hapticScrollEdge(lazylistState),
         contentPadding = LocalPlayerAwareWindowInsets.current.asPaddingValues(),
       ) {
+        // Current date and time at the top of the home screen, in the phone's
+        // language and time format, refreshed every 30 seconds.
+        item(key = "dj_capuchino_datetime") {
+            var nowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
+            LaunchedEffect(Unit) {
+                while (true) {
+                    delay(30_000)
+                    nowMillis = System.currentTimeMillis()
+                }
+            }
+            val dateTimeText = remember(nowMillis) {
+                val date = Date(nowMillis)
+                val dateFormat =
+                    java.text.DateFormat.getDateInstance(
+                        java.text.DateFormat.FULL, Locale.getDefault())
+                val timeFormat =
+                    java.text.DateFormat.getTimeInstance(
+                        java.text.DateFormat.SHORT, Locale.getDefault())
+                "${dateFormat.format(date)} · ${timeFormat.format(date)}"
+            }
+            Text(
+                text = dateTimeText,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+            )
+        }
         // No greeting header: Home opens on its filters, as YouTube Music does, with "Surprise me"
         // as the first of them.
         item(key = "radio_garden") {
