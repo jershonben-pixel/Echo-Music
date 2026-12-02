@@ -470,4 +470,11 @@
     <string name="color_white">Putih</string>
     <string name="color_light_gray">Abu-abu Muda</string>
     <string name="color_black">Hitam</string>
+
+    <!-- DJ Capuchino -->
+    <string name="dj_capuchino_chat">Chat DJ Capuchino</string>
+    <string name="dj_capuchino_chat_in_app">Obrolan di dalam aplikasi</string>
+    <string name="whatsapp_not_installed">WhatsApp tidak terinstal</string>
+    <string name="signal_not_installed">Signal tidak terinstal</string>
+    <string name="downloading_percent">Mengunduh… %1$d%%</string>
 </resources>

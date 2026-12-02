@@ -504,4 +504,10 @@
     <string name="ai_auto_translate">Otomatik Çeviri</string>
     <string name="lyrics_translation_menu">Şarkı Sözü Çevirisi</string>
     <string name="ai_recommendations">Yapay Zeka Önerileri</string>
+
+    <!-- DJ Capuchino -->
+    <string name="dj_capuchino_chat">Chat DJ Capuchino</string>
+    <string name="dj_capuchino_chat_in_app">Uygulama içi sohbet</string>
+    <string name="whatsapp_not_installed">WhatsApp yüklü değil</string>
+    <string name="signal_not_installed">Signal yüklü değil</string>
 </resources>

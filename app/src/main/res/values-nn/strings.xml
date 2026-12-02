@@ -471,4 +471,11 @@
     <string name="color_white">Kvit</string>
     <string name="color_light_gray">Lysegrå</string>
     <string name="color_black">Svart</string>
+
+    <!-- DJ Capuchino -->
+    <string name="dj_capuchino_chat">Chat DJ Capuchino</string>
+    <string name="dj_capuchino_chat_in_app">Chat i appen</string>
+    <string name="whatsapp_not_installed">WhatsApp er ikkje installert</string>
+    <string name="signal_not_installed">Signal er ikkje installert</string>
+    <string name="downloading_percent">Lastar ned… %1$d%%</string>
 </resources>

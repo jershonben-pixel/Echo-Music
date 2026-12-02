@@ -637,9 +637,18 @@ private fun formatGitHubDate(githubDate: String): String =
     githubDate
   }
 
+/**
+ * Normalizes a version or tag for comparison: ignores surrounding spaces and
+ * leading "b"/"v" prefixes in any case, so "V1.4.10.5" and "1.4.10.5" compare equal.
+ * Without this, a release tagged with a capital V looks newer than the same
+ * installed version and the update dialog never goes away.
+ */
+fun cleanVersion(version: String): String =
+  version.trim().lowercase().removePrefix("b").removePrefix("v")
+
 fun isNewerVersion(latestVersion: String, currentVersion: String): Boolean {
-  val latestVersionClean = latestVersion.removePrefix("b").removePrefix("v")
-  val currentVersionClean = currentVersion.removePrefix("b").removePrefix("v")
+  val latestVersionClean = cleanVersion(latestVersion)
+  val currentVersionClean = cleanVersion(currentVersion)
 
   val latestParts = latestVersionClean.split(".").map { it.toIntOrNull() ?: 0 }
   val currentParts = currentVersionClean.split(".").map { it.toIntOrNull() ?: 0 }
@@ -654,8 +663,8 @@ fun isNewerVersion(latestVersion: String, currentVersion: String): Boolean {
   }
 
   if (latestVersionClean == currentVersionClean) {
-    val latestIsBeta = latestVersion.startsWith("b")
-    val currentIsBeta = currentVersion.startsWith("b")
+    val latestIsBeta = latestVersion.lowercase().startsWith("b")
+    val currentIsBeta = currentVersion.lowercase().startsWith("b")
 
     if (currentIsBeta && !latestIsBeta) return true
   }
@@ -686,8 +695,8 @@ suspend fun checkForUpdate(
 
       val currentVersion = BuildConfig.VERSION_NAME
       val targetTagName = targetRelease.getString("tag_name")
-      val currentClean = currentVersion.removePrefix("b").removePrefix("v").trim()
-      val targetClean = targetTagName.removePrefix("b").removePrefix("v").trim()
+      val currentClean = cleanVersion(currentVersion)
+      val targetClean = cleanVersion(targetTagName)
       val shouldShow = currentClean != targetClean
 
       if (shouldShow) {
@@ -824,7 +833,7 @@ private fun openTimedStream(url: String): java.io.InputStream =
 suspend fun fetchChangelogForVersion(currentVersion: String): WhatsNewInfo? =
   withContext(Dispatchers.IO) {
     try {
-      val cleanCurrent = currentVersion.removePrefix("b").removePrefix("v").trim()
+      val cleanCurrent = cleanVersion(currentVersion)
       val releasesJson =
         openTimedStream("https://api.github.com/repos/Jershonben-pixel/Echo-Music/releases")
           .bufferedReader()
@@ -834,7 +843,7 @@ suspend fun fetchChangelogForVersion(currentVersion: String): WhatsNewInfo? =
       var matchedRelease: JSONObject? = null
       for (i in 0 until releases.length()) {
         val release = releases.getJSONObject(i)
-        val tagClean = release.getString("tag_name").removePrefix("b").removePrefix("v").trim()
+        val tagClean = cleanVersion(release.getString("tag_name"))
         if (tagClean == cleanCurrent) {
           matchedRelease = release
           break

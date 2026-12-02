@@ -508,4 +508,11 @@
     <string name="ai_recommendations">Рекомендації ШІ</string>
     <string name="ai_recommendations_desc">Щоденне оновлення персоналізованого плейліста на основі вашого смаку</string>
     <string name="ai_recommendations_refresh">Оновити рекомендації</string>
+
+    <!-- DJ Capuchino -->
+    <string name="dj_capuchino_chat">Chat DJ Capuchino</string>
+    <string name="dj_capuchino_chat_in_app">Чат у застосунку</string>
+    <string name="whatsapp_not_installed">WhatsApp не встановлено</string>
+    <string name="signal_not_installed">Signal не встановлено</string>
+    <string name="downloading_percent">Завантаження… %1$d%%</string>
 </resources>

@@ -483,4 +483,11 @@
     <string name="ai_modify_prompt_hint">例: 悲しい曲を削除し、90\'sのヒットを追加</string>
     <string name="modify_with_ai_desc">AIを利用してプレイリストを変更する</string>
     <string name="modify_with_ai">AIで修正する</string>
+
+    <!-- DJ Capuchino -->
+    <string name="dj_capuchino_chat">Chat DJ Capuchino</string>
+    <string name="dj_capuchino_chat_in_app">アプリ内チャット</string>
+    <string name="whatsapp_not_installed">WhatsApp がインストールされていません</string>
+    <string name="signal_not_installed">Signal がインストールされていません</string>
+    <string name="downloading_percent">ダウンロード中… %1$d%%</string>
 </resources>

@@ -490,4 +490,11 @@
     <string name="color_white">Blanc</string>
     <string name="color_light_gray">Gris clar</string>
     <string name="color_black">Negre</string>
+
+    <!-- DJ Capuchino -->
+    <string name="dj_capuchino_chat">Chat DJ Capuchino</string>
+    <string name="dj_capuchino_chat_in_app">Xat dins de l\'app</string>
+    <string name="whatsapp_not_installed">WhatsApp no està instal·lat</string>
+    <string name="signal_not_installed">Signal no està instal·lat</string>
+    <string name="downloading_percent">Baixant… %1$d%%</string>
 </resources>

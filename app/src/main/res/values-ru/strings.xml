@@ -512,4 +512,11 @@
     <string name="modify_with_ai">Изменить с помощью ИИ</string>
     <string name="modify_with_ai_desc">Изменить плейлист с помощью инструкций ИИ</string>
     <string name="ai_modify_prompt_hint">например, удалить грустные песни, добавить хиты 90-х</string>
+
+    <!-- DJ Capuchino -->
+    <string name="dj_capuchino_chat">Chat DJ Capuchino</string>
+    <string name="dj_capuchino_chat_in_app">Чат в приложении</string>
+    <string name="whatsapp_not_installed">WhatsApp не установлен</string>
+    <string name="signal_not_installed">Signal не установлен</string>
+    <string name="downloading_percent">Загрузка… %1$d%%</string>
 </resources>
