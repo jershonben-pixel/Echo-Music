@@ -1033,5 +1033,4 @@
     <string name="dj_capuchino_chat_in_app">Chat dans l\'app</string>
     <string name="whatsapp_not_installed">WhatsApp n\'est pas installé</string>
     <string name="signal_not_installed">Signal n\'est pas installé</string>
-    <string name="downloading_percent">Téléchargement… %1$d%%</string>
 </resources>
