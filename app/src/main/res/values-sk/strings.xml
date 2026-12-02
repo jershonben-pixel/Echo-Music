@@ -501,4 +501,11 @@
     <string name="color_white">Biela</string>
     <string name="color_light_gray">Svetlosivá</string>
     <string name="color_black">Čierna</string>
+
+    <!-- DJ Capuchino -->
+    <string name="dj_capuchino_chat">Chat DJ Capuchino</string>
+    <string name="dj_capuchino_chat_in_app">Chat v aplikácii</string>
+    <string name="whatsapp_not_installed">WhatsApp nie je nainštalovaný</string>
+    <string name="signal_not_installed">Signal nie je nainštalovaný</string>
+    <string name="downloading_percent">Sťahovanie… %1$d%%</string>
 </resources>

@@ -501,4 +501,11 @@
     <string name="color_white">Biały</string>
     <string name="color_light_gray">Jasnoszary</string>
     <string name="color_black">Czarny</string>
+
+    <!-- DJ Capuchino -->
+    <string name="dj_capuchino_chat">Chat DJ Capuchino</string>
+    <string name="dj_capuchino_chat_in_app">Czat w aplikacji</string>
+    <string name="whatsapp_not_installed">WhatsApp nie jest zainstalowany</string>
+    <string name="signal_not_installed">Signal nie jest zainstalowany</string>
+    <string name="downloading_percent">Pobieranie… %1$d%%</string>
 </resources>

@@ -467,4 +467,11 @@
     <string name="color_white">Trắng</string>
     <string name="color_light_gray">Xám nhạt</string>
     <string name="color_black">Đen</string>
+
+    <!-- DJ Capuchino -->
+    <string name="dj_capuchino_chat">Chat DJ Capuchino</string>
+    <string name="dj_capuchino_chat_in_app">Trò chuyện trong ứng dụng</string>
+    <string name="whatsapp_not_installed">WhatsApp chưa được cài đặt</string>
+    <string name="signal_not_installed">Signal chưa được cài đặt</string>
+    <string name="downloading_percent">Đang tải xuống… %1$d%%</string>
 </resources>

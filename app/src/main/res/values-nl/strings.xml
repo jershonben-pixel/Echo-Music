@@ -480,4 +480,11 @@
     <string name="color_white">Wit</string>
     <string name="color_light_gray">Lichtgrijs</string>
     <string name="color_black">Zwart</string>
+
+    <!-- DJ Capuchino -->
+    <string name="dj_capuchino_chat">Chat DJ Capuchino</string>
+    <string name="dj_capuchino_chat_in_app">Chat in de app</string>
+    <string name="whatsapp_not_installed">WhatsApp is niet geïnstalleerd</string>
+    <string name="signal_not_installed">Signal is niet geïnstalleerd</string>
+    <string name="downloading_percent">Downloaden… %1$d%%</string>
 </resources>

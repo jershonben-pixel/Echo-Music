@@ -209,13 +209,13 @@ fun SuggestionsTabContent(
           ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
               Text(
-                text = "No suggestions available at the moment.",
+                text = stringResource(R.string.no_suggestions_available_at_the_moment),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
               Spacer(modifier = Modifier.height(16.dp))
               OutlinedButton(onClick = { viewModel.refresh(regionCode, force = true) }) {
-                Text("Refresh")
+                Text(stringResource(R.string.refresh))
               }
             }
           }
@@ -234,7 +234,7 @@ fun SuggestionsTabContent(
             horizontalAlignment = Alignment.CenterHorizontally,
           ) {
             Text(
-              text = "Data from Apple Music",
+              text = stringResource(R.string.data_from_apple_music),
               style = MaterialTheme.typography.labelSmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
             )
@@ -448,7 +448,7 @@ fun TopArtistsSection(artists: List<SuggestionArtist>, onArtistClick: (Suggestio
   if (artists.isEmpty()) return
   Column(modifier = Modifier.fillMaxWidth()) {
     Text(
-      text = "Trending Artists",
+      text = stringResource(R.string.trending_artists),
       style = MaterialTheme.typography.titleLarge,
       modifier = Modifier.padding(horizontal = 16.dp).padding(top = 16.dp),
     )
@@ -531,7 +531,7 @@ fun TrendingAlbumsSection(
   if (albums.isEmpty()) return
   Column(modifier = Modifier.fillMaxWidth()) {
     Text(
-      text = "Trending Albums",
+      text = stringResource(R.string.trending_albums),
       style = MaterialTheme.typography.titleLarge,
       modifier = Modifier.padding(horizontal = 16.dp).padding(top = 16.dp),
     )
@@ -620,7 +620,7 @@ fun TrendingAlbumsSection(
           }
           Spacer(Modifier.height(8.dp))
           Text(
-            text = "More",
+            text = stringResource(R.string.show_more),
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurface,
             fontWeight = FontWeight.Bold,
@@ -651,13 +651,13 @@ fun TrendingVideosSection(
       verticalAlignment = Alignment.CenterVertically,
     ) {
       Text(
-        text = "Trending Music Videos",
+        text = stringResource(R.string.trending_music_videos),
         style = MaterialTheme.typography.titleLarge,
         fontWeight = FontWeight.Bold,
       )
 
       Text(
-        text = "More",
+        text = stringResource(R.string.show_more),
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.clickable { onMoreClick() },

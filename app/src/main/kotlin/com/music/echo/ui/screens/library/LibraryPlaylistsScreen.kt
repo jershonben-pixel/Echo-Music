@@ -312,7 +312,7 @@ fun LibraryPlaylistsScreen(
               }
 
               AutoPlaylistButton(
-                title = "Taste Mix",
+                title = stringResource(R.string.taste_mix),
                 icon = R.drawable.playlist_play,
                 iconTint = androidx.compose.material3.MaterialTheme.colorScheme.primary,
                 onClick = { navController.navigate("generate") },
@@ -326,7 +326,7 @@ fun LibraryPlaylistsScreen(
             contentType = CONTENT_TYPE_HEADER,
           ) {
             androidx.compose.material3.Text(
-              text = "Playlists",
+              text = stringResource(R.string.playlists),
               style = androidx.compose.material3.MaterialTheme.typography.titleLarge,
               fontWeight = FontWeight.Bold,
               modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 8.dp),
@@ -450,7 +450,7 @@ fun LibraryPlaylistsScreen(
               }
 
               AutoPlaylistButton(
-                title = "Taste Mix",
+                title = stringResource(R.string.taste_mix),
                 icon = R.drawable.playlist_play,
                 iconTint = androidx.compose.material3.MaterialTheme.colorScheme.primary,
                 onClick = { navController.navigate("generate") },
@@ -465,7 +465,7 @@ fun LibraryPlaylistsScreen(
             contentType = CONTENT_TYPE_HEADER,
           ) {
             androidx.compose.material3.Text(
-              text = "Playlists",
+              text = stringResource(R.string.playlists),
               style = androidx.compose.material3.MaterialTheme.typography.titleLarge,
               fontWeight = FontWeight.Bold,
               modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 8.dp),

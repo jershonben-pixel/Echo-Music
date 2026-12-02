@@ -491,4 +491,11 @@
     <string name="ai_recommendations">Προτάσεις από Τεχνητή Νοημοσύνη</string>
     <string name="ai_recommendations_desc">Καθημερινή ενημέρωση από μια τυχαία λίστα αναπαραγωγής, με βάση τον τύπο μουσικής σας</string>
     <string name="ai_recommendations_refresh">Ανανέωση προτάσεων</string>
+
+    <!-- DJ Capuchino -->
+    <string name="dj_capuchino_chat">Chat DJ Capuchino</string>
+    <string name="dj_capuchino_chat_in_app">Συνομιλία εντός εφαρμογής</string>
+    <string name="whatsapp_not_installed">Το WhatsApp δεν είναι εγκατεστημένο</string>
+    <string name="signal_not_installed">Το Signal δεν είναι εγκατεστημένο</string>
+    <string name="downloading_percent">Λήψη… %1$d%%</string>
 </resources>

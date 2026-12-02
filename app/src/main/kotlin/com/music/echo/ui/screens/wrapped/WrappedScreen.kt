@@ -31,6 +31,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import coil3.compose.AsyncImage
@@ -438,7 +439,7 @@ fun WrappedScreen(
               ) {
                 Icon(
                   painter = painterResource(R.drawable.close),
-                  contentDescription = "Close",
+                  contentDescription = stringResource(R.string.close),
                   tint = currentTheme.headline,
                   modifier = Modifier.size(16.dp),
                 )
@@ -569,7 +570,7 @@ private fun IntroSlideSpotify(
   ) {
     Column {
       Text(
-        text = "YOUR ${data.yearLabel.uppercase()} WRAPPED",
+        text = stringResource(R.string.your_wrapped, data.yearLabel.uppercase()),
         style =
           MaterialTheme.typography.labelMedium.copy(
             fontWeight = FontWeight.Black,
@@ -582,7 +583,7 @@ private fun IntroSlideSpotify(
       Spacer(modifier = Modifier.height(10.dp))
 
       Text(
-        text = "THE MUSIC\nTHAT DEFINED\nYOUR YEAR.",
+        text = stringResource(R.string.the_music_nthat_defined_nyour_year),
         style =
           MaterialTheme.typography.displayMedium.copy(
             fontWeight = FontWeight.Black,
@@ -641,7 +642,7 @@ private fun IntroSlideSpotify(
 
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
       Text(
-        text = "Every beat, replay, and late-night obsession that soundtracked your life on DJ Capuchino Music.",
+        text = stringResource(R.string.every_beat_replay_and_late_night_obsession),
         style = MaterialTheme.typography.bodyLarge.copy(
           fontSize = 16.sp,
           fontWeight = FontWeight.Medium,
@@ -699,7 +700,7 @@ private fun MinutesSlideSpotify(
   ) {
     Column {
       Text(
-        text = "TOTAL LISTENING TIME",
+        text = stringResource(R.string.total_listening_time_2),
         style =
           MaterialTheme.typography.labelMedium.copy(
             fontWeight = FontWeight.Black,
@@ -724,7 +725,7 @@ private fun MinutesSlideSpotify(
       )
 
       Text(
-        text = "MINUTES",
+        text = stringResource(R.string.minutes),
         style =
           MaterialTheme.typography.headlineMedium.copy(
             fontWeight = FontWeight.Black,
@@ -812,7 +813,7 @@ private fun ExplorationSlideSpotify(
   ) {
     Column {
       Text(
-        text = "HORIZONS EXPLORED",
+        text = stringResource(R.string.horizons_explored),
         style =
           MaterialTheme.typography.labelMedium.copy(
             fontWeight = FontWeight.Black,
@@ -825,7 +826,7 @@ private fun ExplorationSlideSpotify(
       Spacer(modifier = Modifier.height(10.dp))
 
       Text(
-        text = "You couldn't\nbe fenced in.",
+        text = stringResource(R.string.you_couldn_t_be_fenced_in),
         style =
           MaterialTheme.typography.displayMedium.copy(
             fontWeight = FontWeight.Black,
@@ -859,7 +860,7 @@ private fun ExplorationSlideSpotify(
             color = theme.headline,
           )
           Text(
-            text = "DIFFERENT SONGS PLAYED",
+            text = stringResource(R.string.different_songs_played),
             style =
               MaterialTheme.typography.labelLarge.copy(
                 fontWeight = FontWeight.Black,
@@ -890,7 +891,7 @@ private fun ExplorationSlideSpotify(
             color = theme.headline,
           )
           Text(
-            text = "DISTINCT ARTISTS DISCOVERED",
+            text = stringResource(R.string.distinct_artists_discovered),
             style =
               MaterialTheme.typography.labelLarge.copy(
                 fontWeight = FontWeight.Black,
@@ -903,7 +904,7 @@ private fun ExplorationSlideSpotify(
     }
 
     Text(
-      text = "From familiar favorites to fresh discoveries, your library had zero boundaries.",
+      text = stringResource(R.string.from_familiar_favorites_to_fresh_discoveries_you),
       style =
         MaterialTheme.typography.bodyLarge.copy(
           fontSize = 17.sp,
@@ -936,7 +937,7 @@ private fun TopSongSlideSpotify(
   ) {
     Column {
       Text(
-        text = "Top Track",
+        text = stringResource(R.string.top_track),
         style =
           MaterialTheme.typography.titleLarge.copy(
             fontWeight = FontWeight.Bold,
@@ -1076,7 +1077,7 @@ private fun Top5SongsSlideSpotify(
   ) {
     Column {
       Text(
-        text = "HEAVY ROTATION",
+        text = stringResource(R.string.heavy_rotation),
         style =
           MaterialTheme.typography.labelMedium.copy(
             fontWeight = FontWeight.Black,
@@ -1089,7 +1090,7 @@ private fun Top5SongsSlideSpotify(
       Spacer(modifier = Modifier.height(8.dp))
 
       Text(
-        text = "Your Top 5 Songs",
+        text = stringResource(R.string.your_top_5_songs),
         style =
           MaterialTheme.typography.displaySmall.copy(
             fontWeight = FontWeight.Black,
@@ -1169,7 +1170,7 @@ private fun Top5SongsSlideSpotify(
     }
 
     Text(
-      text = "Out of everything in your rotation, these five never missed.",
+      text = stringResource(R.string.out_of_everything_in_your_rotation_these_five_ne),
       style =
         MaterialTheme.typography.bodyMedium.copy(
           fontSize = 15.sp,
@@ -1198,7 +1199,7 @@ private fun TopArtistSlideSpotify(
   ) {
     Column {
       Text(
-        text = "Top Artist",
+        text = stringResource(R.string.top_artist),
         style =
           MaterialTheme.typography.titleLarge.copy(
             fontWeight = FontWeight.Bold,
@@ -1289,7 +1290,7 @@ private fun Top5ArtistsSlideSpotify(
   ) {
     Column {
       Text(
-        text = "CREATOR CIRCLE",
+        text = stringResource(R.string.creator_circle),
         style =
           MaterialTheme.typography.labelMedium.copy(
             fontWeight = FontWeight.Black,
@@ -1302,7 +1303,7 @@ private fun Top5ArtistsSlideSpotify(
       Spacer(modifier = Modifier.height(8.dp))
 
       Text(
-        text = "Your Top Artists",
+        text = stringResource(R.string.your_top_artists),
         style =
           MaterialTheme.typography.displaySmall.copy(
             fontWeight = FontWeight.Black,
@@ -1366,7 +1367,7 @@ private fun Top5ArtistsSlideSpotify(
               overflow = TextOverflow.Ellipsis,
             )
             Text(
-              text = "${artist.songCount} songs in rotation",
+              text = stringResource(R.string.songs_in_rotation, artist.songCount),
               style =
                 MaterialTheme.typography.bodySmall.copy(
                   fontSize = 12.sp,
@@ -1379,7 +1380,7 @@ private fun Top5ArtistsSlideSpotify(
     }
 
     Text(
-      text = "These creators shaped the sound of your year.",
+      text = stringResource(R.string.these_creators_shaped_the_sound_of_your_year),
       style =
         MaterialTheme.typography.bodyMedium.copy(
           fontSize = 15.sp,
@@ -1417,7 +1418,7 @@ private fun MusicalPersonaSlideSpotify(
   ) {
     Column {
       Text(
-        text = "LISTENING PERSONA",
+        text = stringResource(R.string.listening_persona),
         style =
           MaterialTheme.typography.labelMedium.copy(
             fontWeight = FontWeight.Black,
@@ -1473,7 +1474,7 @@ private fun MusicalPersonaSlideSpotify(
     }
 
     Text(
-      text = "Your listening fingerprint was completely unique.",
+      text = stringResource(R.string.your_listening_fingerprint_was_completely_unique),
       style =
         MaterialTheme.typography.bodySmall.copy(
           fontSize = 13.sp,
@@ -1511,7 +1512,7 @@ private fun RecapSlideSpotify(
       // 1. Editorial Section Headline
       Column {
         Text(
-          text = "YOUR YEAR IN SOUND",
+          text = stringResource(R.string.your_year_in_sound),
           style =
             MaterialTheme.typography.labelMedium.copy(
               fontWeight = FontWeight.Black,
@@ -1521,7 +1522,7 @@ private fun RecapSlideSpotify(
           color = theme.label,
         )
         Text(
-          text = "My Top Songs & Artists",
+          text = stringResource(R.string.my_top_songs_artists),
           style =
             MaterialTheme.typography.headlineMedium.copy(
               fontWeight = FontWeight.Black,
@@ -2134,7 +2135,7 @@ private fun InsufficientDataView(
       Spacer(modifier = Modifier.height(24.dp))
 
       Text(
-        text = "MORE MUSIC NEEDED",
+        text = stringResource(R.string.more_music_needed),
         style =
           MaterialTheme.typography.titleMedium.copy(
             fontWeight = FontWeight.Black,
@@ -2147,7 +2148,7 @@ private fun InsufficientDataView(
       Spacer(modifier = Modifier.height(10.dp))
 
       Text(
-        text = "Keep Listening",
+        text = stringResource(R.string.keep_listening_2),
         style =
           MaterialTheme.typography.headlineLarge.copy(
             fontWeight = FontWeight.Black,
@@ -2159,7 +2160,7 @@ private fun InsufficientDataView(
       Spacer(modifier = Modifier.height(12.dp))
 
       Text(
-        text = "You've played ${state.songsPlayed} songs so far. Listen to at least ${state.minSongsRequired} tracks to unlock your personalized DJ Capuchino Wrapped story.",
+        text = stringResource(R.string.unlock_wrapped_story_progress, state.songsPlayed, state.minSongsRequired),
         style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 22.sp),
         color = Color.White.copy(alpha = 0.7f),
         textAlign = TextAlign.Center,

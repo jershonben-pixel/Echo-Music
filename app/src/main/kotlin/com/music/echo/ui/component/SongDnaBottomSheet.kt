@@ -48,6 +48,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
 import coil3.compose.AsyncImage
 import com.music.innertube.YouTube
@@ -216,7 +217,7 @@ fun SongDnaBottomSheet(
           }
           Spacer(Modifier.width(10.dp))
           Text(
-            text = "Song DNA",
+            text = stringResource(R.string.song_dna),
             style =
               MaterialTheme.typography.titleLarge.copy(
                 fontWeight = FontWeight.Bold,
@@ -233,7 +234,7 @@ fun SongDnaBottomSheet(
         ) {
           Icon(
             imageVector = Icons.Default.Close,
-            contentDescription = "Close",
+            contentDescription = stringResource(R.string.close),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(20.dp),
           )
@@ -309,7 +310,7 @@ fun SongDnaBottomSheet(
           ) {
             Column(modifier = Modifier.padding(16.dp)) {
               Text(
-                text = "ABOUT THE ARTIST",
+                text = stringResource(R.string.about_the_artist),
                 style =
                   MaterialTheme.typography.labelSmall.copy(
                     fontWeight = FontWeight.Bold,
@@ -370,7 +371,7 @@ fun SongDnaBottomSheet(
                       modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                     ) {
                       Text(
-                        text = "View Artist",
+                        text = stringResource(R.string.view_artist_2),
                         style =
                           MaterialTheme.typography.labelSmall.copy(
                             fontWeight = FontWeight.SemiBold,
@@ -413,13 +414,13 @@ fun SongDnaBottomSheet(
                 }
               } else if (dnaState.isLoading) {
                 Text(
-                  text = "Loading artist insights...",
+                  text = stringResource(R.string.loading_artist_insights),
                   style = MaterialTheme.typography.bodySmall,
                   color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                 )
               } else {
                 Text(
-                  text = "Biography is not available for this artist yet.",
+                  text = stringResource(R.string.biography_is_not_available_for_this_artist_yet),
                   style = MaterialTheme.typography.bodyMedium,
                   color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                 )
@@ -438,7 +439,7 @@ fun SongDnaBottomSheet(
           ) {
             Column(modifier = Modifier.padding(16.dp)) {
               Text(
-                text = "CREDITS",
+                text = stringResource(R.string.credits),
                 style =
                   MaterialTheme.typography.labelSmall.copy(
                     fontWeight = FontWeight.Bold,
@@ -499,7 +500,7 @@ fun SongDnaBottomSheet(
             ) {
               Column(modifier = Modifier.padding(16.dp)) {
                 Text(
-                  text = "BEHIND THE MUSIC",
+                  text = stringResource(R.string.behind_the_music),
                   style =
                     MaterialTheme.typography.labelSmall.copy(
                       fontWeight = FontWeight.Bold,

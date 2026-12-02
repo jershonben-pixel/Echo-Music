@@ -13,6 +13,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -108,11 +109,11 @@ fun ExtensionSettingsScreen(
     val uriHandler = LocalUriHandler.current
 
     Material3SettingsGroup(
-      title = "Playback Priority",
+      title = stringResource(R.string.playback_priority),
       items =
         listOf(
           Material3SettingsItem(
-            title = { Text("Prefer Extension Audio") },
+            title = { Text(stringResource(R.string.prefer_extension_audio)) },
             description = { Text("Search extensions before capuchicaja musical Music") },
             icon = painterResource(R.drawable.extension),
             trailingContent = {
@@ -125,8 +126,8 @@ fun ExtensionSettingsScreen(
             onClick = { onPreferExtensionAudioChange(!preferExtensionAudio) },
           ),
           Material3SettingsItem(
-            title = { Text("High Quality (320kbps) Music") },
-            description = { Text("Visit github.com/Jershonben-pixel/Echo-Music for setup guide") },
+            title = { Text(stringResource(R.string.high_quality_320kbps_music)) },
+            description = { Text(stringResource(R.string.visit_github_for_setup_guide)) },
             icon = painterResource(R.drawable.ic_hq),
             trailingContent = {
               Icon(
@@ -149,11 +150,11 @@ fun ExtensionSettingsScreen(
 
     if (addons.any { it.enabled }) {
       Material3SettingsGroup(
-        title = "Audio Source",
+        title = stringResource(R.string.audio_source),
         items =
           listOf(
             Material3SettingsItem(
-              title = { Text("Preferred Extension") },
+              title = { Text(stringResource(R.string.preferred_extension)) },
               description = {
                 Text(
                   selectedAddon?.name ?: "Automatic — use the first available extension",
@@ -172,7 +173,7 @@ fun ExtensionSettingsScreen(
                     onDismissRequest = { preferredAddonMenuExpanded = false },
                   ) {
                     DropdownMenuItem(
-                      text = { Text("Automatic") },
+                      text = { Text(stringResource(R.string.automatic)) },
                       onClick = {
                         onPreferredAddonIdChange("")
                         preferredAddonMenuExpanded = false
@@ -201,7 +202,7 @@ fun ExtensionSettingsScreen(
 
     if (addons.isNotEmpty()) {
       Material3SettingsGroup(
-        title = "Installed Addons",
+        title = stringResource(R.string.installed_addons),
         items =
           addons.map { addon ->
             Material3SettingsItem(
@@ -262,7 +263,7 @@ fun ExtensionSettingsScreen(
                   ) {
                     Icon(
                       painterResource(R.drawable.delete),
-                      contentDescription = "Remove",
+                      contentDescription = stringResource(R.string.remove),
                       modifier = Modifier.size(20.dp),
                       tint = MaterialTheme.colorScheme.error,
                     )
@@ -278,12 +279,12 @@ fun ExtensionSettingsScreen(
     }
 
     Material3SettingsGroup(
-      title = "Add new",
+      title = stringResource(R.string.add_new),
       items =
         listOf(
           Material3SettingsItem(
-            title = { Text("Add Custom Server") },
-            description = { Text("Configure a custom addon host") },
+            title = { Text(stringResource(R.string.add_custom_server)) },
+            description = { Text(stringResource(R.string.configure_a_custom_addon_host)) },
             icon = painterResource(R.drawable.add),
             onClick = { showDialog = true },
           ),
@@ -297,7 +298,7 @@ fun ExtensionSettingsScreen(
       var url by remember { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue("")) }
 
       echo.music.iad1tya.ui.component.TextFieldDialog(
-        title = { Text("Add Extension") },
+        title = { Text(stringResource(R.string.add_extension)) },
         textFields = listOf("Name" to name, "Server URL" to url),
         onTextFieldsChange = { index, value ->
           if (index == 0) name = value
@@ -316,7 +317,7 @@ fun ExtensionSettingsScreen(
     }
   }
   TopAppBar(
-    title = { Text("Extension Sources") },
+    title = { Text(stringResource(R.string.extension_sources)) },
     navigationIcon = {
       if (navController != null) {
         echo.music.iad1tya.ui.component.IconButton(
