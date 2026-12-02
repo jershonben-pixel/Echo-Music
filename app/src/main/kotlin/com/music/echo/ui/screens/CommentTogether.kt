@@ -37,9 +37,12 @@ import androidx.navigation.NavController
 import echo.music.iad1tya.LocalListenTogetherManager
 import echo.music.iad1tya.LocalPlayerAwareWindowInsets
 import echo.music.iad1tya.R
+import echo.music.iad1tya.constants.AutoTranslateChatKey
 import echo.music.iad1tya.listentogether.ChatMessagePayload
+import echo.music.iad1tya.listentogether.ChatTranslator
 import echo.music.iad1tya.listentogether.RepliedMessage
 import echo.music.iad1tya.ui.utils.safeOpenUri
+import echo.music.iad1tya.utils.rememberPreference
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -206,6 +209,22 @@ private fun MessageItem(
     if (isMe) MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
     else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f)
 
+  // Auto-translate incoming messages into this phone's system language.
+  // Own messages are never translated. Any failure just shows the original.
+  val autoTranslate by rememberPreference(AutoTranslateChatKey, true)
+  var translatedText by remember { mutableStateOf<String?>(null) }
+  var showOriginal by remember { mutableStateOf(false) }
+  LaunchedEffect(message.message, autoTranslate) {
+    if (!isMe && autoTranslate && message.message.isNotBlank()) {
+      translatedText = ChatTranslator.translate(message.message, Locale.getDefault().language)
+      showOriginal = false
+    } else {
+      translatedText = null
+      showOriginal = false
+    }
+  }
+  val showingTranslation = translatedText != null && !showOriginal
+
   Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = alignment) {
     if (!isMe) {
       Text(
@@ -228,7 +247,10 @@ private fun MessageItem(
       tonalElevation = 2.dp,
       modifier =
         Modifier.widthIn(max = 280.dp)
-          .combinedClickable(onClick = {}, onLongClick = { onReply(message) }),
+          .combinedClickable(
+            onClick = { if (translatedText != null) showOriginal = !showOriginal },
+            onLongClick = { onReply(message) },
+          ),
     ) {
       Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
         message.replyTo?.let { reply ->
@@ -268,10 +290,25 @@ private fun MessageItem(
         Spacer(modifier = Modifier.height(2.dp))
 
         Text(
-          text = formatMessageWithLinks(message.message),
+          text =
+            formatMessageWithLinks(
+              if (showingTranslation) translatedText!! else message.message,
+            ),
           style = MaterialTheme.typography.bodyMedium,
           color = textColor,
         )
+
+        if (showingTranslation) {
+          Text(
+            text =
+              stringResource(R.string.chat_translated) +
+                " · " +
+                stringResource(R.string.chat_show_original),
+            style = MaterialTheme.typography.labelSmall,
+            color = textColor.copy(alpha = 0.6f),
+            modifier = Modifier.padding(top = 2.dp),
+          )
+        }
 
         Text(
           text = formatTime(message.timestamp),
@@ -428,6 +465,19 @@ private fun formatMessageWithLinks(text: String): AnnotatedString {
 }
 
 private fun formatTime(timestamp: Long): String {
-  val sdf = SimpleDateFormat("HH:mm", Locale.getDefault())
-  return sdf.format(Date(timestamp))
+  val locale = Locale.getDefault()
+  val messageDate = Date(timestamp)
+  if (android.text.format.DateUtils.isToday(timestamp)) {
+    return SimpleDateFormat("HH:mm", locale).format(messageDate)
+  }
+  val messageCalendar =
+    java.util.Calendar.getInstance(locale).apply { time = messageDate }
+  val nowCalendar = java.util.Calendar.getInstance(locale)
+  return if (messageCalendar.get(java.util.Calendar.YEAR) ==
+      nowCalendar.get(java.util.Calendar.YEAR)
+  ) {
+    SimpleDateFormat("d MMM, HH:mm", locale).format(messageDate)
+  } else {
+    SimpleDateFormat("d MMM yyyy, HH:mm", locale).format(messageDate)
+  }
 }

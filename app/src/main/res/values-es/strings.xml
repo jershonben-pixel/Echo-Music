@@ -984,4 +984,9 @@
     <string name="seek_forward_ten_seconds">Avanzar 10 segundos</string>
     <string name="seek_back_ten_short">−10 s</string>
     <string name="seek_forward_ten_short">+10 s</string>
+
+    <!-- DJ Capuchino -->
+    <string name="chat_translated">Traducido</string>
+    <string name="chat_show_original">Ver original</string>
+    <string name="chat_auto_translate">Traducir mensajes automáticamente</string>
 </resources>
