@@ -897,7 +897,7 @@ fun HomeScreen(
         item(key = "dj_capuchino_chat") {
             // Chat DJ Capuchino: blue button below DJ Capuchino TV. Opens a submenu
             // with the in-app Listen Together chat ("listen_together" route) so users
-            // can message each other while listening, and WhatsApp.
+            // can message each other while listening, plus WhatsApp and Signal.
             Button(
                 onClick = { showChatMenu = true },
                 modifier = Modifier
@@ -943,6 +943,26 @@ fun HomeScreen(
                                 },
                             ) {
                                 Text("WhatsApp")
+                            }
+                            TextButton(
+                                onClick = {
+                                    showChatMenu = false
+                                    val signalIntent =
+                                        context.packageManager.getLaunchIntentForPackage(
+                                            "org.thoughtcrime.securesms",
+                                        )
+                                    if (signalIntent != null) {
+                                        context.startActivity(signalIntent)
+                                    } else {
+                                        Toast.makeText(
+                                            context,
+                                            "Signal no está instalado",
+                                            Toast.LENGTH_SHORT,
+                                        ).show()
+                                    }
+                                },
+                            ) {
+                                Text("Signal")
                             }
                         }
                     },
