@@ -829,6 +829,6 @@
     <string name="tap_sync_to_library_to_import_audio_from_your_server">点击“同步到音乐库”以从服务器导入音频</string>
     <string name="unlock_wrapped_story_progress">到目前为止你已播放 %1$d 首歌曲。再听至少 %2$d 首曲目，即可解锁你的专属 DJ Capuchino Wrapped 故事。</string>
     <string name="visit_github_for_setup_guide">访问 github.com/Jershonben-pixel/Echo-Music 查看设置指南</string>
-    <string name="whats_new">新功能</string>
+    <string name="whats_new_heading">新功能</string>
     <string name="you_couldn_t_be_fenced_in">你无法\n被束缚。</string>
 </resources>

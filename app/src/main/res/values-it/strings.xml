@@ -873,6 +873,6 @@
     <string name="tap_sync_to_library_to_import_audio_from_your_server">Tocca «Sincronizza con la libreria» per importare audio dal tuo server</string>
     <string name="unlock_wrapped_story_progress">Hai ascoltato %1$d brani finora. Ascolta almeno %2$d brani per sbloccare la tua storia personalizzata DJ Capuchino Wrapped.</string>
     <string name="visit_github_for_setup_guide">Visita github.com/Jershonben-pixel/Echo-Music per la guida alla configurazione</string>
-    <string name="whats_new">Novità</string>
+    <string name="whats_new_heading">Novità</string>
     <string name="you_couldn_t_be_fenced_in">Non si poteva\nrinchiuderti.</string>
 </resources>

@@ -1030,7 +1030,6 @@
     <!-- DJ Capuchino i18n -->
     <string name="cannot_write_to_selected_destination">Cannot write to selected destination. Please choose a valid directory.</string>
     <string name="downloads">Downloads</string>
-    <string name="restart">Restart</string>
     <string name="step_1_create_a_room">1. Create a Room</string>
     <string name="step_2_join_a_friend">2. Join a Friend</string>
     <string name="step_3_sync_playback">3. Sync Playback</string>
@@ -1385,6 +1384,6 @@
     <string name="tap_sync_to_library_to_import_audio_from_your_server">Tap \'Sync to Library\' to import audio from your server</string>
     <string name="unlock_wrapped_story_progress">You\'ve played %1$d songs so far. Listen to at least %2$d tracks to unlock your personalized DJ Capuchino Wrapped story.</string>
     <string name="visit_github_for_setup_guide">Visit github.com/Jershonben-pixel/Echo-Music for setup guide</string>
-    <string name="whats_new">What\'s New</string>
+    <string name="whats_new_heading">What\'s New</string>
     <string name="you_couldn_t_be_fenced_in">You couldn\'t\nbe fenced in.</string>
 </resources>

@@ -841,6 +841,6 @@
     <string name="tap_sync_to_library_to_import_audio_from_your_server">「ライブラリに同期」をタップしてサーバーから音声をインポート</string>
     <string name="unlock_wrapped_story_progress">これまでに %1$d 曲再生しました。あと %2$d 曲以上聴くと、あなただけの DJ Capuchino Wrapped ストーリーが解放されます。</string>
     <string name="visit_github_for_setup_guide">セットアップガイドは github.com/Jershonben-pixel/Echo-Music をご覧ください</string>
-    <string name="whats_new">新機能</string>
+    <string name="whats_new_heading">新機能</string>
     <string name="you_couldn_t_be_fenced_in">あなたを\n閉じ込めることはできなかった。</string>
 </resources>

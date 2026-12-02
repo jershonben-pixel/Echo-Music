@@ -1030,7 +1030,6 @@
     <!-- DJ Capuchino i18n -->
     <string name="cannot_write_to_selected_destination">Impossible d’écrire dans la destination sélectionnée. Veuillez choisir un répertoire valide.</string>
     <string name="downloads">Téléchargements</string>
-    <string name="restart">Redémarrer</string>
     <string name="step_1_create_a_room">1. Créer un salon</string>
     <string name="step_2_join_a_friend">2. Rejoindre un ami</string>
     <string name="step_3_sync_playback">3. Synchroniser la lecture</string>
@@ -1385,6 +1384,6 @@
     <string name="tap_sync_to_library_to_import_audio_from_your_server">Appuyez sur « Synchroniser avec la bibliothèque » pour importer l\'audio de votre serveur</string>
     <string name="unlock_wrapped_story_progress">Vous avez écouté %1$d chansons jusqu\'à présent. Écoutez au moins %2$d titres pour débloquer votre histoire personnalisée DJ Capuchino Wrapped.</string>
     <string name="visit_github_for_setup_guide">Visitez github.com/Jershonben-pixel/Echo-Music pour le guide d\'installation</string>
-    <string name="whats_new">Nouveautés</string>
+    <string name="whats_new_heading">Nouveautés</string>
     <string name="you_couldn_t_be_fenced_in">On ne pouvait pas\nvous enfermer.</string>
 </resources>

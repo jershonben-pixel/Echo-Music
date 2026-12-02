@@ -878,6 +878,6 @@
     <string name="tap_sync_to_library_to_import_audio_from_your_server">انقر على «مزامنة مع المكتبة» لاستيراد الصوت من خادمك</string>
     <string name="unlock_wrapped_story_progress">لقد استمعت إلى %1$d أغنية حتى الآن. استمع إلى %2$d مقطعًا على الأقل لفتح قصتك المخصصة DJ Capuchino Wrapped.</string>
     <string name="visit_github_for_setup_guide">تفضل بزيارة github.com/Jershonben-pixel/Echo-Music للاطلاع على دليل الإعداد</string>
-    <string name="whats_new">ما الجديد</string>
+    <string name="whats_new_heading">ما الجديد</string>
     <string name="you_couldn_t_be_fenced_in">لم يكن بالإمكان\nحاصرتك.</string>
 </resources>

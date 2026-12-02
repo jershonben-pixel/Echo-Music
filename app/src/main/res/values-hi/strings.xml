@@ -852,6 +852,6 @@
     <string name="tap_sync_to_library_to_import_audio_from_your_server">सर्वर से ऑडियो आयात करने के लिए «लाइब्रेरी से सिंक करें» पर टैप करें</string>
     <string name="unlock_wrapped_story_progress">आपने अब तक %1$d गाने सुने हैं। अपनी व्यक्तिगत DJ Capuchino Wrapped कहानी अनलॉक करने के लिए कम से कम %2$d ट्रैक सुनें।</string>
     <string name="visit_github_for_setup_guide">सेटअप मार्गदर्शिका के लिए github.com/Jershonben-pixel/Echo-Music पर जाएँ</string>
-    <string name="whats_new">नया क्या है</string>
+    <string name="whats_new_heading">नया क्या है</string>
     <string name="you_couldn_t_be_fenced_in">तुम्हें\nबाँधा नहीं जा सकता था।</string>
 </resources>
