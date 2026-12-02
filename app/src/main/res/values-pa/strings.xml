@@ -481,4 +481,11 @@
     <string name="color_white">ਚਿੱਟਾ</string>
     <string name="color_light_gray">ਹਲਕਾ ਸਲੇਟੀ</string>
     <string name="color_black">ਕਾਲਾ</string>
+
+    <!-- DJ Capuchino -->
+    <string name="dj_capuchino_chat">Chat DJ Capuchino</string>
+    <string name="dj_capuchino_chat_in_app">ਐਪ ਦੇ ਅੰਦਰ ਚੈਟ</string>
+    <string name="whatsapp_not_installed">WhatsApp ਇੰਸਟਾਲ ਨਹੀਂ ਹੈ</string>
+    <string name="signal_not_installed">Signal ਇੰਸਟਾਲ ਨਹੀਂ ਹੈ</string>
+    <string name="downloading_percent">ਡਾਊਨਲੋਡ ਹੋ ਰਿਹਾ ਹੈ… %1$d%%</string>
 </resources>

@@ -491,4 +491,11 @@
     <string name="color_white">Balta</string>
     <string name="color_light_gray">Šviesiai pilka</string>
     <string name="color_black">Juoda</string>
+
+    <!-- DJ Capuchino -->
+    <string name="dj_capuchino_chat">Chat DJ Capuchino</string>
+    <string name="dj_capuchino_chat_in_app">Pokalbis programėlėje</string>
+    <string name="whatsapp_not_installed">„WhatsApp“ neįdiegta</string>
+    <string name="signal_not_installed">„Signal“ neįdiegta</string>
+    <string name="downloading_percent">Atsisiunčiama… %1$d%%</string>
 </resources>

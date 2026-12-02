@@ -490,4 +490,11 @@
     <string name="color_white">Bílá</string>
     <string name="color_light_gray">Světle šedá</string>
     <string name="color_black">Černá</string>
+
+    <!-- DJ Capuchino -->
+    <string name="dj_capuchino_chat">Chat DJ Capuchino</string>
+    <string name="dj_capuchino_chat_in_app">Chat v aplikaci</string>
+    <string name="whatsapp_not_installed">WhatsApp není nainstalován</string>
+    <string name="signal_not_installed">Signal není nainstalován</string>
+    <string name="downloading_percent">Stahování… %1$d%%</string>
 </resources>

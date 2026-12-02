@@ -520,4 +520,11 @@
     <string name="color_white">أبيض</string>
     <string name="color_light_gray">رمادي فاتح</string>
     <string name="color_black">أسود</string>
+
+    <!-- DJ Capuchino -->
+    <string name="dj_capuchino_chat">Chat DJ Capuchino</string>
+    <string name="dj_capuchino_chat_in_app">الدردشة داخل التطبيق</string>
+    <string name="whatsapp_not_installed">واتساب غير مثبّت</string>
+    <string name="signal_not_installed">واتساب غير مثبّت</string>
+    <string name="downloading_percent">جارٍ التنزيل… %1$d%%</string>
 </resources>

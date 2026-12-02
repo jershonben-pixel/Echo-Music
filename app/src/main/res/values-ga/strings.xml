@@ -500,4 +500,11 @@
     <string name="color_white">Bán</string>
     <string name="color_light_gray">Liath éadrom</string>
     <string name="color_black">Dubh</string>
+
+    <!-- DJ Capuchino -->
+    <string name="dj_capuchino_chat">Chat DJ Capuchino</string>
+    <string name="dj_capuchino_chat_in_app">Comhrá san aip</string>
+    <string name="whatsapp_not_installed">Níl WhatsApp suiteáilte</string>
+    <string name="signal_not_installed">Níl Signal suiteáilte</string>
+    <string name="downloading_percent">Á íoslódáil… %1$d%%</string>
 </resources>

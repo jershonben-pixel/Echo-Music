@@ -461,4 +461,11 @@
     <string name="color_white">Ağ</string>
     <string name="color_light_gray">Açıq boz</string>
     <string name="color_black">Qara</string>
+
+    <!-- DJ Capuchino -->
+    <string name="dj_capuchino_chat">Chat DJ Capuchino</string>
+    <string name="dj_capuchino_chat_in_app">Tətbiqdaxili söhbət</string>
+    <string name="whatsapp_not_installed">WhatsApp quraşdırılmayıb</string>
+    <string name="signal_not_installed">Signal quraşdırılmayıb</string>
+    <string name="downloading_percent">Yüklənir… %1$d%%</string>
 </resources>

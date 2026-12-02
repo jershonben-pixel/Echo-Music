@@ -1027,4 +1027,11 @@
     <!-- Theme & UI -->
     <string name="theme_mode_monochrome">Monochrome</string>
     <string name="theme_mode_monochrome_desc">Niveaux de gris neutres purs à fort contraste</string>
+
+    <!-- DJ Capuchino -->
+    <string name="dj_capuchino_chat">Chat DJ Capuchino</string>
+    <string name="dj_capuchino_chat_in_app">Chat dans l\'app</string>
+    <string name="whatsapp_not_installed">WhatsApp n\'est pas installé</string>
+    <string name="signal_not_installed">Signal n\'est pas installé</string>
+    <string name="downloading_percent">Téléchargement… %1$d%%</string>
 </resources>

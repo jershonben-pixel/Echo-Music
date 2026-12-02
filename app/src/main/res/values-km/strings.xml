@@ -461,4 +461,11 @@
     <string name="color_white">ស</string>
     <string name="color_light_gray">ប្រផេះស្រាល</string>
     <string name="color_black">ខ្មៅ</string>
+
+    <!-- DJ Capuchino -->
+    <string name="dj_capuchino_chat">Chat DJ Capuchino</string>
+    <string name="dj_capuchino_chat_in_app">ការជជែកក្នុងកម្មវិធី</string>
+    <string name="whatsapp_not_installed">WhatsApp មិនបានដំឡើងទេ</string>
+    <string name="signal_not_installed">Signal មិនបានដំឡើងទេ</string>
+    <string name="downloading_percent">កំពុងទាញយក… %1$d%%</string>
 </resources>

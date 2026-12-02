@@ -480,4 +480,11 @@
     <string name="color_white">Бяло</string>
     <string name="color_light_gray">Светлосиво</string>
     <string name="color_black">Черно</string>
+
+    <!-- DJ Capuchino -->
+    <string name="dj_capuchino_chat">Chat DJ Capuchino</string>
+    <string name="dj_capuchino_chat_in_app">Чат в приложението</string>
+    <string name="whatsapp_not_installed">WhatsApp не е инсталиран</string>
+    <string name="signal_not_installed">Signal не е инсталиран</string>
+    <string name="downloading_percent">Изтегляне… %1$d%%</string>
 </resources>

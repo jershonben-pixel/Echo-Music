@@ -494,4 +494,11 @@
     <string name="ai_recommendations">AI अनुशंसाएँ</string>
     <string name="ai_recommendations_desc">आपकी पसंद के आधार पर कस्टम प्लेलिस्ट का दैनिक अपडेट</string>
     <string name="ai_recommendations_refresh">अनुशंसाएँ रीफ़्रेश करें</string>
+
+    <!-- DJ Capuchino -->
+    <string name="dj_capuchino_chat">Chat DJ Capuchino</string>
+    <string name="dj_capuchino_chat_in_app">ऐप के अंदर चैट</string>
+    <string name="whatsapp_not_installed">WhatsApp इंस्टॉल नहीं है</string>
+    <string name="signal_not_installed">Signal इंस्टॉल नहीं है</string>
+    <string name="downloading_percent">डाउनलोड हो रहा है… %1$d%%</string>
 </resources>
