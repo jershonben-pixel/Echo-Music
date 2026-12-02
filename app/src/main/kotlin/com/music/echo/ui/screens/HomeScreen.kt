@@ -1,5 +1,6 @@
 package echo.music.iad1tya.ui.screens
 
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -41,6 +42,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -52,6 +54,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.carousel.HorizontalCenteredHeroCarousel
 import androidx.compose.material3.carousel.rememberCarouselState
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -452,6 +455,7 @@ fun HomeScreen(
   val playerConnection = LocalPlayerConnection.current ?: return
   val haptic = LocalHapticFeedback.current
   val uriHandler = LocalUriHandler.current
+  val context = LocalContext.current
 
   val isPlaying by playerConnection.isEffectivelyPlaying.collectAsState()
   val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
@@ -496,6 +500,7 @@ fun HomeScreen(
   val scope = rememberCoroutineScope()
 
   var randomizeJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+  var showChatMenu by remember { mutableStateOf(false) }
 
   val lazylistState = rememberLazyListState()
   val gridItemSize by rememberEnumPreference(GridItemsSizeKey, GridItemSize.BIG)
@@ -887,6 +892,67 @@ fun HomeScreen(
                 ),
             ) {
                 Text("DJ CAPUCHINO TV")
+            }
+        }
+        item(key = "dj_capuchino_chat") {
+            // Chat DJ Capuchino: blue button below DJ Capuchino TV. Opens a submenu
+            // with the in-app Listen Together chat ("listen_together" route) so users
+            // can message each other while listening, and WhatsApp.
+            Button(
+                onClick = { showChatMenu = true },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF1E88E5),
+                    contentColor = Color.White,
+                ),
+            ) {
+                Text("Chat DJ Capuchino")
+            }
+            if (showChatMenu) {
+                AlertDialog(
+                    onDismissRequest = { showChatMenu = false },
+                    title = { Text("Chat DJ Capuchino") },
+                    text = {
+                        Column {
+                            TextButton(
+                                onClick = {
+                                    showChatMenu = false
+                                    navController.navigate("listen_together")
+                                },
+                            ) {
+                                Text("Chat en la app")
+                            }
+                            TextButton(
+                                onClick = {
+                                    showChatMenu = false
+                                    val whatsappIntent =
+                                        context.packageManager.getLaunchIntentForPackage(
+                                            "com.whatsapp",
+                                        )
+                                    if (whatsappIntent != null) {
+                                        context.startActivity(whatsappIntent)
+                                    } else {
+                                        Toast.makeText(
+                                            context,
+                                            "WhatsApp no está instalado",
+                                            Toast.LENGTH_SHORT,
+                                        ).show()
+                                    }
+                                },
+                            ) {
+                                Text("WhatsApp")
+                            }
+                        }
+                    },
+                    confirmButton = {},
+                    dismissButton = {
+                        TextButton(onClick = { showChatMenu = false }) {
+                            Text("Cancelar")
+                        }
+                    },
+                )
             }
         }
     item(key = "home_chips") {
