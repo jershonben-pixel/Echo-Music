@@ -19,6 +19,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import echo.music.iad1tya.R
 import echo.music.iad1tya.constants.SuggestionRegionSlugToName
 import kotlinx.coroutines.launch
 
@@ -44,7 +46,7 @@ fun SuggestionRegionSheet(
 
   ModalBottomSheet(onDismissRequest = onDismiss, sheetState = bottomSheetState) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-      Text(text = "Choose Suggestions Region", style = MaterialTheme.typography.labelLarge)
+      Text(text = stringResource(R.string.choose_suggestions_region), style = MaterialTheme.typography.labelLarge)
 
       DockedSearchBar(
         inputField = {
@@ -54,8 +56,8 @@ fun SuggestionRegionSheet(
             onSearch = {},
             expanded = false,
             onExpandedChange = {},
-            placeholder = { Text("Search regions...") },
-            leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Search") },
+            placeholder = { Text(stringResource(R.string.search_regions)) },
+            leadingIcon = { Icon(Icons.Default.Search, contentDescription = stringResource(R.string.search)) },
           )
         },
         expanded = false,
@@ -70,7 +72,7 @@ fun SuggestionRegionSheet(
       ) {
         item {
           Text(
-            text = "System",
+            text = stringResource(R.string.system),
             style = MaterialTheme.typography.titleSmall,
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
           )
@@ -78,7 +80,7 @@ fun SuggestionRegionSheet(
         item {
           val isSelected = currentRegionSlug == "system"
           RegionListItem(
-            headlineContent = { Text("System Default") },
+            headlineContent = { Text(stringResource(R.string.system_default)) },
             selected = isSelected,
             items = 1,
             index = 0,
@@ -99,7 +101,7 @@ fun SuggestionRegionSheet(
 
         item {
           Text(
-            text = "Countries & Regions",
+            text = stringResource(R.string.countries_regions),
             style = MaterialTheme.typography.titleSmall,
             modifier = Modifier.padding(top = 14.dp, bottom = 16.dp, start = 16.dp, end = 16.dp),
           )
@@ -171,7 +173,7 @@ fun RegionListItem(
     supportingContent = supportingContent,
     leadingContent =
       if (selected) {
-        { Icon(Icons.Default.Check, contentDescription = "Selected") }
+        { Icon(Icons.Default.Check, contentDescription = stringResource(R.string.selected)) }
       } else null,
     colors =
       if (selected)

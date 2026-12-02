@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.music.echo.ui.components.ExpressiveBarChart
@@ -76,10 +77,10 @@ fun ListeningSummaryScreen(
             showDatePicker = false
           },
         ) {
-          Text("OK")
+          Text(stringResource(R.string.ok))
         }
       },
-      dismissButton = { TextButton(onClick = { showDatePicker = false }) { Text("Cancel") } },
+      dismissButton = { TextButton(onClick = { showDatePicker = false }) { Text(stringResource(R.string.cancel)) } },
     ) {
       DatePicker(state = datePickerState, showModeToggle = false)
     }
@@ -88,10 +89,10 @@ fun ListeningSummaryScreen(
   Scaffold(
     topBar = {
       TopAppBar(
-        title = { Text(text = "Listening Summary") },
+        title = { Text(text = stringResource(R.string.activity_history)) },
         navigationIcon = {
           IconButton(onClick = { navController.navigateUp() }) {
-            Icon(painter = painterResource(id = R.drawable.arrow_back), contentDescription = "Back")
+            Icon(painter = painterResource(id = R.drawable.arrow_back), contentDescription = stringResource(R.string.cd_back))
           }
         },
       )
@@ -113,12 +114,12 @@ fun ListeningSummaryScreen(
           ) {
             Column(modifier = Modifier.padding(16.dp)) {
               Text(
-                text = "Your Music Vibe This Week",
+                text = stringResource(R.string.your_music_vibe_this_week),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
               )
               Spacer(modifier = Modifier.height(4.dp))
-              Text(text = "${vibeSummary.dominantVibe} is your most-played style this week!")
+              Text(text = stringResource(R.string.most_played_style, vibeSummary.dominantVibe))
 
               val direction = if (vibeSummary.percentageChange >= 0) "increased" else "decreased"
               if (vibeSummary.previousVibePlayTime > 0) {
@@ -130,7 +131,7 @@ fun ListeningSummaryScreen(
                 )
               } else {
                 Text(
-                  text = "You discovered this vibe this week!",
+                  text = stringResource(R.string.you_discovered_this_vibe_this_week),
                   style = MaterialTheme.typography.bodySmall,
                   color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f),
                 )
@@ -159,7 +160,7 @@ fun ListeningSummaryScreen(
             ) {
               Column {
                 Text(
-                  text = "Total listened",
+                  text = stringResource(R.string.total_listened),
                   style = MaterialTheme.typography.labelLarge,
                   color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -173,7 +174,7 @@ fun ListeningSummaryScreen(
               androidx.compose.material3.IconButton(onClick = { showDatePicker = true }) {
                 Icon(
                   painter = painterResource(id = R.drawable.ic_calendar_month),
-                  contentDescription = "Select Date",
+                  contentDescription = stringResource(R.string.select_date),
                   tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
               }
@@ -229,7 +230,7 @@ fun ListeningSummaryScreen(
                 IconButton(onClick = { viewModel.goToPreviousWeek() }) {
                   Icon(
                     painter = painterResource(id = R.drawable.ic_nav_chevron_left),
-                    contentDescription = "Previous week",
+                    contentDescription = stringResource(R.string.previous_week),
                     modifier = Modifier.size(16.dp),
                   )
                 }
@@ -241,7 +242,7 @@ fun ListeningSummaryScreen(
                 IconButton(onClick = { viewModel.goToNextWeek() }) {
                   Icon(
                     painter = painterResource(id = R.drawable.ic_nav_chevron_right),
-                    contentDescription = "Next week",
+                    contentDescription = stringResource(R.string.next_week),
                     modifier = Modifier.size(16.dp),
                     tint =
                       if (viewModel.isCurrentWeek())
@@ -283,7 +284,7 @@ fun ListeningSummaryScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
           ) {
             Text(
-              text = "Listening breakdown",
+              text = stringResource(R.string.listening_breakdown),
               style = MaterialTheme.typography.titleMedium,
               color = contentColor,
             )

@@ -233,8 +233,8 @@ fun PlayerMenu(
   if (showReExportDialog) {
     androidx.compose.material3.AlertDialog(
       onDismissRequest = { showReExportDialog = false },
-      title = { androidx.compose.material3.Text("Re-export") },
-      text = { androidx.compose.material3.Text("Wanna re-export it again?") },
+      title = { androidx.compose.material3.Text(stringResource(R.string.re_export)) },
+      text = { androidx.compose.material3.Text(stringResource(R.string.wanna_re_export_it_again)) },
       confirmButton = {
         androidx.compose.material3.Button(
           onClick = {
@@ -261,12 +261,12 @@ fun PlayerMenu(
             }
           },
         ) {
-          androidx.compose.material3.Text("Yes")
+          androidx.compose.material3.Text(stringResource(R.string.yes))
         }
       },
       dismissButton = {
         androidx.compose.material3.OutlinedButton(onClick = { showReExportDialog = false }) {
-          androidx.compose.material3.Text("No")
+          androidx.compose.material3.Text(stringResource(R.string.no))
         }
       },
     )
@@ -579,7 +579,7 @@ fun PlayerMenu(
             add(
               Material3MenuItemData(
                 title = {
-                  Text(text = "Song DNA", color = animatedColor, fontWeight = FontWeight.Bold)
+                  Text(text = stringResource(R.string.song_dna), color = animatedColor, fontWeight = FontWeight.Bold)
                 },
                 icon = {
                   androidx.compose.foundation.Image(
@@ -643,7 +643,7 @@ fun PlayerMenu(
 
             add(
               Material3MenuItemData(
-                title = { Text(text = "Ambient Mode") },
+                title = { Text(text = stringResource(R.string.ambient_mode)) },
                 icon = {
                   Icon(
                     painter = painterResource(R.drawable.fullscreen),
@@ -873,7 +873,7 @@ fun PlayerMenu(
         items =
           listOf(
             Material3MenuItemData(
-              title = { Text(text = "Set as Ringtone") },
+              title = { Text(text = stringResource(R.string.set_as_ringtone)) },
               icon = {
                 Icon(
                   painter = painterResource(R.drawable.notification),
@@ -1590,7 +1590,7 @@ fun ListenTogetherDialog(visible: Boolean, mediaMetadata: MediaMetadata?, onDism
                 onClick = { listenTogetherManager.forceReconnect() },
                 modifier = Modifier.weight(1f),
               ) {
-                Text("Reconnect", fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.reconnect), fontWeight = FontWeight.SemiBold)
               }
             }
           }

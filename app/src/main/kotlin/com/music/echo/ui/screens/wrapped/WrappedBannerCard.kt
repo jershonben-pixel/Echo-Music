@@ -20,6 +20,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
 import echo.music.iad1tya.R
 
 /**
@@ -93,7 +94,7 @@ fun WrappedBannerCard(
           Spacer(modifier = Modifier.height(2.dp))
 
           Text(
-            text = "Your Year in Music",
+            text = stringResource(R.string.your_year_in_music),
             style =
               MaterialTheme.typography.titleMedium.copy(
                 fontWeight = FontWeight.SemiBold,
@@ -107,7 +108,7 @@ fun WrappedBannerCard(
           Spacer(modifier = Modifier.height(2.dp))
 
           Text(
-            text = "Tap to explore your top songs, artists & stats",
+            text = stringResource(R.string.tap_to_explore_your_top_songs_artists_stats),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
@@ -126,7 +127,7 @@ fun WrappedBannerCard(
           ) {
             Icon(
               painter = painterResource(R.drawable.close),
-              contentDescription = "Dismiss",
+              contentDescription = stringResource(R.string.dismiss),
               tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
               modifier = Modifier.size(18.dp),
             )

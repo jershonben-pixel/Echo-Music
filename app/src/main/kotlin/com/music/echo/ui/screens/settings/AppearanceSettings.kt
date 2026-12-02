@@ -207,8 +207,8 @@ fun AppearanceSettings(
     coroutineScope.launch {
       val result =
         snackbarHostState.showSnackbar(
-          message = "Icon updated, restart to apply",
-          actionLabel = "Restart",
+          message = activity.getString(R.string.icon_updated_restart_to_apply),
+          actionLabel = activity.getString(R.string.restart),
         )
       if (result == SnackbarResult.ActionPerformed) {
         val packageManager = activity.packageManager
@@ -718,7 +718,7 @@ fun AppearanceSettings(
           )
           Spacer(modifier = Modifier.height(2.dp))
           Text(
-            text = "Choose seekbar wave & style",
+            text = stringResource(R.string.choose_seekbar_wave_style),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
@@ -808,7 +808,7 @@ fun AppearanceSettings(
                   Spacer(modifier = Modifier.width(3.dp))
                 }
                 Text(
-                  text = "Bar",
+                  text = stringResource(R.string.bar),
                   style = MaterialTheme.typography.labelSmall,
                   fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                   maxLines = 1,
@@ -1121,8 +1121,8 @@ fun AppearanceSettings(
             Material3SettingsItem(
               isHighlighted = (highlightKey == stringResource(R.string.legacy_icon)),
               icon = painterResource(R.drawable.grid_view),
-              title = { Text("App Icon") },
-              description = { Text("Choose your launcher icon") },
+              title = { Text(stringResource(R.string.app_icon)) },
+              description = { Text(stringResource(R.string.choose_your_launcher_icon)) },
               onClick = { navController.navigate("settings/appearance/app_icon") },
             ),
           )
@@ -1299,8 +1299,8 @@ fun AppearanceSettings(
             Material3SettingsItem(
               isHighlighted = (highlightKey == "Hide volume slider"),
               icon = painterResource(R.drawable.linear_scale),
-              title = { Text("Hide volume slider") },
-              description = { Text("Hide the volume slider on the Apple Music player") },
+              title = { Text(stringResource(R.string.hide_volume_slider)) },
+              description = { Text(stringResource(R.string.hide_the_volume_slider_on_the_apple_music_player)) },
               trailingContent = {
                 Switch(
                   checked = hidePlayerSlider,
@@ -1555,8 +1555,8 @@ fun AppearanceSettings(
           Material3SettingsItem(
             isHighlighted = (highlightKey == "Show codec on player"),
             icon = painterResource(R.drawable.info),
-            title = { Text("Show codec on player") },
-            description = { Text("Display audio codec information below the timeline") },
+            title = { Text(stringResource(R.string.show_codec_on_player)) },
+            description = { Text(stringResource(R.string.display_audio_codec_information_below_the_timeli)) },
             trailingContent = {
               Switch(
                 checked = showCodecOnPlayer,

@@ -103,7 +103,7 @@ fun CreateAiPlaylistDialog(
         verticalArrangement = Arrangement.spacedBy(16.dp),
       ) {
         Text(
-          text = "Create with AI",
+          text = stringResource(R.string.create_playlist_with_ai),
           style = MaterialTheme.typography.headlineSmall,
           color = MaterialTheme.colorScheme.onSurface,
           fontWeight = FontWeight.Bold,
@@ -160,13 +160,13 @@ fun CreateAiPlaylistDialog(
           ) {
             Column(modifier = Modifier.weight(1f)) {
               Text(
-                text = "Tune into Weather",
+                text = stringResource(R.string.tune_into_weather),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 fontWeight = FontWeight.SemiBold,
               )
               Text(
-                text = "Match playlist vibes to local weather",
+                text = stringResource(R.string.match_playlist_vibes_to_local_weather),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
@@ -236,7 +236,7 @@ fun CreateAiPlaylistDialog(
                       color = MaterialTheme.colorScheme.primary,
                     )
                     Text(
-                      text = "Fetching local weather atmosphere...",
+                      text = stringResource(R.string.fetching_local_weather_atmosphere),
                       style = MaterialTheme.typography.bodyMedium,
                       color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -349,7 +349,7 @@ fun CreateAiPlaylistDialog(
           // Song Count Slider
           Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
-              text = "Number of songs: ${numSongs.toInt()}",
+              text = stringResource(R.string.number_of_songs, numSongs.toInt()),
               style = MaterialTheme.typography.bodyMedium,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -372,7 +372,7 @@ fun CreateAiPlaylistDialog(
               shape = RoundedCornerShape(12.dp),
               contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
             ) {
-              Text("From Taste", style = MaterialTheme.typography.labelLarge)
+              Text(stringResource(R.string.from_taste), style = MaterialTheme.typography.labelLarge)
             }
 
             Row(
@@ -394,7 +394,7 @@ fun CreateAiPlaylistDialog(
                 enabled = canGenerate,
                 shape = RoundedCornerShape(12.dp),
               ) {
-                Text("Generate")
+                Text(stringResource(R.string.generate))
               }
             }
           }
@@ -428,7 +428,7 @@ fun CreateAiPlaylistDialog(
               textAlign = TextAlign.Center,
             )
             Text(
-              text = "Last Log: $generationLog",
+              text = stringResource(R.string.last_log, generationLog),
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
               textAlign = TextAlign.Center,

@@ -303,7 +303,7 @@ fun CachePlaylistScreen(
                     } else {
                       playerConnection.playQueue(
                         ListQueue(
-                          title = "Cache Songs",
+                          title = stringResource(R.string.cache_songs),
                           items = cachedSongs.map { it.toMediaItem() },
                           startIndex = cachedSongs.indexOfFirst { it.id == song.id },
                         ),

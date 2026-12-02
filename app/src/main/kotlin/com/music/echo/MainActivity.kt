@@ -699,8 +699,8 @@ class MainActivity : ComponentActivity() {
             val notification =
               androidx.core.app.NotificationCompat.Builder(context, channelId)
                 .setSmallIcon(R.drawable.ic_launcher_monochrome) // Use correct transparent echo icon
-                .setContentTitle("Happy Birthday Aditya!")
-                .setContentText("Today is the developer's birthday!")
+                .setContentTitle(context.getString(R.string.happy_birthday_aditya))
+                .setContentText(context.getString(R.string.developers_birthday))
                 .setLargeIcon(bitmap)
                 .setStyle(
                   androidx.core.app.NotificationCompat.BigPictureStyle()
@@ -1928,7 +1928,7 @@ class MainActivity : ComponentActivity() {
             var codeInput by remember(pairReq.peer.id, pairReq.expiresAtMs) { mutableStateOf("") }
             androidx.compose.material3.AlertDialog(
               onDismissRequest = { lanSyncManager.dismissIncomingPairRequest() },
-              title = { Text("Pair with ${pairReq.peer.name}") },
+              title = { Text(stringResource(R.string.pair_with, pairReq.peer.name)) },
               text = {
                 Column(
                   verticalArrangement =
@@ -1944,7 +1944,7 @@ class MainActivity : ComponentActivity() {
                         codeInput = next
                       }
                     },
-                    label = { Text("6-digit code") },
+                    label = { Text(stringResource(R.string.6_digit_code)) },
                     singleLine = true,
                     keyboardOptions =
                       androidx.compose.foundation.text.KeyboardOptions(
@@ -1973,7 +1973,7 @@ class MainActivity : ComponentActivity() {
                 androidx.compose.material3.TextButton(
                   onClick = { lanSyncManager.dismissIncomingPairRequest() },
                 ) {
-                  Text("Cancel")
+                  Text(stringResource(R.string.cancel))
                 }
               },
             )

@@ -655,7 +655,7 @@ fun AiSettings(
           add(
             Material3SettingsItem(
               icon = painterResource(R.drawable.network_node),
-              title = { Text("Test Connection") },
+              title = { Text(stringResource(R.string.test_connection)) },
               description = {
                 Text(
                   when {
@@ -793,8 +793,8 @@ fun AiSettings(
               icon = painterResource(R.drawable.tast),
               tintIcon = false,
               iconShape = androidx.compose.foundation.shape.CircleShape,
-              title = { Text("Create from Taste") },
-              description = { Text("Daily update of a playlist from your taste history") },
+              title = { Text(stringResource(R.string.create_from_taste)) },
+              description = { Text(stringResource(R.string.daily_update_of_a_playlist_from_your_taste_histo)) },
               trailingContent = {
                 Switch(
                   checked = createFromTasteDaily,

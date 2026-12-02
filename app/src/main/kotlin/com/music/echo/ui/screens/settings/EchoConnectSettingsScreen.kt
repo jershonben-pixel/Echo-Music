@@ -49,6 +49,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
 import echo.music.iad1tya.LocalPlayerAwareWindowInsets
 import echo.music.iad1tya.R
@@ -172,14 +173,14 @@ fun EchoConnectSettingsScreen(
               modifier = Modifier.fillMaxWidth(),
             ) {
               Text(
-                text = "Pair with ${session.peer.name}",
+                text = stringResource(R.string.pair_with_2, session.peer.name),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
               )
-              TextButton(onClick = { lanManager.cancelPairing() }) { Text("Cancel") }
+              TextButton(onClick = { lanManager.cancelPairing() }) { Text(stringResource(R.string.cancel)) }
             }
             Text(
-              text = "Enter this code in the popup on ${session.peer.name}:",
+              text = stringResource(R.string.enter_this_code_in_the_popup_on, session.peer.name),
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -201,7 +202,7 @@ fun EchoConnectSettingsScreen(
             )
             Spacer(Modifier.height(6.dp))
             Text(
-              text = "Refreshes in ${session.secondsLeft}s",
+              text = stringResource(R.string.refreshes_in_s, session.secondsLeft),
               style = MaterialTheme.typography.labelSmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -274,7 +275,7 @@ fun EchoConnectSettingsScreen(
                   onClick = { lanManager.continueFromPeer(onlinePeer) },
                   modifier = Modifier.weight(1f),
                 ) {
-                  Text("Move to Phone", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                  Text(stringResource(R.string.move_to_phone), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
               }
             }
@@ -291,7 +292,7 @@ fun EchoConnectSettingsScreen(
                 if (syncBusy) {
                   CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                   Spacer(Modifier.width(8.dp))
-                  Text("Syncing...")
+                  Text(stringResource(R.string.syncing))
                 } else {
                   Icon(
                     Icons.Filled.Sync,
@@ -299,14 +300,14 @@ fun EchoConnectSettingsScreen(
                     modifier = Modifier.size(18.dp),
                   )
                   Spacer(Modifier.width(6.dp))
-                  Text("Force Sync")
+                  Text(stringResource(R.string.force_sync))
                 }
               }
               OutlinedButton(
                 onClick = { lanManager.unpair(onlinePeer) },
                 modifier = Modifier.weight(1f),
               ) {
-                Text("Unpair")
+                Text(stringResource(R.string.unpair))
               }
             }
           }
@@ -315,14 +316,14 @@ fun EchoConnectSettingsScreen(
 
       // Available Devices using native Material3SettingsGroup
       Material3SettingsGroup(
-        title = "Available Devices",
+        title = stringResource(R.string.available_devices),
         items =
           if (peers.isEmpty()) {
             listOf(
               Material3SettingsItem(
                 icon = painterResource(R.drawable.ic_echo_connect),
-                title = { Text("Searching Wi-Fi...") },
-                description = { Text("Open DJ Capuchino Music on your Desktop on the same Wi-Fi") },
+                title = { Text(stringResource(R.string.searching_wi_fi)) },
+                description = { Text(stringResource(R.string.open_dj_capuchino_music_on_your_desktop_on_the_same_wi_fi)) },
                 onClick = {},
               ),
             )
@@ -369,7 +370,7 @@ fun EchoConnectSettingsScreen(
           verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
           Text(
-            text = "Sync Details",
+            text = stringResource(R.string.sync_details),
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.primary,
@@ -390,7 +391,7 @@ fun EchoConnectSettingsScreen(
               color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
             )
             Text(
-              text = "Recent Activity",
+              text = stringResource(R.string.recent_activity),
               style = MaterialTheme.typography.labelMedium,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

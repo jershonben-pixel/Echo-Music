@@ -57,6 +57,8 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import echo.music.iad1tya.R
 import echo.music.iad1tya.constants.AppBarHeight
 
 @ExperimentalMaterial3Api
@@ -189,9 +191,9 @@ private fun SearchBarInputField(
             }
           }
           .semantics {
-            contentDescription = "Search"
+            contentDescription = stringResource(R.string.search)
             if (active) {
-              stateDescription = "Suggestions available"
+              stateDescription = stringResource(R.string.suggestions_available)
             }
           }
           .onKeyEvent {

@@ -115,7 +115,7 @@ fun UpdateSettings(
     Spacer(modifier = Modifier.height(16.dp))
 
     releaseNotes?.let { notes ->
-      echo.music.iad1tya.ui.component.PreferenceGroupTitle(title = "What's New")
+      echo.music.iad1tya.ui.component.PreferenceGroupTitle(title = stringResource(R.string.whats_new))
       androidx.compose.material3.Card(
         modifier = Modifier.fillMaxWidth(),
         shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),

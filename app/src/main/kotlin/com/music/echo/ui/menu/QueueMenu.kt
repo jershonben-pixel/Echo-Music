@@ -135,7 +135,7 @@ fun QueueMenu(
       },
       confirmButton = {
         androidx.compose.material3.TextButton(onClick = { showWhyDialog = false }) {
-          androidx.compose.material3.Text("Got it")
+          androidx.compose.material3.Text(stringResource(R.string.got_it))
         }
       },
     )
