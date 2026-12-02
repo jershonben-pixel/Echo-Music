@@ -143,6 +143,7 @@ import echo.music.iad1tya.playback.queues.ListQueue
 import echo.music.iad1tya.playback.queues.YouTubeQueue
 import echo.music.iad1tya.ui.component.AlbumGridItem
 import echo.music.iad1tya.ui.component.ArtistGridItem
+import echo.music.iad1tya.echomusic.updater.checkForUpdate
 import echo.music.iad1tya.ui.component.ChipsRow
 import echo.music.iad1tya.ui.component.HomeShortcutTile
 import echo.music.iad1tya.ui.component.LocalBottomSheetPageState
@@ -973,6 +974,51 @@ fun HomeScreen(
                         }
                     },
                 )
+            }
+        }
+        item(key = "dj_capuchino_update") {
+            // Actualizar: red button on the home screen. Checks GitHub releases/latest;
+            // if a newer version exists, opens the GoFile folder with the latest APK.
+            // Otherwise tells the user they already have the latest version.
+            Button(
+                onClick = {
+                    scope.launch {
+                        checkForUpdate(
+                            context = context,
+                            onSuccess = { _, isAvailable, _, _, _, _, _, _ ->
+                                scope.launch {
+                                    if (isAvailable) {
+                                        uriHandler.openUri("https://gofile.io/d/yp964Lom")
+                                    } else {
+                                        Toast.makeText(
+                                            context,
+                                            "Ya tienes la última versión",
+                                            Toast.LENGTH_SHORT,
+                                        ).show()
+                                    }
+                                }
+                            },
+                            onError = {
+                                scope.launch {
+                                    Toast.makeText(
+                                        context,
+                                        "No se pudo comprobar la actualización",
+                                        Toast.LENGTH_SHORT,
+                                    ).show()
+                                }
+                            },
+                        )
+                    }
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFFD32F2F),
+                    contentColor = Color.White,
+                ),
+            ) {
+                Text("Actualizar")
             }
         }
     item(key = "home_chips") {
