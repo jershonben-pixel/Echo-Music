@@ -498,10 +498,10 @@
     <string name="cannot_write_to_selected_destination">चयनित गंतव्य में लिखा नहीं जा सकता। कृपया एक मान्य निर्देशिका चुनें।</string>
     <string name="downloads">डाउनलोड</string>
     <string name="restart">पुनः प्रारंभ करें</string>
-    <string name="1_create_a_room">1. कमरा बनाएँ</string>
-    <string name="2_join_a_friend">2. किसी मित्र से जुड़ें</string>
-    <string name="3_sync_playback">3. प्लेबैक सिंक करें</string>
-    <string name="6_digit_code">6 अंकों का कोड</string>
+    <string name="step_1_create_a_room">1. कमरा बनाएँ</string>
+    <string name="step_2_join_a_friend">2. किसी मित्र से जुड़ें</string>
+    <string name="step_3_sync_playback">3. प्लेबैक सिंक करें</string>
+    <string name="six_digit_code">6 अंकों का कोड</string>
     <string name="about_the_artist">कलाकार के बारे में</string>
     <string name="accounts">खाते</string>
     <string name="add">जोड़ें</string>

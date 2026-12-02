@@ -431,17 +431,17 @@ fun ListenTogetherScreen(navController: NavController, showTopBar: Boolean = fal
             )
 
             InstructionStep(
-              title = stringResource(R.string.1_create_a_room),
+              title = stringResource(R.string.step_1_create_a_room),
               description = stringResource(R.string.start_a_session_and_share_the_unique_room_code_w),
             )
 
             InstructionStep(
-              title = stringResource(R.string.2_join_a_friend),
+              title = stringResource(R.string.step_2_join_a_friend),
               description = stringResource(R.string.enter_their_room_code_to_join_their_session_inst),
             )
 
             InstructionStep(
-              title = stringResource(R.string.3_sync_playback),
+              title = stringResource(R.string.step_3_sync_playback),
               description = stringResource(R.string.the_host_controls_the_music_everyone_listens_in_),
             )
           }

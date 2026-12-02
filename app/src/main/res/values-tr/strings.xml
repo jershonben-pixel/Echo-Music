@@ -508,10 +508,10 @@
     <string name="cannot_write_to_selected_destination">Seçilen hedefe yazılamıyor. Lütfen geçerli bir dizin seç.</string>
     <string name="downloads">İndirmeler</string>
     <string name="restart">Yeniden başlat</string>
-    <string name="1_create_a_room">1. Oda oluştur</string>
-    <string name="2_join_a_friend">2. Bir arkadaşa katıl</string>
-    <string name="3_sync_playback">3. Oynatmayı senkronize et</string>
-    <string name="6_digit_code">6 haneli kod</string>
+    <string name="step_1_create_a_room">1. Oda oluştur</string>
+    <string name="step_2_join_a_friend">2. Bir arkadaşa katıl</string>
+    <string name="step_3_sync_playback">3. Oynatmayı senkronize et</string>
+    <string name="six_digit_code">6 haneli kod</string>
     <string name="about_the_artist">SANATÇI HAKKINDA</string>
     <string name="accounts">Hesaplar</string>
     <string name="add">Ekle</string>

@@ -519,10 +519,10 @@
     <string name="cannot_write_to_selected_destination">Impossibile scrivere nella destinazione selezionata. Scegli una cartella valida.</string>
     <string name="downloads">Download</string>
     <string name="restart">Riavvia</string>
-    <string name="1_create_a_room">1. Crea una stanza</string>
-    <string name="2_join_a_friend">2. Unisciti a un amico</string>
-    <string name="3_sync_playback">3. Sincronizza riproduzione</string>
-    <string name="6_digit_code">Codice a 6 cifre</string>
+    <string name="step_1_create_a_room">1. Crea una stanza</string>
+    <string name="step_2_join_a_friend">2. Unisciti a un amico</string>
+    <string name="step_3_sync_playback">3. Sincronizza riproduzione</string>
+    <string name="six_digit_code">Codice a 6 cifre</string>
     <string name="about_the_artist">SULL\'ARTISTA</string>
     <string name="accounts">Account</string>
     <string name="add">Aggiungi</string>

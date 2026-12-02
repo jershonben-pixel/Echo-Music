@@ -512,10 +512,10 @@
     <string name="cannot_write_to_selected_destination">Неможливо записати в обране місце. Виберіть дійсний каталог.</string>
     <string name="downloads">Завантаження</string>
     <string name="restart">Перезапустити</string>
-    <string name="1_create_a_room">1. Створити кімнату</string>
-    <string name="2_join_a_friend">2. Приєднатися до друга</string>
-    <string name="3_sync_playback">3. Синхронізувати відтворення</string>
-    <string name="6_digit_code">6-значний код</string>
+    <string name="step_1_create_a_room">1. Створити кімнату</string>
+    <string name="step_2_join_a_friend">2. Приєднатися до друга</string>
+    <string name="step_3_sync_playback">3. Синхронізувати відтворення</string>
+    <string name="six_digit_code">6-значний код</string>
     <string name="about_the_artist">ПРО ВИКОНАВЦЯ</string>
     <string name="accounts">Облікові записи</string>
     <string name="add">Додати</string>

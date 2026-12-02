@@ -1031,10 +1031,10 @@
     <string name="cannot_write_to_selected_destination">Cannot write to selected destination. Please choose a valid directory.</string>
     <string name="downloads">Downloads</string>
     <string name="restart">Restart</string>
-    <string name="1_create_a_room">1. Create a Room</string>
-    <string name="2_join_a_friend">2. Join a Friend</string>
-    <string name="3_sync_playback">3. Sync Playback</string>
-    <string name="6_digit_code">6-digit code</string>
+    <string name="step_1_create_a_room">1. Create a Room</string>
+    <string name="step_2_join_a_friend">2. Join a Friend</string>
+    <string name="step_3_sync_playback">3. Sync Playback</string>
+    <string name="six_digit_code">6-digit code</string>
     <string name="about_the_artist">ABOUT THE ARTIST</string>
     <string name="accounts">Accounts</string>
     <string name="add">Add</string>

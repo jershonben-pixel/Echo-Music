@@ -524,10 +524,10 @@
     <string name="cannot_write_to_selected_destination">تعذّر الكتابة في الوجهة المحددة. يرجى اختيار دليل صالح.</string>
     <string name="downloads">التنزيلات</string>
     <string name="restart">إعادة التشغيل</string>
-    <string name="1_create_a_room">1. إنشاء غرفة</string>
-    <string name="2_join_a_friend">2. الانضمام إلى صديق</string>
-    <string name="3_sync_playback">3. مزامنة التشغيل</string>
-    <string name="6_digit_code">رمز من 6 أرقام</string>
+    <string name="step_1_create_a_room">1. إنشاء غرفة</string>
+    <string name="step_2_join_a_friend">2. الانضمام إلى صديق</string>
+    <string name="step_3_sync_playback">3. مزامنة التشغيل</string>
+    <string name="six_digit_code">رمز من 6 أرقام</string>
     <string name="about_the_artist">عن الفنان</string>
     <string name="accounts">الحسابات</string>
     <string name="add">إضافة</string>

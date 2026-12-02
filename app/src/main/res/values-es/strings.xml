@@ -988,10 +988,10 @@
     <string name="cannot_write_to_selected_destination">No se puede escribir en el destino seleccionado. Elige un directorio válido.</string>
     <string name="downloads">Descargas</string>
     <string name="restart">Reiniciar</string>
-    <string name="1_create_a_room">1. Crear una sala</string>
-    <string name="2_join_a_friend">2. Unirse a un amigo</string>
-    <string name="3_sync_playback">3. Sincronizar reproducción</string>
-    <string name="6_digit_code">Código de 6 dígitos</string>
+    <string name="step_1_create_a_room">1. Crear una sala</string>
+    <string name="step_2_join_a_friend">2. Unirse a un amigo</string>
+    <string name="step_3_sync_playback">3. Sincronizar reproducción</string>
+    <string name="six_digit_code">Código de 6 dígitos</string>
     <string name="about_the_artist">SOBRE EL ARTISTA</string>
     <string name="accounts">Cuentas</string>
     <string name="add">Añadir</string>

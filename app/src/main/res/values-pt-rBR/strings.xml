@@ -495,10 +495,10 @@
     <string name="cannot_write_to_selected_destination">Não é possível gravar no destino selecionado. Escolha um diretório válido.</string>
     <string name="downloads">Downloads</string>
     <string name="restart">Reiniciar</string>
-    <string name="1_create_a_room">1. Criar uma sala</string>
-    <string name="2_join_a_friend">2. Entrar com um amigo</string>
-    <string name="3_sync_playback">3. Sincronizar reprodução</string>
-    <string name="6_digit_code">Código de 6 dígitos</string>
+    <string name="step_1_create_a_room">1. Criar uma sala</string>
+    <string name="step_2_join_a_friend">2. Entrar com um amigo</string>
+    <string name="step_3_sync_playback">3. Sincronizar reprodução</string>
+    <string name="six_digit_code">Código de 6 dígitos</string>
     <string name="about_the_artist">SOBRE O ARTISTA</string>
     <string name="accounts">Contas</string>
     <string name="add">Adicionar</string>

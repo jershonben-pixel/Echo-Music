@@ -475,10 +475,10 @@
     <string name="cannot_write_to_selected_destination">无法写入所选目标。请选择一个有效目录。</string>
     <string name="downloads">下载</string>
     <string name="restart">重新启动</string>
-    <string name="1_create_a_room">1. 创建房间</string>
-    <string name="2_join_a_friend">2. 加入好友</string>
-    <string name="3_sync_playback">3. 同步播放</string>
-    <string name="6_digit_code">6 位数代码</string>
+    <string name="step_1_create_a_room">1. 创建房间</string>
+    <string name="step_2_join_a_friend">2. 加入好友</string>
+    <string name="step_3_sync_playback">3. 同步播放</string>
+    <string name="six_digit_code">6 位数代码</string>
     <string name="about_the_artist">关于艺术家</string>
     <string name="accounts">账号</string>
     <string name="add">添加</string>

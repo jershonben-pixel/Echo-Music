@@ -1031,10 +1031,10 @@
     <string name="cannot_write_to_selected_destination">Impossible d’écrire dans la destination sélectionnée. Veuillez choisir un répertoire valide.</string>
     <string name="downloads">Téléchargements</string>
     <string name="restart">Redémarrer</string>
-    <string name="1_create_a_room">1. Créer un salon</string>
-    <string name="2_join_a_friend">2. Rejoindre un ami</string>
-    <string name="3_sync_playback">3. Synchroniser la lecture</string>
-    <string name="6_digit_code">Code à 6 chiffres</string>
+    <string name="step_1_create_a_room">1. Créer un salon</string>
+    <string name="step_2_join_a_friend">2. Rejoindre un ami</string>
+    <string name="step_3_sync_playback">3. Synchroniser la lecture</string>
+    <string name="six_digit_code">Code à 6 chiffres</string>
     <string name="about_the_artist">À PROPOS DE L\'ARTISTE</string>
     <string name="accounts">Comptes</string>
     <string name="add">Ajouter</string>

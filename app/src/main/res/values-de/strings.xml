@@ -484,10 +484,10 @@
     <string name="cannot_write_to_selected_destination">In das ausgewählte Ziel kann nicht geschrieben werden. Bitte wähle ein gültiges Verzeichnis.</string>
     <string name="downloads">Downloads</string>
     <string name="restart">Neu starten</string>
-    <string name="1_create_a_room">1. Raum erstellen</string>
-    <string name="2_join_a_friend">2. Einem Freund beitreten</string>
-    <string name="3_sync_playback">3. Wiedergabe synchronisieren</string>
-    <string name="6_digit_code">6-stelliger Code</string>
+    <string name="step_1_create_a_room">1. Raum erstellen</string>
+    <string name="step_2_join_a_friend">2. Einem Freund beitreten</string>
+    <string name="step_3_sync_playback">3. Wiedergabe synchronisieren</string>
+    <string name="six_digit_code">6-stelliger Code</string>
     <string name="about_the_artist">ÜBER DEN KÜNSTLER</string>
     <string name="accounts">Konten</string>
     <string name="add">Hinzufügen</string>

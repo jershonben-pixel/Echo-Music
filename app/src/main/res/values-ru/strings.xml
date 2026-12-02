@@ -516,10 +516,10 @@
     <string name="cannot_write_to_selected_destination">Невозможно записать в выбранное место. Выберите допустимый каталог.</string>
     <string name="downloads">Загрузки</string>
     <string name="restart">Перезапустить</string>
-    <string name="1_create_a_room">1. Создать комнату</string>
-    <string name="2_join_a_friend">2. Присоединиться к другу</string>
-    <string name="3_sync_playback">3. Синхронизировать воспроизведение</string>
-    <string name="6_digit_code">6-значный код</string>
+    <string name="step_1_create_a_room">1. Создать комнату</string>
+    <string name="step_2_join_a_friend">2. Присоединиться к другу</string>
+    <string name="step_3_sync_playback">3. Синхронизировать воспроизведение</string>
+    <string name="six_digit_code">6-значный код</string>
     <string name="about_the_artist">ОБ ИСПОЛНИТЕЛЕ</string>
     <string name="accounts">Аккаунты</string>
     <string name="add">Добавить</string>

@@ -474,10 +474,10 @@
     <string name="cannot_write_to_selected_destination">無法寫入所選目標。請選擇一個有效的目錄。</string>
     <string name="downloads">下載</string>
     <string name="restart">重新啟動</string>
-    <string name="1_create_a_room">1. 建立房間</string>
-    <string name="2_join_a_friend">2. 加入好友</string>
-    <string name="3_sync_playback">3. 同步播放</string>
-    <string name="6_digit_code">6 位數代碼</string>
+    <string name="step_1_create_a_room">1. 建立房間</string>
+    <string name="step_2_join_a_friend">2. 加入好友</string>
+    <string name="step_3_sync_playback">3. 同步播放</string>
+    <string name="six_digit_code">6 位數代碼</string>
     <string name="about_the_artist">關於藝術家</string>
     <string name="accounts">帳號</string>
     <string name="add">新增</string>

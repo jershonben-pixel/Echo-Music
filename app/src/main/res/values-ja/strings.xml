@@ -487,10 +487,10 @@
     <string name="cannot_write_to_selected_destination">選択した場所に書き込めません。有効なディレクトリを選択してください。</string>
     <string name="downloads">ダウンロード</string>
     <string name="restart">再起動</string>
-    <string name="1_create_a_room">1. ルームを作成</string>
-    <string name="2_join_a_friend">2. 友達に参加</string>
-    <string name="3_sync_playback">3. 再生を同期</string>
-    <string name="6_digit_code">6桁のコード</string>
+    <string name="step_1_create_a_room">1. ルームを作成</string>
+    <string name="step_2_join_a_friend">2. 友達に参加</string>
+    <string name="step_3_sync_playback">3. 再生を同期</string>
+    <string name="six_digit_code">6桁のコード</string>
     <string name="about_the_artist">アーティストについて</string>
     <string name="accounts">アカウント</string>
     <string name="add">追加</string>

@@ -1944,7 +1944,7 @@ class MainActivity : ComponentActivity() {
                         codeInput = next
                       }
                     },
-                    label = { Text(stringResource(R.string.6_digit_code)) },
+                    label = { Text(stringResource(R.string.six_digit_code)) },
                     singleLine = true,
                     keyboardOptions =
                       androidx.compose.foundation.text.KeyboardOptions(
