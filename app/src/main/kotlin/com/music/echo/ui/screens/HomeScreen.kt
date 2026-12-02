@@ -591,7 +591,7 @@ fun HomeScreen(
             updateDownloadProgress = 0f
             Toast.makeText(
               context,
-              "No se pudo descargar la actualización",
+              context.getString(R.string.download_failed),
               Toast.LENGTH_SHORT,
             ).show()
           }
@@ -990,12 +990,12 @@ fun HomeScreen(
                     contentColor = Color.White,
                 ),
             ) {
-                Text("Chat DJ Capuchino")
+                Text(stringResource(R.string.dj_capuchino_chat))
             }
             if (showChatMenu) {
                 AlertDialog(
                     onDismissRequest = { showChatMenu = false },
-                    title = { Text("Chat DJ Capuchino") },
+                    title = { Text(stringResource(R.string.dj_capuchino_chat)) },
                     text = {
                         Column {
                             TextButton(
@@ -1004,7 +1004,7 @@ fun HomeScreen(
                                     navController.navigate("listen_together")
                                 },
                             ) {
-                                Text("Chat en la app")
+                                Text(stringResource(R.string.dj_capuchino_chat_in_app))
                             }
                             TextButton(
                                 onClick = {
@@ -1018,7 +1018,7 @@ fun HomeScreen(
                                     } else {
                                         Toast.makeText(
                                             context,
-                                            "WhatsApp no está instalado",
+                                            context.getString(R.string.whatsapp_not_installed),
                                             Toast.LENGTH_SHORT,
                                         ).show()
                                     }
@@ -1038,7 +1038,7 @@ fun HomeScreen(
                                     } else {
                                         Toast.makeText(
                                             context,
-                                            "Signal no está instalado",
+                                            context.getString(R.string.signal_not_installed),
                                             Toast.LENGTH_SHORT,
                                         ).show()
                                     }
@@ -1051,7 +1051,7 @@ fun HomeScreen(
                     confirmButton = {},
                     dismissButton = {
                         TextButton(onClick = { showChatMenu = false }) {
-                            Text("Cancelar")
+                            Text(stringResource(R.string.cancel))
                         }
                     },
                 )
@@ -1073,7 +1073,7 @@ fun HomeScreen(
                                 if (!isAvailable) {
                                     Toast.makeText(
                                         context,
-                                        "Ya tienes la última versión",
+                                        context.getString(R.string.on_latest_version),
                                         Toast.LENGTH_SHORT,
                                     ).show()
                                     return@checkForUpdate
@@ -1081,7 +1081,7 @@ fun HomeScreen(
                                 if (apkUrl.isNullOrBlank()) {
                                     Toast.makeText(
                                         context,
-                                        "No se pudo comprobar la actualización",
+                                        context.getString(R.string.cant_check_updates),
                                         Toast.LENGTH_SHORT,
                                     ).show()
                                     return@checkForUpdate
@@ -1118,7 +1118,7 @@ fun HomeScreen(
                             onError = {
                                 Toast.makeText(
                                     context,
-                                    "No se pudo comprobar la actualización",
+                                    context.getString(R.string.cant_check_updates),
                                     Toast.LENGTH_SHORT,
                                 ).show()
                             },
@@ -1135,8 +1135,14 @@ fun HomeScreen(
                 ),
             ) {
                 Text(
-                    if (isUpdateDownloading) "Descargando… ${(updateDownloadProgress * 100).toInt()}%"
-                    else "Actualizar",
+                    if (isUpdateDownloading) {
+                        stringResource(
+                            R.string.downloading_percent,
+                            (updateDownloadProgress * 100).toInt(),
+                        )
+                    } else {
+                        stringResource(R.string.update_available)
+                    },
                 )
             }
         }
