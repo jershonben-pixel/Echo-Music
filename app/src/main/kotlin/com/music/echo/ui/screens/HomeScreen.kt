@@ -1,5 +1,9 @@
 package echo.music.iad1tya.ui.screens
 
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
@@ -96,9 +100,19 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.work.BackoffPolicy
+import androidx.work.Constraints
+import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
+import androidx.work.workDataOf
 import coil3.compose.AsyncImage
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
@@ -144,6 +158,7 @@ import echo.music.iad1tya.playback.queues.YouTubeQueue
 import echo.music.iad1tya.ui.component.AlbumGridItem
 import echo.music.iad1tya.ui.component.ArtistGridItem
 import echo.music.iad1tya.echomusic.updater.checkForUpdate
+import echo.music.iad1tya.echomusic.updater.downloadmanager.UpdateDownloadWorker
 import echo.music.iad1tya.ui.component.ChipsRow
 import echo.music.iad1tya.ui.component.HomeShortcutTile
 import echo.music.iad1tya.ui.component.LocalBottomSheetPageState
@@ -175,6 +190,8 @@ import echo.music.iad1tya.viewmodels.HomeViewModel
 import echo.music.iad1tya.viewmodels.PodcastsViewModel
 import kotlin.math.min
 import kotlin.random.Random
+import java.io.File
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -502,6 +519,8 @@ fun HomeScreen(
 
   var randomizeJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
   var showChatMenu by remember { mutableStateOf(false) }
+  var isUpdateDownloading by remember { mutableStateOf(false) }
+  var updateDownloadProgress by remember { mutableStateOf(0f) }
 
   val lazylistState = rememberLazyListState()
   val gridItemSize by rememberEnumPreference(GridItemsSizeKey, GridItemSize.BIG)
@@ -517,6 +536,68 @@ fun HomeScreen(
     if (isRefreshing) {
       randomSeed = System.currentTimeMillis()
     }
+  }
+
+  // Opens the Android installer for a downloaded update APK. If installs from
+  // unknown sources are not allowed yet, opens that system setting once.
+  fun installUpdateApk(file: File) {
+    if (!file.exists()) return
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+      if (!context.packageManager.canRequestPackageInstalls()) {
+        val intent =
+          Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES).apply {
+            data = Uri.parse("package:${context.packageName}")
+          }
+        context.startActivity(intent)
+        return
+      }
+    }
+    val uri =
+      FileProvider.getUriForFile(
+        context,
+        "${context.packageName}.FileProvider",
+        file,
+      )
+    val installIntent =
+      Intent(Intent.ACTION_VIEW).apply {
+        setDataAndType(uri, "application/vnd.android.package-archive")
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+      }
+    ContextCompat.startActivity(context, installIntent, null)
+  }
+
+  // When an update download finishes, install it right away without asking.
+  LaunchedEffect(Unit) {
+    WorkManager.getInstance(context)
+      .getWorkInfosForUniqueWorkLiveData("update_download")
+      .observeForever { workInfos ->
+        val workInfo = workInfos?.firstOrNull() ?: return@observeForever
+        when (workInfo.state) {
+          WorkInfo.State.RUNNING -> {
+            isUpdateDownloading = true
+            updateDownloadProgress = workInfo.progress.getFloat("progress", 0f)
+          }
+          WorkInfo.State.SUCCEEDED -> {
+            isUpdateDownloading = false
+            val filePath = workInfo.outputData.getString("file_path")
+            if (filePath != null) {
+              installUpdateApk(File(filePath))
+            }
+          }
+          WorkInfo.State.FAILED,
+          WorkInfo.State.CANCELLED -> {
+            isUpdateDownloading = false
+            updateDownloadProgress = 0f
+            Toast.makeText(
+              context,
+              "No se pudo descargar la actualización",
+              Toast.LENGTH_SHORT,
+            ).show()
+          }
+          else -> {}
+        }
+      }
   }
 
   val foundInSettings = stringResource(R.string.found_in_settings_content)
@@ -977,39 +1058,74 @@ fun HomeScreen(
             }
         }
         item(key = "dj_capuchino_update") {
-            // Actualizar: red button on the home screen. Checks GitHub releases/latest;
-            // if a newer version exists, opens the GoFile folder with the latest APK.
-            // Otherwise tells the user they already have the latest version.
+            // Actualizar: red button on the home screen. One tap counts as an
+            // immediate "yes": it checks GitHub releases/latest and, if a newer
+            // version exists, downloads the APK with UpdateDownloadWorker and
+            // opens the installer as soon as the download finishes — no
+            // confirmation, no browser. Otherwise it says you're up to date.
             Button(
                 onClick = {
+                    if (isUpdateDownloading) return@Button
                     scope.launch {
                         checkForUpdate(
                             context = context,
-                            onSuccess = { _, isAvailable, _, _, _, _, _, _ ->
-                                scope.launch {
-                                    if (isAvailable) {
-                                        uriHandler.openUri("https://gofile.io/d/yp964Lom")
-                                    } else {
-                                        Toast.makeText(
-                                            context,
-                                            "Ya tienes la última versión",
-                                            Toast.LENGTH_SHORT,
-                                        ).show()
-                                    }
+                            onSuccess = { tag, isAvailable, _, size, _, _, _, apkUrl ->
+                                if (!isAvailable) {
+                                    Toast.makeText(
+                                        context,
+                                        "Ya tienes la última versión",
+                                        Toast.LENGTH_SHORT,
+                                    ).show()
+                                    return@checkForUpdate
                                 }
-                            },
-                            onError = {
-                                scope.launch {
+                                if (apkUrl.isNullOrBlank()) {
                                     Toast.makeText(
                                         context,
                                         "No se pudo comprobar la actualización",
                                         Toast.LENGTH_SHORT,
                                     ).show()
+                                    return@checkForUpdate
                                 }
+                                val constraints =
+                                    Constraints.Builder()
+                                        .setRequiredNetworkType(NetworkType.CONNECTED)
+                                        .build()
+                                val downloadRequest =
+                                    OneTimeWorkRequestBuilder<UpdateDownloadWorker>()
+                                        .setInputData(
+                                            workDataOf(
+                                                "apk_url" to apkUrl,
+                                                "version" to tag,
+                                                "file_size" to size,
+                                            ),
+                                        )
+                                        .setConstraints(constraints)
+                                        .setBackoffCriteria(
+                                            BackoffPolicy.EXPONENTIAL,
+                                            10,
+                                            TimeUnit.SECONDS,
+                                        )
+                                        .addTag("update_download")
+                                        .build()
+                                WorkManager.getInstance(context)
+                                    .enqueueUniqueWork(
+                                        "update_download",
+                                        ExistingWorkPolicy.REPLACE,
+                                        downloadRequest,
+                                    )
+                                isUpdateDownloading = true
+                            },
+                            onError = {
+                                Toast.makeText(
+                                    context,
+                                    "No se pudo comprobar la actualización",
+                                    Toast.LENGTH_SHORT,
+                                ).show()
                             },
                         )
                     }
                 },
+                enabled = !isUpdateDownloading,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp),
@@ -1018,7 +1134,10 @@ fun HomeScreen(
                     contentColor = Color.White,
                 ),
             ) {
-                Text("Actualizar")
+                Text(
+                    if (isUpdateDownloading) "Descargando… ${(updateDownloadProgress * 100).toInt()}%"
+                    else "Actualizar",
+                )
             }
         }
     item(key = "home_chips") {
