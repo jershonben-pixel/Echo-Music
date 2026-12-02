@@ -695,9 +695,11 @@ suspend fun checkForUpdate(
 
       val currentVersion = BuildConfig.VERSION_NAME
       val targetTagName = targetRelease.getString("tag_name")
-      val currentClean = cleanVersion(currentVersion)
       val targetClean = cleanVersion(targetTagName)
-      val shouldShow = currentClean != targetClean
+      // Only offer an update when the published version is actually NEWER
+      // than the installed one. Comparing "different" would offer a
+      // downgrade to a phone that already runs a newer test build.
+      val shouldShow = isNewerVersion(targetTagName, currentVersion)
 
       if (shouldShow) {
         val tagWithPrefix = targetRelease.getString("tag_name")
