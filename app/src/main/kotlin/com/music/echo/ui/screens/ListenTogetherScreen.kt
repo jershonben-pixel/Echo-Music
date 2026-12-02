@@ -742,6 +742,20 @@ private fun RoomStatusCard(
           }
         }
       }
+      Spacer(modifier = Modifier.height(16.dp))
+      Button(
+        onClick = { navController.navigate("listen_together/chat") },
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+      ) {
+        Icon(
+          painter = painterResource(R.drawable.chat_msg),
+          contentDescription = null,
+          modifier = Modifier.size(18.dp),
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(stringResource(R.string.room_chat))
+      }
     }
   }
 }

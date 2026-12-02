@@ -988,6 +988,7 @@
     <!-- DJ Capuchino -->
     <string name="dj_capuchino_chat">Chat DJ Capuchino</string>
     <string name="dj_capuchino_chat_in_app">Chat en la app</string>
+    <string name="room_chat">Chat</string>
     <string name="whatsapp_not_installed">WhatsApp no está instalado</string>
     <string name="signal_not_installed">Signal no está instalado</string>
     <!-- DJ Capuchino i18n -->
