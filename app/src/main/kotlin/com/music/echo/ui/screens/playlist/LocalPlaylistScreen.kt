@@ -273,7 +273,7 @@ fun LocalPlaylistScreen(
           } catch (e: Exception) {
             reportException(e)
             withContext(Dispatchers.Main) {
-              Toast.makeText(context, "Export failed", Toast.LENGTH_SHORT).show()
+              Toast.makeText(context, R.string.echo_brain_export_failed, Toast.LENGTH_SHORT).show()
             }
           }
         }
@@ -842,7 +842,7 @@ fun LocalPlaylistScreen(
               } else {
                 Icon(
                   painter = painterResource(R.drawable.sync),
-                  contentDescription = "Sync with Spotify",
+                  contentDescription = stringResource(R.string.sync_with_spotify),
                 )
               }
             }

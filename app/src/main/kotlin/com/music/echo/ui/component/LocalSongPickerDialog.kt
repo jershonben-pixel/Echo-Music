@@ -42,7 +42,7 @@ fun LocalSongPickerDialog(playlist: Playlist, onDismiss: () -> Unit) {
         horizontalArrangement = Arrangement.SpaceBetween,
       ) {
         Text(
-          text = "Add Local Songs",
+          text = stringResource(R.string.add_local_songs),
           style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
         )
         TextButton(
@@ -51,7 +51,7 @@ fun LocalSongPickerDialog(playlist: Playlist, onDismiss: () -> Unit) {
               coroutineScope.launch(Dispatchers.IO) {
                 database.addSongToPlaylist(playlist, selectedSongs.toList())
                 withContext(Dispatchers.Main) {
-                  Toast.makeText(context, "Added ${selectedSongs.size} songs", Toast.LENGTH_SHORT)
+                  Toast.makeText(context, context.getString(R.string.added_songs, selectedSongs.size), Toast.LENGTH_SHORT)
                     .show()
                   onDismiss()
                 }
@@ -66,7 +66,7 @@ fun LocalSongPickerDialog(playlist: Playlist, onDismiss: () -> Unit) {
 
       if (localSongs.isEmpty()) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-          Text(text = "No local songs found")
+          Text(text = stringResource(R.string.local_songs_empty_title))
         }
       } else {
         LazyColumn(modifier = Modifier.fillMaxSize()) {

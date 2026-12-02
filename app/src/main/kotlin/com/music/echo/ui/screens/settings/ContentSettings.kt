@@ -681,20 +681,20 @@ fun ContentSettings(
 
     Material3SettingsGroup(
       scrollState = scrollState,
-      title = "Privacy",
+      title = stringResource(R.string.privacy),
       items =
         listOf(
           Material3SettingsItem(
             isHighlighted = (highlightKey == "Blocked Artists"),
-            title = { Text("Blocked Artists") },
-            description = { Text("Manage hidden artists") },
+            title = { Text(stringResource(R.string.blocked_artists)) },
+            description = { Text(stringResource(R.string.manage_hidden_artists)) },
             customIcon = { Icon(Icons.Default.Block, null) },
             onClick = { navController.navigate("blocked_artists") },
           ),
           Material3SettingsItem(
             isHighlighted = (highlightKey == "Disliked Songs"),
-            title = { Text("Disliked Songs") },
-            description = { Text("Manage disliked songs") },
+            title = { Text(stringResource(R.string.disliked_songs)) },
+            description = { Text(stringResource(R.string.manage_disliked_songs)) },
             customIcon = {
               Icon(painter = painterResource(R.drawable.thumb_down), contentDescription = null)
             },
@@ -711,7 +711,7 @@ fun ContentSettings(
           Material3SettingsItem(
             isHighlighted = (highlightKey == "Force Opus Audio"),
             icon = painterResource(R.drawable.music_note),
-            title = { Text("Force Opus Audio (itag 251)") },
+            title = { Text(stringResource(R.string.force_opus_audio_itag_251)) },
             description = {
               Text(
                 "Force WebM/Opus streaming. Halves data usage and buffers 2x faster, but may lower raw bitrate.",
@@ -736,9 +736,9 @@ fun ContentSettings(
           Material3SettingsItem(
             isHighlighted = (highlightKey == "Enable HTTP/3 (Cronet)"),
             icon = painterResource(R.drawable.speed),
-            title = { Text("Enable HTTP/3 (Cronet)") },
+            title = { Text(stringResource(R.string.enable_http_3_cronet)) },
             description = {
-              Text("Use QUIC over UDP for zero-latency streaming (Restart required)")
+              Text(stringResource(R.string.use_quic_over_udp_for_zero_latency_streaming_res))
             },
             trailingContent = {
               Switch(
@@ -787,7 +787,7 @@ fun ContentSettings(
           Material3SettingsItem(
             isHighlighted = (highlightKey == "Suggestions Region"),
             icon = painterResource(R.drawable.globe_location_pin),
-            title = { Text("Suggestions Region") },
+            title = { Text(stringResource(R.string.suggestions_region)) },
             description = {
               Text(SuggestionRegionSlugToName.getOrElse(suggestionRegion) { "Global Charts" })
             },

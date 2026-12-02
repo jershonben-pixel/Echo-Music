@@ -169,7 +169,7 @@ fun AccountSettingsScreen(
       if (savedAccounts.isNotEmpty()) {
         Material3SettingsGroup(
           scrollState = scrollState,
-          title = "Switch Accounts",
+          title = stringResource(R.string.switch_accounts),
           items =
             savedAccounts.map { account ->
               Material3SettingsItem(
@@ -210,7 +210,7 @@ fun AccountSettingsScreen(
                         onSavedAccountsJsonChange(Json.encodeToString(mutableAccounts))
                       },
                     ) {
-                      Icon(painterResource(R.drawable.close), contentDescription = "Remove Account")
+                      Icon(painterResource(R.drawable.close), contentDescription = stringResource(R.string.remove_account))
                     }
                   } else {
                     OutlinedButton(
@@ -243,7 +243,7 @@ fun AccountSettingsScreen(
               listOf(
                 Material3SettingsItem(
                   icon = painterResource(R.drawable.add),
-                  title = { Text("Add another account") },
+                  title = { Text(stringResource(R.string.add_another_account)) },
                   onClick = { navController.navigate("login") },
                 ),
               ),
@@ -252,7 +252,7 @@ fun AccountSettingsScreen(
       } else {
         Material3SettingsGroup(
           scrollState = scrollState,
-          title = "Accounts",
+          title = stringResource(R.string.accounts),
           items =
             listOf(
               Material3SettingsItem(
@@ -299,7 +299,7 @@ fun AccountSettingsScreen(
                 listOf(
                   Material3SettingsItem(
                     icon = painterResource(R.drawable.add),
-                    title = { Text("Add another account") },
+                    title = { Text(stringResource(R.string.add_another_account)) },
                     onClick = { navController.navigate("login") },
                   ),
                 )
@@ -406,7 +406,7 @@ fun AccountSettingsScreen(
 
       Material3SettingsGroup(
         scrollState = scrollState,
-        title = "Personal Cloud",
+        title = stringResource(R.string.personal_cloud),
         items =
           listOf(
             Material3SettingsItem(
@@ -424,7 +424,7 @@ fun AccountSettingsScreen(
                   {
                     Icon(
                       painter = painterResource(R.drawable.check),
-                      contentDescription = "Connected",
+                      contentDescription = stringResource(R.string.connected),
                       tint = MaterialTheme.colorScheme.primary,
                       modifier = Modifier.size(20.dp),
                     )
@@ -453,7 +453,7 @@ fun AccountSettingsScreen(
                   {
                     Icon(
                       painter = painterResource(R.drawable.check),
-                      contentDescription = "Connected",
+                      contentDescription = stringResource(R.string.connected),
                       tint = MaterialTheme.colorScheme.primary,
                       modifier = Modifier.size(20.dp),
                     )
@@ -484,7 +484,7 @@ fun AccountSettingsScreen(
                   highlightKey == stringResource(R.string.integrations)),
               icon = painterResource(R.drawable.ic_spotify),
               title = { Text("Spotify") },
-              description = { Text("Connect Spotify for recommendations") },
+              description = { Text(stringResource(R.string.connect_spotify_for_recommendations)) },
               onClick = { navController.navigate("settings/spotify_import") },
             ),
             Material3SettingsItem(

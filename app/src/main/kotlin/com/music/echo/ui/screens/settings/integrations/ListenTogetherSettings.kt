@@ -122,22 +122,22 @@ fun ListenTogetherSettings(
       when (event) {
         is ListenTogetherEvent.RoomCreated -> {}
         is ListenTogetherEvent.JoinApproved -> {
-          Toast.makeText(context, "Joined room: ${event.roomCode}", Toast.LENGTH_SHORT).show()
+          Toast.makeText(context, context.getString(R.string.joined_room, event.roomCode), Toast.LENGTH_SHORT).show()
         }
         is ListenTogetherEvent.JoinRejected -> {
-          Toast.makeText(context, "Join rejected: ${event.reason}", Toast.LENGTH_SHORT).show()
+          Toast.makeText(context, context.getString(R.string.join_rejected, event.reason), Toast.LENGTH_SHORT).show()
         }
         is ListenTogetherEvent.JoinRequestReceived -> {
-          Toast.makeText(context, "${event.username} wants to join", Toast.LENGTH_SHORT).show()
+          Toast.makeText(context, context.getString(R.string.wants_to_join, event.username), Toast.LENGTH_SHORT).show()
         }
         is ListenTogetherEvent.Kicked -> {
-          Toast.makeText(context, "Kicked: ${event.reason}", Toast.LENGTH_SHORT).show()
+          Toast.makeText(context, context.getString(R.string.kicked, event.reason), Toast.LENGTH_SHORT).show()
         }
         is ListenTogetherEvent.ConnectionError -> {
-          Toast.makeText(context, "Connection error: ${event.error}", Toast.LENGTH_SHORT).show()
+          Toast.makeText(context, context.getString(R.string.connection_error, event.error), Toast.LENGTH_SHORT).show()
         }
         is ListenTogetherEvent.ServerError -> {
-          Toast.makeText(context, "Error: ${event.message}", Toast.LENGTH_SHORT).show()
+          Toast.makeText(context, context.getString(R.string.error, event.message), Toast.LENGTH_SHORT).show()
         }
         else -> {}
       }

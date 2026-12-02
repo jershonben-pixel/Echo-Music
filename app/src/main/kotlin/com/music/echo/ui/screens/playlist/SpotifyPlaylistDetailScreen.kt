@@ -383,7 +383,7 @@ fun SpotifyPlaylistDetailScreen(
               ) {
                 Icon(
                   painter = painterResource(R.drawable.more_vert),
-                  contentDescription = "More",
+                  contentDescription = stringResource(R.string.show_more),
                   tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                 )
               }
@@ -475,7 +475,7 @@ fun SpotifyPlaylistDetailScreen(
         ) {
           Icon(
             painter = painterResource(R.drawable.arrow_back),
-            contentDescription = "Back",
+            contentDescription = stringResource(R.string.cd_back),
           )
         }
       },
@@ -485,7 +485,7 @@ fun SpotifyPlaylistDetailScreen(
             IconButton(onClick = { query = TextFieldValue() }) {
               Icon(
                 painter = painterResource(R.drawable.close),
-                contentDescription = "Clear search",
+                contentDescription = stringResource(R.string.clear_search),
               )
             }
           }
@@ -527,7 +527,7 @@ fun SpotifyPlaylistDetailScreen(
           ) {
             Icon(
               painter = painterResource(R.drawable.cached),
-              contentDescription = "Refresh",
+              contentDescription = stringResource(R.string.refresh),
               modifier = Modifier.graphicsLayer { rotationZ = refreshRotation.value },
             )
           }
@@ -617,7 +617,7 @@ private fun SpotifyPlaylistHeader(
 
       // Subtitle / Source
       Text(
-        text = "Spotify Playlist",
+        text = stringResource(R.string.spotify_playlist),
         style = MaterialTheme.typography.bodyMedium,
         fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.primary,

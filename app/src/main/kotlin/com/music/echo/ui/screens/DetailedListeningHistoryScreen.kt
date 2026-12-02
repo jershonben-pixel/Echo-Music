@@ -13,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import echo.music.iad1tya.R
@@ -55,7 +56,7 @@ fun DetailedListeningHistoryScreen(
         title = { Text(text = dateStr) },
         navigationIcon = {
           IconButton(onClick = { navController.navigateUp() }) {
-            Icon(painterResource(R.drawable.arrow_back), contentDescription = "Back")
+            Icon(painterResource(R.drawable.arrow_back), contentDescription = stringResource(R.string.cd_back))
           }
         },
       )
@@ -91,7 +92,7 @@ fun DetailedListeningHistoryScreen(
               verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
             ) {
               Text(
-                text = "Total listening time",
+                text = stringResource(R.string.total_listening_time_3),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
@@ -117,7 +118,7 @@ fun DetailedListeningHistoryScreen(
                   fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
                 )
                 Text(
-                  text = "Songs",
+                  text = stringResource(R.string.songs),
                   style = MaterialTheme.typography.bodyMedium,
                   color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -129,7 +130,7 @@ fun DetailedListeningHistoryScreen(
                   fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
                 )
                 Text(
-                  text = "Artists",
+                  text = stringResource(R.string.artists),
                   style = MaterialTheme.typography.bodyMedium,
                   color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -141,7 +142,7 @@ fun DetailedListeningHistoryScreen(
                   fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
                 )
                 Text(
-                  text = "Albums",
+                  text = stringResource(R.string.albums),
                   style = MaterialTheme.typography.bodyMedium,
                   color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -164,7 +165,7 @@ fun DetailedListeningHistoryScreen(
                 verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
               ) {
                 Text(
-                  text = "Top Artist:",
+                  text = stringResource(R.string.top_artist_2),
                   style = MaterialTheme.typography.bodyMedium,
                   color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -183,7 +184,7 @@ fun DetailedListeningHistoryScreen(
 
       if (mostPlayedSongs.isNotEmpty()) {
         item {
-          NavigationTitle(title = "${mostPlayedSongs.size} Songs")
+          NavigationTitle(title = "${mostPlayedSongs.size} ${stringResource(R.string.songs)}")
           LazyRow {
             itemsIndexed(mostPlayedSongs, key = { _, song -> song.id }) { index, song ->
               LocalSongsGrid(
@@ -203,7 +204,7 @@ fun DetailedListeningHistoryScreen(
 
       if (mostPlayedArtists.isNotEmpty()) {
         item {
-          NavigationTitle(title = "${mostPlayedArtists.size} Artists")
+          NavigationTitle(title = "${mostPlayedArtists.size} ${stringResource(R.string.artists)}")
           LazyRow {
             itemsIndexed(mostPlayedArtists, key = { _, artist -> artist.id }) { index, artist ->
               LocalArtistsGrid(
@@ -222,7 +223,7 @@ fun DetailedListeningHistoryScreen(
 
       if (mostPlayedAlbums.isNotEmpty()) {
         item {
-          NavigationTitle(title = "${mostPlayedAlbums.size} Albums")
+          NavigationTitle(title = "${mostPlayedAlbums.size} ${stringResource(R.string.albums)}")
           LazyRow {
             itemsIndexed(mostPlayedAlbums, key = { _, album -> album.id }) { index, album ->
               LocalAlbumsGrid(

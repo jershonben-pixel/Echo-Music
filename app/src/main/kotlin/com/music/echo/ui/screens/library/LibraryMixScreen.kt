@@ -373,7 +373,7 @@ fun LibraryMixScreen(
                 modifier = itemModifier,
               )
               AutoPlaylistButton(
-                title = "Taste Mix",
+                title = stringResource(R.string.taste_mix),
                 icon = R.drawable.playlist_play,
                 iconTint = androidx.compose.material3.MaterialTheme.colorScheme.primary,
                 onClick = { navController.navigate("generate") },
@@ -659,7 +659,7 @@ fun LibraryMixScreen(
                 modifier = itemModifier,
               )
               AutoPlaylistButton(
-                title = "Taste Mix",
+                title = stringResource(R.string.taste_mix),
                 icon = R.drawable.playlist_play,
                 iconTint = androidx.compose.material3.MaterialTheme.colorScheme.primary,
                 onClick = { navController.navigate("generate") },

@@ -12,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import echo.music.iad1tya.R
 import java.net.URL
 import java.net.URLEncoder
@@ -66,7 +67,7 @@ fun AutoEqBottomSheet(
       modifier = Modifier.fillMaxWidth().fillMaxHeight(0.9f).padding(horizontal = 16.dp),
     ) {
       Text(
-        text = "AutoEq Profiles",
+        text = stringResource(R.string.autoeq_profiles),
         style = MaterialTheme.typography.titleLarge,
         modifier = Modifier.padding(bottom = 16.dp),
       )
@@ -75,7 +76,7 @@ fun AutoEqBottomSheet(
         value = query,
         onValueChange = { query = it },
         modifier = Modifier.fillMaxWidth(),
-        placeholder = { Text("Search your headphones...") },
+        placeholder = { Text(stringResource(R.string.search_your_headphones)) },
         leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
         singleLine = true,
       )

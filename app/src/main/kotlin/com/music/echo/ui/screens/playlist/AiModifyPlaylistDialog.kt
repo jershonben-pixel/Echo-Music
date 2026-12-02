@@ -69,7 +69,7 @@ fun AiModifyPlaylistDialog(
           )
 
           if (logs.isNotEmpty()) {
-            Text(text = "Logs:", style = MaterialTheme.typography.bodyMedium)
+            Text(text = stringResource(R.string.logs), style = MaterialTheme.typography.bodyMedium)
             val scrollState = rememberScrollState()
             Text(
               text = logs,
@@ -106,7 +106,7 @@ fun AiModifyPlaylistDialog(
               },
               enabled = prompt.isNotBlank(),
             ) {
-              Text("Start")
+              Text(stringResource(R.string.start))
             }
           }
         } else {

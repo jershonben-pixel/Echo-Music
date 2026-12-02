@@ -100,7 +100,7 @@ fun UpdateAvailableDialog(
             }
 
             Text(
-              text = "Version $version is available",
+              text = stringResource(R.string.version_available, version),
               style = MaterialTheme.typography.titleLarge,
               fontWeight = FontWeight.Bold,
             )
@@ -190,7 +190,7 @@ fun UpdateAvailableDialog(
             onClick = onDismiss,
             shape = actionShape,
           ) {
-            Text(text = "Next time")
+            Text(text = stringResource(R.string.next_time))
           }
             Spacer(modifier = Modifier.width(8.dp))
             Button(
@@ -200,7 +200,7 @@ fun UpdateAvailableDialog(
                 },
                 shape = actionShape,
             ) {
-                Text(text = "Update")
+                Text(text = stringResource(R.string.update_available))
             }
         }
       }
