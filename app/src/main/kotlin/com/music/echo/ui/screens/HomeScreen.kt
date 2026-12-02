@@ -1066,7 +1066,7 @@ fun HomeScreen(
             // Chat DJ Capuchino: blue button below DJ Capuchino TV. Opens a submenu
             // with the in-app Listen Together chat ("listen_together" route) so users
             // can message each other while listening, plus WhatsApp and Signal, and
-            // a "Share the app via WhatsApp" option that sends the download link.
+            // a "Compartir app" option that sends the download link via WhatsApp.
             Button(
                 onClick = { showChatMenu = true },
                 modifier = Modifier
@@ -1159,7 +1159,7 @@ fun HomeScreen(
                                     }
                                 },
                             ) {
-                                Text(stringResource(R.string.share_app_whatsapp))
+                                Text(stringResource(R.string.share_app))
                             }
                         }
                     },
