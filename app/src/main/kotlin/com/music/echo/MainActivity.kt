@@ -642,17 +642,11 @@ class MainActivity : ComponentActivity() {
             )
             saveUpdateAvailableState(context, isAvailable)
 
-            if (isAvailable) {
-              availableUpdateVersion = latestVersion
-              availableUpdateChangelog = changelog
-              availableUpdateDescription = description
-              showUpdateDialog = true
-            }
-
-            if (isAvailable && getUpdateNotificationsSetting(context)) {
-              Log.d("UpdateCheck", "Posting update notification for $latestVersion")
-              UpdateNotificationHelper.showUpdateNotification(context, latestVersion)
-            }
+            // The app never announces an update on its own: no popup
+            // dialog and no notification on startup. The user only learns
+            // about a new version by tapping the red Update button on the
+            // home screen (or checking in Settings), and then decides
+            // whether to update or stay on the installed version.
           },
           onError = { Log.e("UpdateCheck", "Startup check failed") },
         )

@@ -526,6 +526,11 @@ fun HomeScreen(
 
   var randomizeJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
   var showChatMenu by remember { mutableStateOf(false) }
+  var showTvMenu by remember { mutableStateOf(false) }
+  var showUpdateConfirmDialog by remember { mutableStateOf(false) }
+  var pendingUpdateTag by remember { mutableStateOf("") }
+  var pendingUpdateApkUrl by remember { mutableStateOf("") }
+  var pendingUpdateSize by remember { mutableStateOf("") }
   var isUpdateDownloading by remember { mutableStateOf(false) }
   var updateDownloadProgress by remember { mutableStateOf(0f) }
 
@@ -1048,9 +1053,12 @@ fun HomeScreen(
             }
         }
         item(key = "dj_capuchino_tv") {
-            // DJ Capuchino TV: orange button below Radio DJ Capuchino, opens Pluto TV.
+            // DJ Capuchino TV: orange button below Radio DJ Capuchino. Opens a
+            // submenu with Plex and Pluto: each opens its app if installed,
+            // otherwise its website (Plex: https://www.plex.tv/,
+            // Pluto TV: https://pluto.tv/).
             Button(
-                onClick = { uriHandler.openUri("https://pluto.tv/") },
+                onClick = { showTvMenu = true },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp),
@@ -1060,6 +1068,54 @@ fun HomeScreen(
                 ),
             ) {
                 Text("DJ CAPUCHINO TV")
+            }
+            if (showTvMenu) {
+                AlertDialog(
+                    onDismissRequest = { showTvMenu = false },
+                    title = { Text("DJ CAPUCHINO TV") },
+                    text = {
+                        Column {
+                            TextButton(
+                                onClick = {
+                                    showTvMenu = false
+                                    val plexIntent =
+                                        context.packageManager.getLaunchIntentForPackage(
+                                            "com.plexapp.android",
+                                        )
+                                    if (plexIntent != null) {
+                                        context.startActivity(plexIntent)
+                                    } else {
+                                        uriHandler.openUri("https://www.plex.tv/")
+                                    }
+                                },
+                            ) {
+                                Text("Plex")
+                            }
+                            TextButton(
+                                onClick = {
+                                    showTvMenu = false
+                                    val plutoIntent =
+                                        context.packageManager.getLaunchIntentForPackage(
+                                            "tv.pluto.android",
+                                        )
+                                    if (plutoIntent != null) {
+                                        context.startActivity(plutoIntent)
+                                    } else {
+                                        uriHandler.openUri("https://pluto.tv/")
+                                    }
+                                },
+                            ) {
+                                Text("Pluto")
+                            }
+                        }
+                    },
+                    confirmButton = {},
+                    dismissButton = {
+                        TextButton(onClick = { showTvMenu = false }) {
+                            Text(stringResource(R.string.cancel))
+                        }
+                    },
+                )
             }
         }
         item(key = "dj_capuchino_chat") {
@@ -1173,11 +1229,46 @@ fun HomeScreen(
             }
         }
         item(key = "dj_capuchino_update") {
-            // Actualizar: red button on the home screen. One tap counts as an
-            // immediate "yes": it checks GitHub releases/latest and, if a newer
-            // version exists, downloads the APK with UpdateDownloadWorker and
-            // opens the installer as soon as the download finishes — no
-            // confirmation, no browser. Otherwise it says you're up to date.
+            // Actualizar: red button on the home screen. One tap checks GitHub
+            // releases/latest; if a newer version exists it ASKS the user
+            // first ("Actualizar" downloads the APK with
+            // UpdateDownloadWorker and opens the installer when it finishes;
+            // "Quedarme en esta versión" leaves the installed version as
+            // is). The app never announces an update on its own — the user
+            // only learns about one by tapping this button (or checking in
+            // Settings) — and then decides. Otherwise it says you're up to
+            // date.
+            val startUpdateDownload: (String, String, String) -> Unit =
+                { tag, apkUrl, size ->
+                    val constraints =
+                        Constraints.Builder()
+                            .setRequiredNetworkType(NetworkType.CONNECTED)
+                            .build()
+                    val downloadRequest =
+                        OneTimeWorkRequestBuilder<UpdateDownloadWorker>()
+                            .setInputData(
+                                workDataOf(
+                                    "apk_url" to apkUrl,
+                                    "version" to tag,
+                                    "file_size" to size,
+                                ),
+                            )
+                            .setConstraints(constraints)
+                            .setBackoffCriteria(
+                                BackoffPolicy.EXPONENTIAL,
+                                10,
+                                TimeUnit.SECONDS,
+                            )
+                            .addTag("update_download")
+                            .build()
+                    WorkManager.getInstance(context)
+                        .enqueueUniqueWork(
+                            "update_download",
+                            ExistingWorkPolicy.REPLACE,
+                            downloadRequest,
+                        )
+                    isUpdateDownloading = true
+                }
             Button(
                 onClick = {
                     if (isUpdateDownloading) return@Button
@@ -1201,34 +1292,10 @@ fun HomeScreen(
                                     ).show()
                                     return@checkForUpdate
                                 }
-                                val constraints =
-                                    Constraints.Builder()
-                                        .setRequiredNetworkType(NetworkType.CONNECTED)
-                                        .build()
-                                val downloadRequest =
-                                    OneTimeWorkRequestBuilder<UpdateDownloadWorker>()
-                                        .setInputData(
-                                            workDataOf(
-                                                "apk_url" to apkUrl,
-                                                "version" to tag,
-                                                "file_size" to size,
-                                            ),
-                                        )
-                                        .setConstraints(constraints)
-                                        .setBackoffCriteria(
-                                            BackoffPolicy.EXPONENTIAL,
-                                            10,
-                                            TimeUnit.SECONDS,
-                                        )
-                                        .addTag("update_download")
-                                        .build()
-                                WorkManager.getInstance(context)
-                                    .enqueueUniqueWork(
-                                        "update_download",
-                                        ExistingWorkPolicy.REPLACE,
-                                        downloadRequest,
-                                    )
-                                isUpdateDownloading = true
+                                pendingUpdateTag = tag
+                                pendingUpdateApkUrl = apkUrl
+                                pendingUpdateSize = size
+                                showUpdateConfirmDialog = true
                             },
                             onError = {
                                 Toast.makeText(
@@ -1257,6 +1324,39 @@ fun HomeScreen(
                         )
                     } else {
                         stringResource(R.string.update_available)
+                    },
+                )
+            }
+            if (showUpdateConfirmDialog) {
+                AlertDialog(
+                    onDismissRequest = { showUpdateConfirmDialog = false },
+                    title = { Text(stringResource(R.string.update_available_title)) },
+                    text = {
+                        Text(
+                            stringResource(
+                                R.string.version_available,
+                                pendingUpdateTag,
+                            ),
+                        )
+                    },
+                    confirmButton = {
+                        Button(
+                            onClick = {
+                                showUpdateConfirmDialog = false
+                                startUpdateDownload(
+                                    pendingUpdateTag,
+                                    pendingUpdateApkUrl,
+                                    pendingUpdateSize,
+                                )
+                            },
+                        ) {
+                            Text(stringResource(R.string.update_available))
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showUpdateConfirmDialog = false }) {
+                            Text(stringResource(R.string.stay_on_this_version))
+                        }
                     },
                 )
             }
