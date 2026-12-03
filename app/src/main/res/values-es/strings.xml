@@ -992,7 +992,7 @@
     <string name="whatsapp_not_installed">WhatsApp no está instalado</string>
     <string name="signal_not_installed">Signal no está instalado</string>
     <string name="share_app">Compartir app</string>
-    <string name="share_app_text">¡Descarga DJ Capuchino Music! https://gofile.io/d/yp964Lom</string>
+    <string name="share_app_text">¡Descarga DJ Capuchino Music! https://github.com/jershonben-pixel/Echo-Music/releases/latest</string>
     <!-- DJ Capuchino i18n -->
     <string name="cannot_write_to_selected_destination">No se puede escribir en el destino seleccionado. Elige un directorio válido.</string>
     <string name="downloads">Descargas</string>
