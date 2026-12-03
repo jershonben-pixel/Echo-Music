@@ -1293,6 +1293,7 @@
     <string name="uses_total_listened_time_completion_ratios_and_s">• Usa el tiempo total escuchado, los índices de finalización y las penalizaciones por salto</string>
     <string name="value">Valor</string>
     <string name="version_available">La versión %1$s está disponible</string>
+    <string name="stay_on_this_version">Quedarme en esta versión</string>
     <string name="video_unavailable_for_this_track">Video no disponible para esta pista</string>
     <string name="view_artist_2">Ver artista</string>
     <string name="voice_search">Búsqueda por voz</string>

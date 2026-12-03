@@ -1336,6 +1336,7 @@
     <string name="uses_total_listened_time_completion_ratios_and_s">• Uses total listened time, completion ratios, and skip penalties</string>
     <string name="value">Value</string>
     <string name="version_available">Version %1$s is available</string>
+    <string name="stay_on_this_version">Stay on this version</string>
     <string name="video_unavailable_for_this_track">Video unavailable for this track</string>
     <string name="view_artist_2">View Artist</string>
     <string name="voice_search">Voice Search</string>
