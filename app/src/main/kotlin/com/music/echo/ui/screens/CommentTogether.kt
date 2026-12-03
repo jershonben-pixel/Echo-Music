@@ -5,6 +5,7 @@ import android.net.Uri
 import android.widget.Toast
 import androidx.compose.animation.*
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -60,6 +61,7 @@ fun CommentTogetherScreen(navController: NavController) {
   val lazyListState = rememberLazyListState()
   val focusManager = LocalFocusManager.current
   val coroutineScope = rememberCoroutineScope()
+  val darkTheme = isSystemInDarkTheme()
 
   LaunchedEffect(messages.size) {
     if (messages.isNotEmpty()) {
@@ -73,15 +75,20 @@ fun CommentTogetherScreen(navController: NavController) {
         title = {
           Column {
             Text(
-              text = stringResource(R.string.comments),
+              text = stringResource(R.string.room_chat),
               style = MaterialTheme.typography.titleLarge,
               fontWeight = FontWeight.Bold,
             )
-            roomState?.roomCode?.let { code ->
+            roomState?.let { room ->
+              val memberNames = room.users.filter { it.isConnected }.map { it.username }
+              val subtitle =
+                stringResource(R.string.room, room.roomCode) +
+                  if (memberNames.isNotEmpty()) " · " + memberNames.joinToString(", ") else ""
               Text(
-                text = stringResource(R.string.room, code),
+                text = subtitle,
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
               )
             }
           }
@@ -167,7 +174,9 @@ fun CommentTogetherScreen(navController: NavController) {
   ) { padding ->
     Box(
       modifier =
-        Modifier.fillMaxSize().padding(padding).background(MaterialTheme.colorScheme.surface),
+        Modifier.fillMaxSize().padding(padding).background(
+          if (darkTheme) Color(0xFF0B141A) else Color(0xFFECE5DD),
+        ),
     ) {
       if (messages.isEmpty()) {
         EmptyChatPlaceholder()
@@ -199,12 +208,16 @@ private fun MessageItem(
   onReply: (ChatMessagePayload) -> Unit,
 ) {
   val alignment = if (isMe) Alignment.End else Alignment.Start
+  // WhatsApp-style bubbles: green for own messages, white/dark for others.
+  val darkTheme = isSystemInDarkTheme()
   val bubbleColor =
-    if (isMe) MaterialTheme.colorScheme.primaryContainer
-    else MaterialTheme.colorScheme.surfaceVariant
-  val textColor =
-    if (isMe) MaterialTheme.colorScheme.onPrimaryContainer
-    else MaterialTheme.colorScheme.onSurfaceVariant
+    when {
+      isMe && darkTheme -> Color(0xFF005C4B)
+      isMe -> Color(0xFFDCF8C6)
+      darkTheme -> Color(0xFF202C33)
+      else -> Color.White
+    }
+  val textColor = if (darkTheme) Color.White else Color(0xFF111B21)
   val replyBgColor =
     if (isMe) MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
     else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f)
@@ -357,8 +370,8 @@ private fun ChatInputArea(
       FloatingActionButton(
         onClick = onSend,
         shape = CircleShape,
-        containerColor = MaterialTheme.colorScheme.primary,
-        contentColor = MaterialTheme.colorScheme.onPrimary,
+        containerColor = Color(0xFF25D366),
+        contentColor = Color.White,
         modifier = Modifier.size(48.dp),
         elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp),
       ) {
