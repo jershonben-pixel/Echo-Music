@@ -526,6 +526,7 @@ fun HomeScreen(
 
   var randomizeJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
   var showChatMenu by remember { mutableStateOf(false) }
+  var showTvMenu by remember { mutableStateOf(false) }
   var isUpdateDownloading by remember { mutableStateOf(false) }
   var updateDownloadProgress by remember { mutableStateOf(0f) }
 
@@ -1048,9 +1049,12 @@ fun HomeScreen(
             }
         }
         item(key = "dj_capuchino_tv") {
-            // DJ Capuchino TV: orange button below Radio DJ Capuchino, opens Pluto TV.
+            // DJ Capuchino TV: orange button below Radio DJ Capuchino. Opens a
+            // submenu with Plex and Pluto: each opens its app if installed,
+            // otherwise its website (Plex: https://www.plex.tv/,
+            // Pluto TV: https://pluto.tv/).
             Button(
-                onClick = { uriHandler.openUri("https://pluto.tv/") },
+                onClick = { showTvMenu = true },
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp),
@@ -1060,6 +1064,54 @@ fun HomeScreen(
                 ),
             ) {
                 Text("DJ CAPUCHINO TV")
+            }
+            if (showTvMenu) {
+                AlertDialog(
+                    onDismissRequest = { showTvMenu = false },
+                    title = { Text("DJ CAPUCHINO TV") },
+                    text = {
+                        Column {
+                            TextButton(
+                                onClick = {
+                                    showTvMenu = false
+                                    val plexIntent =
+                                        context.packageManager.getLaunchIntentForPackage(
+                                            "com.plexapp.android",
+                                        )
+                                    if (plexIntent != null) {
+                                        context.startActivity(plexIntent)
+                                    } else {
+                                        uriHandler.openUri("https://www.plex.tv/")
+                                    }
+                                },
+                            ) {
+                                Text("Plex")
+                            }
+                            TextButton(
+                                onClick = {
+                                    showTvMenu = false
+                                    val plutoIntent =
+                                        context.packageManager.getLaunchIntentForPackage(
+                                            "tv.pluto.android",
+                                        )
+                                    if (plutoIntent != null) {
+                                        context.startActivity(plutoIntent)
+                                    } else {
+                                        uriHandler.openUri("https://pluto.tv/")
+                                    }
+                                },
+                            ) {
+                                Text("Pluto")
+                            }
+                        }
+                    },
+                    confirmButton = {},
+                    dismissButton = {
+                        TextButton(onClick = { showTvMenu = false }) {
+                            Text(stringResource(R.string.cancel))
+                        }
+                    },
+                )
             }
         }
         item(key = "dj_capuchino_chat") {

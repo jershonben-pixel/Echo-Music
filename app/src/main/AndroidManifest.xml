@@ -58,6 +58,8 @@
     <queries>
         <package android:name="com.whatsapp" />
         <package android:name="org.thoughtcrime.securesms" />
+        <package android:name="com.plexapp.android" />
+        <package android:name="tv.pluto.android" />
     </queries>
 
     <application
