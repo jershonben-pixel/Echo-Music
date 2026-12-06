@@ -1121,8 +1121,9 @@ fun HomeScreen(
         item(key = "dj_capuchino_chat") {
             // Chat DJ Capuchino: blue button below DJ Capuchino TV. Opens a submenu
             // with the in-app Listen Together chat ("listen_together" route) so users
-            // can message each other while listening, plus WhatsApp and Signal, and
-            // a "Compartir app" option that sends the download link via WhatsApp.
+            // can message each other while listening, plus WhatsApp, Signal and
+            // Google Maps, and a "Compartir app" option that sends the download
+            // link via WhatsApp.
             Button(
                 onClick = { showChatMenu = true },
                 modifier = Modifier
@@ -1188,6 +1189,27 @@ fun HomeScreen(
                                 },
                             ) {
                                 Text("Signal")
+                            }
+                            TextButton(
+                                onClick = {
+                                    showChatMenu = false
+                                    val mapsIntent =
+                                        context.packageManager.getLaunchIntentForPackage(
+                                            "com.google.android.apps.maps",
+                                        )
+                                    if (mapsIntent != null) {
+                                        context.startActivity(mapsIntent)
+                                    } else {
+                                        val mapsWebIntent =
+                                            Intent(
+                                                Intent.ACTION_VIEW,
+                                                Uri.parse("https://maps.google.com/"),
+                                            )
+                                        context.startActivity(mapsWebIntent)
+                                    }
+                                },
+                            ) {
+                                Text("Google Maps")
                             }
                             TextButton(
                                 onClick = {
