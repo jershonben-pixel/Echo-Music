@@ -40,6 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
@@ -67,7 +68,7 @@ fun GenerateScreen(
       TopAppBar(
         title = {
           Text(
-            text = "Local Taste Engine",
+            text = stringResource(R.string.local_taste_engine),
             fontWeight = FontWeight.Bold,
             fontSize = 20.sp,
           )
@@ -76,7 +77,7 @@ fun GenerateScreen(
           IconButton(onClick = { navController.navigateUp() }) {
             Icon(
               painter = painterResource(R.drawable.arrow_back),
-              contentDescription = "Back",
+              contentDescription = stringResource(R.string.cd_back),
             )
           }
         },
@@ -106,7 +107,7 @@ fun GenerateScreen(
       ) {
         Column {
           Text(
-            text = "Smart Taste Mix",
+            text = stringResource(R.string.smart_taste_mix),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface,
@@ -137,7 +138,7 @@ fun GenerateScreen(
         ) {
           Column {
             Text(
-              text = "Track Profile",
+              text = stringResource(R.string.track_profile),
               style = MaterialTheme.typography.labelMedium,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -160,13 +161,13 @@ fun GenerateScreen(
         ) {
           Column {
             Text(
-              text = "Exclusions",
+              text = stringResource(R.string.exclusions),
               style = MaterialTheme.typography.labelMedium,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-              text = "${exclusions.size} hidden",
+              text = stringResource(R.string.hidden_count, exclusions.size),
               style = MaterialTheme.typography.titleMedium,
               fontWeight = FontWeight.Bold,
               color = MaterialTheme.colorScheme.onSurface,
@@ -189,23 +190,23 @@ fun GenerateScreen(
           ) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
               Text(
-                text = "How it works",
+                text = stringResource(R.string.how_it_works_2),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
               )
               Text(
-                text = "• Uses total listened time, completion ratios, and skip penalties",
+                text = stringResource(R.string.uses_total_listened_time_completion_ratios_and_s),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
               Text(
-                text = "• Weights recent tracks and adapts to the current time of day",
+                text = stringResource(R.string.weights_recent_tracks_and_adapts_to_the_current_),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
               Text(
-                text = "• Expands seeds via related track graph with strict deduplication",
+                text = stringResource(R.string.expands_seeds_via_related_track_graph_with_stric),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
@@ -225,7 +226,7 @@ fun GenerateScreen(
               ),
           ) {
             Text(
-              text = "Generate Taste Mix",
+              text = stringResource(R.string.generate_taste_mix),
               fontWeight = FontWeight.Bold,
               fontSize = 16.sp,
             )
@@ -260,7 +261,7 @@ fun GenerateScreen(
                 onClick = { viewModel.cancelGeneration() },
                 shape = RoundedCornerShape(20.dp),
               ) {
-                Text("Cancel")
+                Text(stringResource(R.string.cancel))
               }
             }
           }
@@ -292,14 +293,14 @@ fun GenerateScreen(
               }
               Spacer(modifier = Modifier.height(16.dp))
               Text(
-                text = "Taste Mix Ready!",
+                text = stringResource(R.string.taste_mix_ready),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
               )
               Spacer(modifier = Modifier.height(6.dp))
               Text(
-                text = "Your personalized offline playlist has been saved to your library.",
+                text = stringResource(R.string.your_personalized_offline_playlist_has_been_save),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -313,7 +314,7 @@ fun GenerateScreen(
                 shape = RoundedCornerShape(24.dp),
               ) {
                 Text(
-                  text = "Open Playlist",
+                  text = stringResource(R.string.open_playlist),
                   fontWeight = FontWeight.Bold,
                 )
               }
@@ -323,7 +324,7 @@ fun GenerateScreen(
                 modifier = Modifier.fillMaxWidth().height(50.dp),
                 shape = RoundedCornerShape(24.dp),
               ) {
-                Text("Generate Another")
+                Text(stringResource(R.string.generate_another))
               }
             }
           }
@@ -347,14 +348,14 @@ fun GenerateScreen(
               )
               Spacer(modifier = Modifier.height(16.dp))
               Text(
-                text = "Not Enough History",
+                text = stringResource(R.string.not_enough_history),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
               )
               Spacer(modifier = Modifier.height(6.dp))
               Text(
-                text = "Play a few songs first so the engine can record your listening momentum.",
+                text = stringResource(R.string.play_a_few_songs_first_so_the_engine_can_record_),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -364,7 +365,7 @@ fun GenerateScreen(
                 onClick = { navController.navigate("home") },
                 shape = RoundedCornerShape(20.dp),
               ) {
-                Text("Explore Music")
+                Text(stringResource(R.string.explore_music))
               }
             }
           }
@@ -388,14 +389,14 @@ fun GenerateScreen(
               )
               Spacer(modifier = Modifier.height(16.dp))
               Text(
-                text = "All Candidates Excluded",
+                text = stringResource(R.string.all_candidates_excluded),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
               )
               Spacer(modifier = Modifier.height(6.dp))
               Text(
-                text = "All potential seed tracks are currently in your exclusion list.",
+                text = stringResource(R.string.all_potential_seed_tracks_are_currently_in_your_),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -410,7 +411,7 @@ fun GenerateScreen(
                 },
                 shape = RoundedCornerShape(20.dp),
               ) {
-                Text("Reset Exclusions & Retry")
+                Text(stringResource(R.string.reset_exclusions_retry))
               }
             }
           }
@@ -427,7 +428,7 @@ fun GenerateScreen(
           ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
               Text(
-                text = "Generation Error",
+                text = stringResource(R.string.generation_error),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.error,
@@ -444,7 +445,7 @@ fun GenerateScreen(
                 onClick = { viewModel.generate() },
                 shape = RoundedCornerShape(20.dp),
               ) {
-                Text("Retry")
+                Text(stringResource(R.string.retry))
               }
             }
           }

@@ -188,6 +188,7 @@ import echo.music.iad1tya.db.entities.SearchHistory
 import echo.music.iad1tya.echomusic.AudioDeviceBottomSheet
 import echo.music.iad1tya.echomusic.UpdateNotificationHelper
 import echo.music.iad1tya.echomusic.updater.checkForUpdate
+import echo.music.iad1tya.echomusic.updater.downloadmanager.UpdateDownloadWorker
 import echo.music.iad1tya.echomusic.updater.getAutoUpdateCheckSetting
 import echo.music.iad1tya.echomusic.updater.getUpdateNotificationsSetting
 import echo.music.iad1tya.echomusic.updater.saveUpdateAvailableState
@@ -587,6 +588,46 @@ class MainActivity : ComponentActivity() {
     var availableUpdateDescription by remember {
       androidx.compose.runtime.mutableStateOf<String?>(null)
     }
+    var availableUpdateDownloadUrl by remember { androidx.compose.runtime.mutableStateOf("") }
+    var availableUpdateSize by remember { androidx.compose.runtime.mutableStateOf("") }
+
+    // DJ Capuchino: mandatory update download. Same in-app download the home
+    // screen red Update button uses: downloads the APK with
+    // UpdateDownloadWorker, and the home screen opens the installer as soon
+    // as it finishes. The mandatory dialog is NOT dismissed here — it stays
+    // on screen until the new version is installed.
+    fun startMandatoryUpdateDownload() {
+      val tag = availableUpdateVersion
+      val apkUrl = availableUpdateDownloadUrl
+      if (tag.isBlank() || apkUrl.isBlank()) return
+      val constraints =
+        androidx.work.Constraints.Builder()
+          .setRequiredNetworkType(androidx.work.NetworkType.CONNECTED)
+          .build()
+      val downloadRequest =
+        androidx.work.OneTimeWorkRequestBuilder<UpdateDownloadWorker>()
+          .setInputData(
+            androidx.work.workDataOf(
+              "apk_url" to apkUrl,
+              "version" to tag,
+              "file_size" to availableUpdateSize,
+            ),
+          )
+          .setConstraints(constraints)
+          .setBackoffCriteria(
+            androidx.work.BackoffPolicy.EXPONENTIAL,
+            10,
+            java.util.concurrent.TimeUnit.SECONDS,
+          )
+          .addTag("update_download")
+          .build()
+      androidx.work.WorkManager.getInstance(context)
+        .enqueueUniqueWork(
+          "update_download",
+          androidx.work.ExistingWorkPolicy.REPLACE,
+          downloadRequest,
+        )
+    }
     var whatsNewInfo by remember {
       androidx.compose.runtime.mutableStateOf<echo.music.iad1tya.echomusic.updater.WhatsNewInfo?>(
         null,
@@ -626,7 +667,7 @@ class MainActivity : ComponentActivity() {
         delay(2000L)
         checkForUpdate(
           context = context,
-          onSuccess = { latestVersion, isAvailable, changelog, _, _, description, _, _ ->
+          onSuccess = { latestVersion, isAvailable, changelog, size, _, description, _, apkUrl ->
             val currentVersion = BuildConfig.VERSION_NAME
             Log.d(
               "UpdateCheck",
@@ -634,16 +675,18 @@ class MainActivity : ComponentActivity() {
             )
             saveUpdateAvailableState(context, isAvailable)
 
-            if (isAvailable) {
+            // DJ Capuchino: mandatory update. When a newer version exists,
+            // the app shows a non-dismissible dialog on startup and cannot
+            // be used until the user updates — nobody stays on an old
+            // version. The dialog is only shown when the direct APK link
+            // came back with the check, so the Update button always works.
+            if (isAvailable && !apkUrl.isNullOrBlank()) {
               availableUpdateVersion = latestVersion
               availableUpdateChangelog = changelog
               availableUpdateDescription = description
+              availableUpdateDownloadUrl = apkUrl
+              availableUpdateSize = size
               showUpdateDialog = true
-            }
-
-            if (isAvailable && getUpdateNotificationsSetting(context)) {
-              Log.d("UpdateCheck", "Posting update notification for $latestVersion")
-              UpdateNotificationHelper.showUpdateNotification(context, latestVersion)
             }
           },
           onError = { Log.e("UpdateCheck", "Startup check failed") },
@@ -691,8 +734,8 @@ class MainActivity : ComponentActivity() {
             val notification =
               androidx.core.app.NotificationCompat.Builder(context, channelId)
                 .setSmallIcon(R.drawable.ic_launcher_monochrome) // Use correct transparent echo icon
-                .setContentTitle("Happy Birthday Aditya!")
-                .setContentText("Today is the developer's birthday!")
+                .setContentTitle(context.getString(R.string.happy_birthday_aditya))
+                .setContentText(context.getString(R.string.developers_birthday))
                 .setLargeIcon(bitmap)
                 .setStyle(
                   androidx.core.app.NotificationCompat.BigPictureStyle()
@@ -817,7 +860,7 @@ class MainActivity : ComponentActivity() {
           version = availableUpdateVersion,
           changelog = availableUpdateChangelog,
           description = availableUpdateDescription,
-          onDismiss = { showUpdateDialog = false },
+          onUpdate = { startMandatoryUpdateDownload() },
         )
       } else {
         whatsNewInfo?.let { info ->
@@ -1945,7 +1988,7 @@ class MainActivity : ComponentActivity() {
             var codeInput by remember(pairReq.peer.id, pairReq.expiresAtMs) { mutableStateOf("") }
             androidx.compose.material3.AlertDialog(
               onDismissRequest = { lanSyncManager.dismissIncomingPairRequest() },
-              title = { Text("Pair with ${pairReq.peer.name}") },
+              title = { Text(stringResource(R.string.pair_with, pairReq.peer.name)) },
               text = {
                 Column(
                   verticalArrangement =
@@ -1961,7 +2004,7 @@ class MainActivity : ComponentActivity() {
                         codeInput = next
                       }
                     },
-                    label = { Text("6-digit code") },
+                    label = { Text(stringResource(R.string.six_digit_code)) },
                     singleLine = true,
                     keyboardOptions =
                       androidx.compose.foundation.text.KeyboardOptions(
@@ -1990,7 +2033,7 @@ class MainActivity : ComponentActivity() {
                 androidx.compose.material3.TextButton(
                   onClick = { lanSyncManager.dismissIncomingPairRequest() },
                 ) {
-                  Text("Cancel")
+                  Text(stringResource(R.string.cancel))
                 }
               },
             )

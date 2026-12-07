@@ -101,7 +101,7 @@ fun SpotifyImportScreen(
         Spacer(modifier = Modifier.height(16.dp))
 
         Material3SettingsGroup(
-          title = "Spotify Import",
+          title = stringResource(R.string.spotify_import),
           items =
             spotifyImportItems(
               state = state,
@@ -846,7 +846,7 @@ private fun SpotifyErrorDialog(
 ) {
   DefaultDialog(
     onDismiss = onDismiss,
-    title = { Text("Import failed") },
+    title = { Text(stringResource(R.string.import_failed)) },
     buttons = { TextButton(onClick = onDismiss) { Text(stringResource(android.R.string.ok)) } },
   ) {
     Text(

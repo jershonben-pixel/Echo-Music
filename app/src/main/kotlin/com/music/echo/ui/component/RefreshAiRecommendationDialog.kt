@@ -64,7 +64,7 @@ fun RefreshAiRecommendationDialog(onDismiss: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
       ) {
         Text(
-          text = "Refreshing Recommendations",
+          text = stringResource(R.string.refreshing_recommendations),
           style = MaterialTheme.typography.headlineSmall,
           color = MaterialTheme.colorScheme.onSurface,
         )
@@ -88,7 +88,7 @@ fun RefreshAiRecommendationDialog(onDismiss: () -> Unit) {
             textAlign = TextAlign.Center,
           )
           Text(
-            text = "Last Log: $generationLog",
+            text = stringResource(R.string.last_log, generationLog),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,

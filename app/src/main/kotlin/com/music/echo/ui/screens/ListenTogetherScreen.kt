@@ -424,25 +424,25 @@ fun ListenTogetherScreen(navController: NavController, showTopBar: Boolean = fal
             verticalArrangement = Arrangement.spacedBy(20.dp),
           ) {
             Text(
-              text = "How it Works",
+              text = stringResource(R.string.how_it_works),
               style = MaterialTheme.typography.titleLarge,
               fontWeight = FontWeight.Bold,
               color = MaterialTheme.colorScheme.onSurface,
             )
 
             InstructionStep(
-              title = "1. Create a Room",
-              description = "Start a session and share the unique room code with your friends.",
+              title = stringResource(R.string.step_1_create_a_room),
+              description = stringResource(R.string.start_a_session_and_share_the_unique_room_code_w),
             )
 
             InstructionStep(
-              title = "2. Join a Friend",
-              description = "Enter their room code to join their session instantly.",
+              title = stringResource(R.string.step_2_join_a_friend),
+              description = stringResource(R.string.enter_their_room_code_to_join_their_session_inst),
             )
 
             InstructionStep(
-              title = "3. Sync Playback",
-              description = "The host controls the music. Everyone listens in perfect sync!",
+              title = stringResource(R.string.step_3_sync_playback),
+              description = stringResource(R.string.the_host_controls_the_music_everyone_listens_in_),
             )
           }
         }
@@ -638,7 +638,7 @@ private fun ConnectionStatusCard(
             modifier = Modifier.weight(1f),
             shape = RoundedCornerShape(12.dp),
           ) {
-            Text("Reconnect", fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.reconnect), fontWeight = FontWeight.SemiBold)
           }
         }
       }
@@ -741,6 +741,20 @@ private fun RoomStatusCard(
             Text(stringResource(R.string.copy_code))
           }
         }
+      }
+      Spacer(modifier = Modifier.height(16.dp))
+      Button(
+        onClick = { navController.navigate("listen_together/chat") },
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
+      ) {
+        Icon(
+          painter = painterResource(R.drawable.chat_msg),
+          contentDescription = null,
+          modifier = Modifier.size(18.dp),
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(stringResource(R.string.room_chat))
       }
     }
   }

@@ -492,4 +492,11 @@
     <string name="ai_recommendations_desc">Naponta frissülő, az ízlésedhez igazított lejátszási lista</string>
     <string name="ai_recommendations_refresh">Ajánlások frissítése</string>
     <string name="stream_client">Stream kliens</string>
+
+    <!-- DJ Capuchino -->
+    <string name="dj_capuchino_chat">Chat DJ Capuchino</string>
+    <string name="dj_capuchino_chat_in_app">Csevegés az alkalmazásban</string>
+    <string name="whatsapp_not_installed">A WhatsApp nincs telepítve</string>
+    <string name="signal_not_installed">A Signal nincs telepítve</string>
+    <string name="downloading_percent">Letöltés… %1$d%%</string>
 </resources>

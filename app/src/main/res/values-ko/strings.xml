@@ -470,4 +470,11 @@
     <string name="color_white">흰색</string>
     <string name="color_light_gray">연한 회색</string>
     <string name="color_black">검은색</string>
+
+    <!-- DJ Capuchino -->
+    <string name="dj_capuchino_chat">Chat DJ Capuchino</string>
+    <string name="dj_capuchino_chat_in_app">앱 내 채팅</string>
+    <string name="whatsapp_not_installed">WhatsApp이 설치되어 있지 않습니다</string>
+    <string name="signal_not_installed">Signal이 설치되어 있지 않습니다</string>
+    <string name="downloading_percent">다운로드 중… %1$d%%</string>
 </resources>

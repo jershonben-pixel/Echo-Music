@@ -46,6 +46,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.toBitmap
 import androidx.navigation.NavController
@@ -74,8 +75,8 @@ fun AppIconSettingsScreen(
     coroutineScope.launch {
       val result =
         snackbarHostState.showSnackbar(
-          message = "Icon updated, restart to apply",
-          actionLabel = "Restart",
+          message = activity.getString(R.string.icon_updated_restart_to_apply),
+          actionLabel = activity.getString(R.string.restart),
         )
       if (result == SnackbarResult.ActionPerformed) {
         val packageManager = activity.packageManager
@@ -94,10 +95,10 @@ fun AppIconSettingsScreen(
     containerColor = MaterialTheme.colorScheme.surface,
     topBar = {
       TopAppBar(
-        title = { Text("App Icon", fontWeight = FontWeight.Bold) },
+        title = { Text(stringResource(R.string.app_icon), fontWeight = FontWeight.Bold) },
         navigationIcon = {
           IconButton(onClick = { navController.navigateUp() }) {
-            Icon(painter = painterResource(R.drawable.arrow_back), contentDescription = "Back")
+            Icon(painter = painterResource(R.drawable.arrow_back), contentDescription = stringResource(R.string.cd_back))
           }
         },
         colors =
@@ -208,7 +209,7 @@ fun AppIconSettingsScreen(
       Spacer(modifier = Modifier.height(8.dp))
 
       Text(
-        text = "Choose your launcher icon",
+        text = stringResource(R.string.choose_your_launcher_icon),
         style = MaterialTheme.typography.titleMedium,
         color = MaterialTheme.colorScheme.primary,
         fontWeight = FontWeight.Bold,

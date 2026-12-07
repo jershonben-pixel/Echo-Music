@@ -491,4 +491,11 @@
     <string name="color_white">Bela</string>
     <string name="color_light_gray">Svetlosiva</string>
     <string name="color_black">Crna</string>
+
+    <!-- DJ Capuchino -->
+    <string name="dj_capuchino_chat">Chat DJ Capuchino</string>
+    <string name="dj_capuchino_chat_in_app">Chat u aplikaciji</string>
+    <string name="whatsapp_not_installed">WhatsApp nije instaliran</string>
+    <string name="signal_not_installed">Signal nije instaliran</string>
+    <string name="downloading_percent">Preuzimanje… %1$d%%</string>
 </resources>

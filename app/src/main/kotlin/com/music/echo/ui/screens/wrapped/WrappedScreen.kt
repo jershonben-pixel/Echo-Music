@@ -67,6 +67,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.music.innertube.models.WatchEndpoint
@@ -443,7 +444,7 @@ private fun WrappedStory(
               ) {
                 Icon(
                   painter = painterResource(R.drawable.close),
-                  contentDescription = "Close",
+                  contentDescription = stringResource(R.string.close),
                   tint = currentTheme.headline,
                   modifier = Modifier.size(16.dp),
                 )
@@ -574,7 +575,7 @@ private fun IntroSlideSpotify(
   ) {
     Column {
       Text(
-        text = "YOUR ${data.yearLabel.uppercase()} WRAPPED",
+        text = stringResource(R.string.your_wrapped, data.yearLabel.uppercase()),
         style =
           MaterialTheme.typography.labelMedium.copy(
             fontWeight = FontWeight.Black,
@@ -587,7 +588,7 @@ private fun IntroSlideSpotify(
       Spacer(modifier = Modifier.height(10.dp))
 
       Text(
-        text = "THE MUSIC\nTHAT DEFINED\nYOUR YEAR.",
+        text = stringResource(R.string.the_music_nthat_defined_nyour_year),
         style =
           MaterialTheme.typography.displayMedium.copy(
             fontWeight = FontWeight.Black,
@@ -646,7 +647,7 @@ private fun IntroSlideSpotify(
 
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
       Text(
-        text = "Every beat, replay, and late-night obsession that soundtracked your life on DJ Capuchino Music.",
+        text = stringResource(R.string.every_beat_replay_and_late_night_obsession),
         style = MaterialTheme.typography.bodyLarge.copy(
           fontSize = 16.sp,
           fontWeight = FontWeight.Medium,
@@ -823,7 +824,7 @@ private fun InsufficientDataView(
       Text("listening", style = accentStyle(40.sp), color = palette.accent)
       Spacer(Modifier.height(14.dp))
       Text(
-        text = "MORE MUSIC NEEDED",
+        text = stringResource(R.string.more_music_needed),
         style =
           MaterialTheme.typography.titleMedium.copy(
             fontWeight = FontWeight.Black,
@@ -836,7 +837,7 @@ private fun InsufficientDataView(
       Spacer(modifier = Modifier.height(10.dp))
 
       Text(
-        text = "Keep Listening",
+        text = stringResource(R.string.keep_listening_2),
         style =
           MaterialTheme.typography.headlineLarge.copy(
             fontWeight = FontWeight.Black,
@@ -848,7 +849,7 @@ private fun InsufficientDataView(
       Spacer(modifier = Modifier.height(12.dp))
 
       Text(
-        text = "You've played ${state.songsPlayed} songs so far. Listen to at least ${state.minSongsRequired} tracks to unlock your personalized DJ Capuchino Wrapped story.",
+        text = stringResource(R.string.unlock_wrapped_story_progress, state.songsPlayed, state.minSongsRequired),
         style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 22.sp),
         color = Color.White.copy(alpha = 0.7f),
         textAlign = TextAlign.Center,

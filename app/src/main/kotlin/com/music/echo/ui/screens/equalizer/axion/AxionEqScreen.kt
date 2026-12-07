@@ -101,8 +101,8 @@ fun AxionEqScreen(onBackClick: () -> Unit, viewModel: AxionEqViewModel = hiltVie
           listOf(
             Material3SettingsItem(
               icon = androidx.compose.ui.res.painterResource(R.drawable.search),
-              title = { Text("AutoEq Profiles") },
-              description = { Text("Find optimal EQ for your headphones") },
+              title = { Text(stringResource(R.string.autoeq_profiles)) },
+              description = { Text(stringResource(R.string.find_optimal_eq_for_your_headphones)) },
               onClick = { showAutoEqSheet = true },
             ),
           ),

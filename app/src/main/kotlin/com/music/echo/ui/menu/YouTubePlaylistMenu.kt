@@ -128,8 +128,8 @@ fun YouTubePlaylistMenu(
   if (showReExportDialog) {
     androidx.compose.material3.AlertDialog(
       onDismissRequest = { showReExportDialog = false },
-      title = { androidx.compose.material3.Text("Re-export") },
-      text = { androidx.compose.material3.Text("Wanna re-export it again?") },
+      title = { androidx.compose.material3.Text(stringResource(R.string.re_export)) },
+      text = { androidx.compose.material3.Text(stringResource(R.string.wanna_re_export_it_again)) },
       confirmButton = {
         androidx.compose.material3.Button(
           onClick = {
@@ -156,12 +156,12 @@ fun YouTubePlaylistMenu(
             }
           },
         ) {
-          androidx.compose.material3.Text("Yes")
+          androidx.compose.material3.Text(stringResource(R.string.yes))
         }
       },
       dismissButton = {
         androidx.compose.material3.OutlinedButton(onClick = { showReExportDialog = false }) {
-          androidx.compose.material3.Text("No")
+          androidx.compose.material3.Text(stringResource(R.string.no))
         }
       },
     )

@@ -143,7 +143,7 @@ fun AboutScreen(
       if (contributors.isNotEmpty()) {
         item {
           Column(modifier = Modifier.fillMaxWidth()) {
-            echo.music.iad1tya.ui.component.PreferenceGroupTitle(title = "Contributors")
+            echo.music.iad1tya.ui.component.PreferenceGroupTitle(title = stringResource(R.string.contributors))
             Row(
               modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
               horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -166,12 +166,12 @@ fun AboutScreen(
 
       item {
         Material3SettingsGroup(
-          title = "Developer",
+          title = stringResource(R.string.developer),
           items =
             listOf(
               Material3SettingsItem(
                 icon = painterResource(R.drawable.website),
-                title = { Text("Website") },
+                title = { Text(stringResource(R.string.website)) },
                 description = { Text("iad1tya.cyou") },
                 onClick = { uriHandler.openUri("https://iad1tya.cyou") },
               ),
@@ -193,12 +193,12 @@ fun AboutScreen(
 
       item {
         Material3SettingsGroup(
-          title = "Support",
+          title = stringResource(R.string.support),
           items =
             listOf(
               Material3SettingsItem(
                 icon = painterResource(R.drawable.coffee),
-                title = { Text("Buy Me a Coffee") },
+                title = { Text(stringResource(R.string.buy_me_a_coffee)) },
                 description = { Text("buymeacoffee.com/iad1tya") },
                 onClick = { uriHandler.openUri("https://buymeacoffee.com/iad1tya") },
               ),
@@ -224,7 +224,7 @@ fun AboutScreen(
 
 
       /* item {
-          AboutSectionCard(title = "App") {
+          AboutSectionCard(title = stringResource(R.string.app)) {
               AboutActionRow(
                   icon = painterResource(R.drawable.github),
                   title = "GitHub",

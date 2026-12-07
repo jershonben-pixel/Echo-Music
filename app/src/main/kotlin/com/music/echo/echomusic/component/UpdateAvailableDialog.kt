@@ -8,7 +8,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -17,16 +16,22 @@ import echo.music.iad1tya.R
 import echo.music.iad1tya.echomusic.updater.ChangelogSection
 import echo.music.iad1tya.ui.utils.parseMarkdownToSections
 import echo.music.iad1tya.ui.utils.parseSimpleMarkdown
-import echo.music.iad1tya.ui.utils.safeOpenUri
 import racra.compose.smooth_corner_rect_library.AbsoluteSmoothCornerShape
 
 /**
  * Displays a dialog informing the user that a newer version of the application is available.
  *
+ * DJ Capuchino: this dialog is MANDATORY. It cannot be dismissed (no "Next time"
+ * button, back press and outside taps do nothing) and the only action is [onUpdate],
+ * which downloads the new APK inside the app and opens the installer when it
+ * finishes. The dialog stays on screen until the new version is installed, so
+ * nobody can keep using an old version once a newer one exists.
+ *
  * @param version The latest version tag or display string.
  * @param changelog Pre-parsed structured changelog sections, if available.
  * @param description Raw release description or fallback Markdown text.
- * @param onDismiss Invoked when the user dismisses the dialog.
+ * @param onUpdate Invoked when the user taps Update: starts the in-app download
+ * of the new version. The dialog is NOT dismissed here on purpose.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -34,9 +39,8 @@ fun UpdateAvailableDialog(
   version: String,
   changelog: List<ChangelogSection>,
   description: String?,
-  onDismiss: () -> Unit,
+  onUpdate: () -> Unit,
 ) {
-  val context = LocalContext.current
   val cardShape =
     AbsoluteSmoothCornerShape(
       cornerRadiusTL = 30.dp,
@@ -51,7 +55,7 @@ fun UpdateAvailableDialog(
   val blockShape = AbsoluteSmoothCornerShape(22.dp, 60)
   val actionShape = AbsoluteSmoothCornerShape(18.dp, 60)
 
-  BasicAlertDialog(onDismissRequest = onDismiss) {
+  BasicAlertDialog(onDismissRequest = {}) {
     Surface(
       modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth(),
       shape = cardShape,
@@ -100,7 +104,7 @@ fun UpdateAvailableDialog(
             }
 
             Text(
-              text = "Version $version is available",
+              text = stringResource(R.string.version_available, version),
               style = MaterialTheme.typography.titleLarge,
               fontWeight = FontWeight.Bold,
             )
@@ -186,22 +190,12 @@ fun UpdateAvailableDialog(
           verticalAlignment = Alignment.CenterVertically,
           horizontalArrangement = Arrangement.End,
         ) {
-          TextButton(
-            onClick = onDismiss,
+          Button(
+            onClick = onUpdate,
             shape = actionShape,
           ) {
-            Text(text = "Next time")
+            Text(text = stringResource(R.string.update_available))
           }
-            Spacer(modifier = Modifier.width(8.dp))
-            Button(
-                onClick = {
-                    onDismiss()
-                    context.safeOpenUri("https://gofile.io/d/ozOXfBFa")
-                },
-                shape = actionShape,
-            ) {
-                Text(text = "Update")
-            }
         }
       }
     }

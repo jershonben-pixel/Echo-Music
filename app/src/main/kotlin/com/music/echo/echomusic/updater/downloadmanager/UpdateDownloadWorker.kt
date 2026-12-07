@@ -48,7 +48,9 @@ class UpdateDownloadWorker(private val context: Context, workerParams: WorkerPar
         val connection = url.openConnection() as HttpURLConnection
         connection.requestMethod = "GET"
         connection.connectTimeout = 15000
-        connection.readTimeout = 15000
+        // 60s read timeout: the APK is ~165-195 MB, and a 15s stall on a
+        // slow connection used to kill the whole download.
+        connection.readTimeout = 60000
         connection.connect()
 
         if (connection.responseCode != HttpURLConnection.HTTP_OK) {

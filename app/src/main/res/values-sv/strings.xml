@@ -471,4 +471,11 @@
     <string name="color_white">Vit</string>
     <string name="color_light_gray">Ljusgrå</string>
     <string name="color_black">Svart</string>
+
+    <!-- DJ Capuchino -->
+    <string name="dj_capuchino_chat">Chat DJ Capuchino</string>
+    <string name="dj_capuchino_chat_in_app">Chatt i appen</string>
+    <string name="whatsapp_not_installed">WhatsApp är inte installerat</string>
+    <string name="signal_not_installed">Signal är inte installerat</string>
+    <string name="downloading_percent">Laddar ned… %1$d%%</string>
 </resources>

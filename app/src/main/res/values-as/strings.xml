@@ -471,4 +471,11 @@
     <string name="color_white">বগা</string>
     <string name="color_light_gray">পাতল ধূসৰ</string>
     <string name="color_black">ক’লা</string>
+
+    <!-- DJ Capuchino -->
+    <string name="dj_capuchino_chat">Chat DJ Capuchino</string>
+    <string name="dj_capuchino_chat_in_app">এপৰ ভিতৰত চাট</string>
+    <string name="whatsapp_not_installed">WhatsApp ইনষ্টল কৰা হোৱা নাই</string>
+    <string name="signal_not_installed">Signal ইনষ্টল কৰা হোৱা নাই</string>
+    <string name="downloading_percent">ডাউনলোড হৈ আছে… %1$d%%</string>
 </resources>

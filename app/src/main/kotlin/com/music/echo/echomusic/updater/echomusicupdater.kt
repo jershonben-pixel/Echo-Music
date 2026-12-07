@@ -344,8 +344,7 @@ fun UpdateScreen(navController: NavHostController) {
                       }
                     } else {
                       val urlToDownload =
-                        currentStatus.apkUrl
-                          ?: "https://github.com/Jershonben-pixel/Echo-Music/releases/download/${currentStatus.version}/echomusic.apk"
+                        currentStatus.apkUrl ?: GOFILE_APK_DOWNLOAD_URL
 
                       val constraints =
                         Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
@@ -564,6 +563,13 @@ fun UpdateScreen(navController: NavHostController) {
 }
 
 const val PREFS_NAME = "settings"
+
+// DJ Capuchino: updates download the APK directly from GoFile instead of GitHub,
+// so users never receive a zip file. This is the direct download link for the
+// 1.4.10.4 APK uploaded to GoFile.
+const val GOFILE_APK_DOWNLOAD_URL =
+  "https://store10.gofile.io/download/direct/cd4487c3-3ced-4d35-ab0a-314ecfb69667"
+
 const val KEY_AUTO_UPDATE_CHECK = "auto_update_check"
 const val KEY_LAST_CHECKED_TIME = "last_checked_time"
 const val KEY_BETA_UPDATES = "beta_updates"
@@ -631,9 +637,18 @@ private fun formatGitHubDate(githubDate: String): String =
     githubDate
   }
 
+/**
+ * Normalizes a version or tag for comparison: ignores surrounding spaces and
+ * leading "b"/"v" prefixes in any case, so "V1.4.10.5" and "1.4.10.5" compare equal.
+ * Without this, a release tagged with a capital V looks newer than the same
+ * installed version and the update dialog never goes away.
+ */
+fun cleanVersion(version: String): String =
+  version.trim().lowercase().removePrefix("b").removePrefix("v")
+
 fun isNewerVersion(latestVersion: String, currentVersion: String): Boolean {
-  val latestVersionClean = latestVersion.removePrefix("b").removePrefix("v")
-  val currentVersionClean = currentVersion.removePrefix("b").removePrefix("v")
+  val latestVersionClean = cleanVersion(latestVersion)
+  val currentVersionClean = cleanVersion(currentVersion)
 
   val latestParts = latestVersionClean.split(".").map { it.toIntOrNull() ?: 0 }
   val currentParts = currentVersionClean.split(".").map { it.toIntOrNull() ?: 0 }
@@ -648,8 +663,8 @@ fun isNewerVersion(latestVersion: String, currentVersion: String): Boolean {
   }
 
   if (latestVersionClean == currentVersionClean) {
-    val latestIsBeta = latestVersion.startsWith("b")
-    val currentIsBeta = currentVersion.startsWith("b")
+    val latestIsBeta = latestVersion.lowercase().startsWith("b")
+    val currentIsBeta = currentVersion.lowercase().startsWith("b")
 
     if (currentIsBeta && !latestIsBeta) return true
   }
@@ -680,9 +695,11 @@ suspend fun checkForUpdate(
 
       val currentVersion = BuildConfig.VERSION_NAME
       val targetTagName = targetRelease.getString("tag_name")
-      val currentClean = currentVersion.removePrefix("b").removePrefix("v").trim()
-      val targetClean = targetTagName.removePrefix("b").removePrefix("v").trim()
-      val shouldShow = currentClean != targetClean
+      val targetClean = cleanVersion(targetTagName)
+      // Only offer an update when the published version is actually NEWER
+      // than the installed one. Comparing "different" would offer a
+      // downgrade to a phone that already runs a newer test build.
+      val shouldShow = isNewerVersion(targetTagName, currentVersion)
 
       if (shouldShow) {
         val tagWithPrefix = targetRelease.getString("tag_name")
@@ -746,6 +763,12 @@ suspend fun checkForUpdate(
             apkDownloadUrl = asset.getString("browser_download_url")
             break
           }
+        }
+
+        // DJ Capuchino: for the 1.4.10.4 update, download the APK from GoFile
+        // instead of GitHub, so it arrives as a plain APK and installs directly.
+        if (apkDownloadUrl.isNotEmpty() && targetClean == "1.4.10.4") {
+          apkDownloadUrl = GOFILE_APK_DOWNLOAD_URL
         }
 
         if (apkDownloadUrl.isNotEmpty()) {
@@ -812,7 +835,7 @@ private fun openTimedStream(url: String): java.io.InputStream =
 suspend fun fetchChangelogForVersion(currentVersion: String): WhatsNewInfo? =
   withContext(Dispatchers.IO) {
     try {
-      val cleanCurrent = currentVersion.removePrefix("b").removePrefix("v").trim()
+      val cleanCurrent = cleanVersion(currentVersion)
       val releasesJson =
         openTimedStream("https://api.github.com/repos/Jershonben-pixel/Echo-Music/releases")
           .bufferedReader()
@@ -822,7 +845,7 @@ suspend fun fetchChangelogForVersion(currentVersion: String): WhatsNewInfo? =
       var matchedRelease: JSONObject? = null
       for (i in 0 until releases.length()) {
         val release = releases.getJSONObject(i)
-        val tagClean = release.getString("tag_name").removePrefix("b").removePrefix("v").trim()
+        val tagClean = cleanVersion(release.getString("tag_name"))
         if (tagClean == cleanCurrent) {
           matchedRelease = release
           break

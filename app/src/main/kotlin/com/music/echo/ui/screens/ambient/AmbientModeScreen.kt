@@ -46,11 +46,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.navigation.NavController
 import coil3.compose.AsyncImage
 import echo.music.iad1tya.LocalPlayerConnection
+import echo.music.iad1tya.R
 import echo.music.iad1tya.constants.*
 import echo.music.iad1tya.extensions.togglePlayPause
 import echo.music.iad1tya.ui.player.InlineLyricsView
@@ -181,7 +183,7 @@ fun AmbientModeScreen(navController: NavController) {
             ) {
               AsyncImage(
                 model = mediaMetadata?.thumbnailUrl,
-                contentDescription = "Album Art",
+                contentDescription = stringResource(R.string.album_art_2),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
               )
@@ -246,7 +248,7 @@ fun AmbientModeScreen(navController: NavController) {
       IconButton(onClick = { expandedMenu = true }) {
         Icon(
           imageVector = androidx.compose.material.icons.Icons.Rounded.MoreVert,
-          contentDescription = "Menu",
+          contentDescription = stringResource(R.string.menu),
           tint = Color.White.copy(alpha = 0.5f),
         )
       }
@@ -256,7 +258,7 @@ fun AmbientModeScreen(navController: NavController) {
         onDismissRequest = { expandedMenu = false },
       ) {
         androidx.compose.material3.DropdownMenuItem(
-          text = { Text("Settings") },
+          text = { Text(stringResource(R.string.settings)) },
           leadingIcon = { Icon(Icons.Rounded.Settings, contentDescription = null) },
           onClick = {
             expandedMenu = false
@@ -264,7 +266,7 @@ fun AmbientModeScreen(navController: NavController) {
           },
         )
         androidx.compose.material3.DropdownMenuItem(
-          text = { Text("Back") },
+          text = { Text(stringResource(R.string.cd_back)) },
           leadingIcon = { Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = null) },
           onClick = {
             expandedMenu = false

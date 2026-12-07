@@ -1705,7 +1705,7 @@ fun BottomSheetPlayer(
                 update(existingSong.song.copy(hideFromQuickPicks = false))
               }
             }
-            Toast.makeText(context, "Removed from disliked songs", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, R.string.removed_from_disliked_songs, Toast.LENGTH_SHORT).show()
           } else {
             context.dataStore.edit { prefs ->
               val existing = prefs[DislikedSongsKey] ?: emptySet()
@@ -1730,7 +1730,7 @@ fun BottomSheetPlayer(
                 matchingHistory.forEach { delete(it) }
               }
             }
-            Toast.makeText(context, "Song disliked. Skipped to next track.", Toast.LENGTH_SHORT)
+            Toast.makeText(context, R.string.song_disliked_skipped_to_next_track, Toast.LENGTH_SHORT)
               .show()
             playerConnection.player.seekToNext()
           }
@@ -1880,7 +1880,7 @@ fun BottomSheetPlayer(
               )
               Spacer(Modifier.width(4.dp))
               Text(
-                text = "Casting to $castDeviceName",
+                text = stringResource(R.string.casting_to, castDeviceName ?: "device"),
                 style = MaterialTheme.typography.labelMedium,
                 color = TextBackgroundColor.copy(alpha = 0.7f),
               )
@@ -2146,7 +2146,7 @@ fun BottomSheetPlayer(
                         painterResource(
                           if (isDisliked) R.drawable.thumb_down_filled else R.drawable.thumb_down,
                         ),
-                      contentDescription = "Dislike",
+                      contentDescription = stringResource(R.string.dislike),
                       tint = if (isDisliked) MaterialTheme.colorScheme.error else iconButtonColor,
                       modifier = Modifier.size(22.dp),
                     )
@@ -2243,7 +2243,7 @@ fun BottomSheetPlayer(
                   painterResource(
                     if (isDisliked) R.drawable.thumb_down_filled else R.drawable.thumb_down,
                   ),
-                contentDescription = "Dislike",
+                contentDescription = stringResource(R.string.dislike),
                 tint = if (isDisliked) MaterialTheme.colorScheme.error else textButtonColor,
                 modifier = Modifier.align(Alignment.Center).size(22.dp),
               )
@@ -2751,7 +2751,7 @@ fun BottomSheetPlayer(
                   }
                   5 -> {
                     Text(
-                      text = "PLAYING ON ${lanActivePeer?.name?.uppercase() ?: "DEVICE"}",
+                      text = stringResource(R.string.playing_on_lanactivepeer_name_uppercase, lanActivePeer?.name?.uppercase() ?: "DEVICE"),
                       style =
                         MaterialTheme.typography.labelSmall.copy(
                           fontWeight = FontWeight.Bold,

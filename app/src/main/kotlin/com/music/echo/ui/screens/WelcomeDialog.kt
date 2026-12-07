@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.res.stringResource
 import coil3.compose.AsyncImage
 import echo.music.iad1tya.BuildConfig
 import echo.music.iad1tya.R
@@ -57,7 +58,7 @@ fun WelcomeDialog(onDismissRequest: () -> Unit) {
         // Main Header
         WelcomeAppCard()
 
-        WelcomeSectionCard(title = "Follow Developer") {
+        WelcomeSectionCard(title = stringResource(R.string.follow_developer)) {
           WelcomeActionRow(
             icon = painterResource(R.drawable.ic_instagram_new),
             title = "Instagram",
@@ -80,10 +81,10 @@ fun WelcomeDialog(onDismissRequest: () -> Unit) {
           )
         }
 
-        WelcomeSectionCard(title = "Support DJ Capuchino") {
+        WelcomeSectionCard(title = stringResource(R.string.support_dj_capuchino)) {
           WelcomeActionRow(
             icon = painterResource(R.drawable.coffee),
-            title = "Buy Me a Coffee",
+            title = stringResource(R.string.buy_me_a_coffee),
             subtitle = "buymeacoffee.com/iad1tya",
             onClick = { uriHandler.openUri("https://buymeacoffee.com/iad1tya") },
           )
@@ -126,7 +127,7 @@ fun WelcomeDialog(onDismissRequest: () -> Unit) {
             modifier = Modifier.size(20.dp),
           )
           Spacer(modifier = Modifier.width(8.dp))
-          Text("Star the Repo", fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+          Text(stringResource(R.string.star_the_repo), fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
         }
 
         Button(
@@ -139,7 +140,7 @@ fun WelcomeDialog(onDismissRequest: () -> Unit) {
               contentColor = MaterialTheme.colorScheme.onPrimary,
             ),
         ) {
-          Text("Continue", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+          Text(stringResource(R.string.continue_action), fontWeight = FontWeight.Bold, fontSize = 16.sp)
         }
       }
     }

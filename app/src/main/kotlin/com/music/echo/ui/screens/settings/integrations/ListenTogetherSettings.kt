@@ -62,6 +62,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import echo.music.iad1tya.LocalPlayerAwareWindowInsets
 import echo.music.iad1tya.R
+import echo.music.iad1tya.constants.AutoTranslateChatKey
 import echo.music.iad1tya.constants.ListenTogetherAutoApprovalKey
 import echo.music.iad1tya.constants.ListenTogetherServerUrlKey
 import echo.music.iad1tya.constants.ListenTogetherSmartResyncKey
@@ -106,6 +107,7 @@ fun ListenTogetherSettings(
     rememberPreference(ListenTogetherServerUrlKey, ListenTogetherServers.defaultServerUrl)
   var username by rememberPreference(ListenTogetherUsernameKey, "")
   var autoApproval by rememberPreference(ListenTogetherAutoApprovalKey, false)
+  var autoTranslateChat by rememberPreference(AutoTranslateChatKey, true)
   var syncHostVolume by rememberPreference(ListenTogetherSyncVolumeKey, true)
   var smartResync by rememberPreference(ListenTogetherSmartResyncKey, true)
 
@@ -122,22 +124,22 @@ fun ListenTogetherSettings(
       when (event) {
         is ListenTogetherEvent.RoomCreated -> {}
         is ListenTogetherEvent.JoinApproved -> {
-          Toast.makeText(context, "Joined room: ${event.roomCode}", Toast.LENGTH_SHORT).show()
+          Toast.makeText(context, context.getString(R.string.joined_room, event.roomCode), Toast.LENGTH_SHORT).show()
         }
         is ListenTogetherEvent.JoinRejected -> {
-          Toast.makeText(context, "Join rejected: ${event.reason}", Toast.LENGTH_SHORT).show()
+          Toast.makeText(context, context.getString(R.string.join_rejected, event.reason), Toast.LENGTH_SHORT).show()
         }
         is ListenTogetherEvent.JoinRequestReceived -> {
-          Toast.makeText(context, "${event.username} wants to join", Toast.LENGTH_SHORT).show()
+          Toast.makeText(context, context.getString(R.string.wants_to_join, event.username), Toast.LENGTH_SHORT).show()
         }
         is ListenTogetherEvent.Kicked -> {
-          Toast.makeText(context, "Kicked: ${event.reason}", Toast.LENGTH_SHORT).show()
+          Toast.makeText(context, context.getString(R.string.kicked, event.reason), Toast.LENGTH_SHORT).show()
         }
         is ListenTogetherEvent.ConnectionError -> {
-          Toast.makeText(context, "Connection error: ${event.error}", Toast.LENGTH_SHORT).show()
+          Toast.makeText(context, context.getString(R.string.connection_error, event.error), Toast.LENGTH_SHORT).show()
         }
         is ListenTogetherEvent.ServerError -> {
-          Toast.makeText(context, "Error: ${event.message}", Toast.LENGTH_SHORT).show()
+          Toast.makeText(context, context.getString(R.string.error, event.message), Toast.LENGTH_SHORT).show()
         }
         else -> {}
       }
@@ -401,6 +403,27 @@ fun ListenTogetherSettings(
               onClick = {
                 if (roomState == null || role != RoomRole.GUEST) autoApproval = !autoApproval
               },
+            ),
+            Material3SettingsItem(
+              icon = painterResource(R.drawable.translate),
+              title = { Text(stringResource(R.string.chat_auto_translate)) },
+              trailingContent = {
+                Switch(
+                  checked = autoTranslateChat,
+                  onCheckedChange = { autoTranslateChat = it },
+                  thumbContent = {
+                    Icon(
+                      painter =
+                        painterResource(
+                          id = if (autoTranslateChat) R.drawable.check else R.drawable.close,
+                        ),
+                      contentDescription = null,
+                      modifier = Modifier.size(SwitchDefaults.IconSize),
+                    )
+                  },
+                )
+              },
+              onClick = { autoTranslateChat = !autoTranslateChat },
             ),
           ),
       )

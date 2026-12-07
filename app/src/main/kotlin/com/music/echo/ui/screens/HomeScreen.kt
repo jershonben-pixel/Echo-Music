@@ -1,8 +1,14 @@
 package echo.music.iad1tya.ui.screens
 
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -41,6 +47,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -52,6 +59,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.carousel.HorizontalCenteredHeroCarousel
 import androidx.compose.material3.carousel.rememberCarouselState
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -90,12 +98,26 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.work.BackoffPolicy
+import androidx.work.Constraints
+import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
+import androidx.work.workDataOf
 import coil3.compose.AsyncImage
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
@@ -140,6 +162,9 @@ import echo.music.iad1tya.playback.queues.ListQueue
 import echo.music.iad1tya.playback.queues.YouTubeQueue
 import echo.music.iad1tya.ui.component.AlbumGridItem
 import echo.music.iad1tya.ui.component.ArtistGridItem
+import echo.music.iad1tya.BuildConfig
+import echo.music.iad1tya.echomusic.updater.checkForUpdate
+import echo.music.iad1tya.echomusic.updater.downloadmanager.UpdateDownloadWorker
 import echo.music.iad1tya.ui.component.ChipsRow
 import echo.music.iad1tya.ui.component.HomeShortcutTile
 import echo.music.iad1tya.ui.component.LocalBottomSheetPageState
@@ -171,6 +196,10 @@ import echo.music.iad1tya.viewmodels.HomeViewModel
 import echo.music.iad1tya.viewmodels.PodcastsViewModel
 import kotlin.math.min
 import kotlin.random.Random
+import java.io.File
+import java.util.Date
+import java.util.Locale
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -452,6 +481,7 @@ fun HomeScreen(
   val playerConnection = LocalPlayerConnection.current ?: return
   val haptic = LocalHapticFeedback.current
   val uriHandler = LocalUriHandler.current
+  val context = LocalContext.current
 
   val isPlaying by playerConnection.isEffectivelyPlaying.collectAsState()
   val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
@@ -496,6 +526,14 @@ fun HomeScreen(
   val scope = rememberCoroutineScope()
 
   var randomizeJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+  var showChatMenu by remember { mutableStateOf(false) }
+  var showTvMenu by remember { mutableStateOf(false) }
+  var showUpdateConfirmDialog by remember { mutableStateOf(false) }
+  var pendingUpdateTag by remember { mutableStateOf("") }
+  var pendingUpdateApkUrl by remember { mutableStateOf("") }
+  var pendingUpdateSize by remember { mutableStateOf("") }
+  var isUpdateDownloading by remember { mutableStateOf(false) }
+  var updateDownloadProgress by remember { mutableStateOf(0f) }
 
   val lazylistState = rememberLazyListState()
   val gridItemSize by rememberEnumPreference(GridItemsSizeKey, GridItemSize.BIG)
@@ -511,6 +549,68 @@ fun HomeScreen(
     if (isRefreshing) {
       randomSeed = System.currentTimeMillis()
     }
+  }
+
+  // Opens the Android installer for a downloaded update APK. If installs from
+  // unknown sources are not allowed yet, opens that system setting once.
+  fun installUpdateApk(file: File) {
+    if (!file.exists()) return
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+      if (!context.packageManager.canRequestPackageInstalls()) {
+        val intent =
+          Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES).apply {
+            data = Uri.parse("package:${context.packageName}")
+          }
+        context.startActivity(intent)
+        return
+      }
+    }
+    val uri =
+      FileProvider.getUriForFile(
+        context,
+        "${context.packageName}.FileProvider",
+        file,
+      )
+    val installIntent =
+      Intent(Intent.ACTION_VIEW).apply {
+        setDataAndType(uri, "application/vnd.android.package-archive")
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+      }
+    ContextCompat.startActivity(context, installIntent, null)
+  }
+
+  // When an update download finishes, install it right away without asking.
+  LaunchedEffect(Unit) {
+    WorkManager.getInstance(context)
+      .getWorkInfosForUniqueWorkLiveData("update_download")
+      .observeForever { workInfos ->
+        val workInfo = workInfos?.firstOrNull() ?: return@observeForever
+        when (workInfo.state) {
+          WorkInfo.State.RUNNING -> {
+            isUpdateDownloading = true
+            updateDownloadProgress = workInfo.progress.getFloat("progress", 0f)
+          }
+          WorkInfo.State.SUCCEEDED -> {
+            isUpdateDownloading = false
+            val filePath = workInfo.outputData.getString("file_path")
+            if (filePath != null) {
+              installUpdateApk(File(filePath))
+            }
+          }
+          WorkInfo.State.FAILED,
+          WorkInfo.State.CANCELLED -> {
+            isUpdateDownloading = false
+            updateDownloadProgress = 0f
+            Toast.makeText(
+              context,
+              context.getString(R.string.download_failed),
+              Toast.LENGTH_SHORT,
+            ).show()
+          }
+          else -> {}
+        }
+      }
   }
 
   val foundInSettings = stringResource(R.string.found_in_settings_content)
@@ -846,6 +946,85 @@ fun HomeScreen(
         modifier = Modifier.hapticScrollEdge(lazylistState),
         contentPadding = LocalPlayerAwareWindowInsets.current.asPaddingValues(),
       ) {
+        // DJ Capuchino header: small turntable logo plus the app name, as on
+        // the splash screen when the app starts.
+        item(key = "dj_capuchino_header") {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.ic_launcher_foreground),
+                    contentDescription = null,
+                    modifier = Modifier
+                        .size(64.dp)
+                        .clip(RoundedCornerShape(12.dp)),
+                    contentScale = ContentScale.Crop,
+                )
+                Spacer(Modifier.width(12.dp))
+                Column {
+                    Text(
+                        text = buildAnnotatedString {
+                            withStyle(
+                                SpanStyle(
+                                    color = Color(0xFFE53935),
+                                    fontWeight = FontWeight.Bold,
+                                ),
+                            ) {
+                                append("DJ ")
+                            }
+                            withStyle(
+                                SpanStyle(
+                                    color = Color(0xFFFFA726),
+                                    fontWeight = FontWeight.Bold,
+                                ),
+                            ) {
+                                append("Capuchino")
+                            }
+                        },
+                        style = MaterialTheme.typography.headlineSmall,
+                    )
+                    Text(
+                        text = "Music",
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = Color.White,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+            }
+        }
+        // Current date and time at the top of the home screen, in the phone's
+        // language and time format, refreshed every 30 seconds.
+        item(key = "dj_capuchino_datetime") {
+            var nowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
+            LaunchedEffect(Unit) {
+                while (true) {
+                    delay(30_000)
+                    nowMillis = System.currentTimeMillis()
+                }
+            }
+            val dateTimeText = remember(nowMillis) {
+                val date = Date(nowMillis)
+                val dateFormat =
+                    java.text.DateFormat.getDateInstance(
+                        java.text.DateFormat.FULL, Locale.getDefault())
+                val timeFormat =
+                    java.text.DateFormat.getTimeInstance(
+                        java.text.DateFormat.SHORT, Locale.getDefault())
+                "${dateFormat.format(date)} · ${timeFormat.format(date)}"
+            }
+            Text(
+                text = dateTimeText,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+            )
+        }
         // No greeting header: Home opens on its filters, as YouTube Music does, with "Surprise me"
         // as the first of them.
         item(key = "radio_garden") {
@@ -872,6 +1051,359 @@ fun HomeScreen(
                 ),
             ) {
                 Text("Radio DJ Capuchino")
+            }
+        }
+        item(key = "dj_capuchino_tv") {
+            // DJ Capuchino TV: orange button below Radio DJ Capuchino. Opens a
+            // submenu with Plex and Pluto: each opens its app if installed,
+            // otherwise its website (Plex: https://www.plex.tv/,
+            // Pluto TV: https://pluto.tv/).
+            Button(
+                onClick = { showTvMenu = true },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFFFF6D00),
+                    contentColor = Color.White,
+                ),
+            ) {
+                Text("DJ CAPUCHINO TV")
+            }
+            if (showTvMenu) {
+                AlertDialog(
+                    onDismissRequest = { showTvMenu = false },
+                    title = { Text("DJ CAPUCHINO TV") },
+                    text = {
+                        Column {
+                            TextButton(
+                                onClick = {
+                                    showTvMenu = false
+                                    val plexIntent =
+                                        context.packageManager.getLaunchIntentForPackage(
+                                            "com.plexapp.android",
+                                        )
+                                    if (plexIntent != null) {
+                                        context.startActivity(plexIntent)
+                                    } else {
+                                        uriHandler.openUri("https://www.plex.tv/")
+                                    }
+                                },
+                            ) {
+                                Text("Plex")
+                            }
+                            TextButton(
+                                onClick = {
+                                    showTvMenu = false
+                                    val plutoIntent =
+                                        context.packageManager.getLaunchIntentForPackage(
+                                            "tv.pluto.android",
+                                        )
+                                    if (plutoIntent != null) {
+                                        context.startActivity(plutoIntent)
+                                    } else {
+                                        uriHandler.openUri("https://pluto.tv/")
+                                    }
+                                },
+                            ) {
+                                Text("Pluto")
+                            }
+                        }
+                    },
+                    confirmButton = {},
+                    dismissButton = {
+                        TextButton(onClick = { showTvMenu = false }) {
+                            Text(stringResource(R.string.cancel))
+                        }
+                    },
+                )
+            }
+        }
+        item(key = "dj_capuchino_chat") {
+            // Chat DJ Capuchino: blue button below DJ Capuchino TV. Opens a submenu
+            // with the in-app Listen Together chat ("listen_together" route) so users
+            // can message each other while listening, plus WhatsApp, Signal and
+            // Google Maps, and a "Compartir app" option that sends ONLY the direct
+            // APK download link via WhatsApp, so whoever receives it can install
+            // immediately without opening any GitHub page.
+            Button(
+                onClick = { showChatMenu = true },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF1E88E5),
+                    contentColor = Color.White,
+                ),
+            ) {
+                Text(stringResource(R.string.dj_capuchino_chat))
+            }
+            if (showChatMenu) {
+                AlertDialog(
+                    onDismissRequest = { showChatMenu = false },
+                    title = { Text(stringResource(R.string.dj_capuchino_chat)) },
+                    text = {
+                        Column {
+                            TextButton(
+                                onClick = {
+                                    showChatMenu = false
+                                    navController.navigate("listen_together")
+                                },
+                            ) {
+                                Text(stringResource(R.string.dj_capuchino_chat_in_app))
+                            }
+                            TextButton(
+                                onClick = {
+                                    showChatMenu = false
+                                    val whatsappIntent =
+                                        context.packageManager.getLaunchIntentForPackage(
+                                            "com.whatsapp",
+                                        )
+                                    if (whatsappIntent != null) {
+                                        context.startActivity(whatsappIntent)
+                                    } else {
+                                        Toast.makeText(
+                                            context,
+                                            context.getString(R.string.whatsapp_not_installed),
+                                            Toast.LENGTH_SHORT,
+                                        ).show()
+                                    }
+                                },
+                            ) {
+                                Text("WhatsApp")
+                            }
+                            TextButton(
+                                onClick = {
+                                    showChatMenu = false
+                                    val signalIntent =
+                                        context.packageManager.getLaunchIntentForPackage(
+                                            "org.thoughtcrime.securesms",
+                                        )
+                                    if (signalIntent != null) {
+                                        context.startActivity(signalIntent)
+                                    } else {
+                                        Toast.makeText(
+                                            context,
+                                            context.getString(R.string.signal_not_installed),
+                                            Toast.LENGTH_SHORT,
+                                        ).show()
+                                    }
+                                },
+                            ) {
+                                Text("Signal")
+                            }
+                            TextButton(
+                                onClick = {
+                                    showChatMenu = false
+                                    val mapsIntent =
+                                        context.packageManager.getLaunchIntentForPackage(
+                                            "com.google.android.apps.maps",
+                                        )
+                                    if (mapsIntent != null) {
+                                        context.startActivity(mapsIntent)
+                                    } else {
+                                        val mapsWebIntent =
+                                            Intent(
+                                                Intent.ACTION_VIEW,
+                                                Uri.parse("https://maps.google.com/"),
+                                            )
+                                        context.startActivity(mapsWebIntent)
+                                    }
+                                },
+                            ) {
+                                Text("Google Maps")
+                            }
+                            TextButton(
+                                onClick = {
+                                    showChatMenu = false
+                                    // DJ Capuchino: "Compartir app" sends ONLY the
+                                    // direct APK download link, so whoever gets the
+                                    // message can tap it and install immediately,
+                                    // without ever seeing a GitHub page. The link
+                                    // is the newest release's APK from GitHub; if
+                                    // this phone already has the newest version
+                                    // (or the check fails), share this installed
+                                    // version's direct link instead.
+                                    val shareDirectLink: (String) -> Unit = { directLink ->
+                                        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                            type = "text/plain"
+                                            putExtra(Intent.EXTRA_TEXT, directLink)
+                                            setPackage("com.whatsapp")
+                                        }
+                                        if (
+                                            shareIntent.resolveActivity(
+                                                context.packageManager,
+                                            ) != null
+                                        ) {
+                                            context.startActivity(shareIntent)
+                                        } else {
+                                            Toast.makeText(
+                                                context,
+                                                context.getString(R.string.whatsapp_not_installed),
+                                                Toast.LENGTH_SHORT,
+                                            ).show()
+                                        }
+                                    }
+                                    val installedDirectLink =
+                                        "https://github.com/Jershonben-pixel/Echo-Music/releases/download/v${BuildConfig.VERSION_NAME}/DJ-Capuchino-Music-${BuildConfig.VERSION_NAME}.apk"
+                                    scope.launch {
+                                        checkForUpdate(
+                                            context = context,
+                                            onSuccess = { _, _, _, _, _, _, _, apkUrl ->
+                                                shareDirectLink(
+                                                    apkUrl?.takeIf { it.isNotBlank() }
+                                                        ?: installedDirectLink,
+                                                )
+                                            },
+                                            onError = { shareDirectLink(installedDirectLink) },
+                                        )
+                                    }
+                                },
+                            ) {
+                                Text(stringResource(R.string.share_app))
+                            }
+                        }
+                    },
+                    confirmButton = {},
+                    dismissButton = {
+                        TextButton(onClick = { showChatMenu = false }) {
+                            Text(stringResource(R.string.cancel))
+                        }
+                    },
+                )
+            }
+        }
+        item(key = "dj_capuchino_update") {
+            // Actualizar: red button on the home screen. One tap checks GitHub
+            // releases/latest; if a newer version exists it ASKS the user
+            // first ("Actualizar" downloads the APK with
+            // UpdateDownloadWorker and opens the installer when it finishes;
+            // "Quedarme en esta versión" leaves the installed version as
+            // is). The app never announces an update on its own — the user
+            // only learns about one by tapping this button (or checking in
+            // Settings) — and then decides. Otherwise it says you're up to
+            // date.
+            val startUpdateDownload: (String, String, String) -> Unit =
+                { tag, apkUrl, size ->
+                    val constraints =
+                        Constraints.Builder()
+                            .setRequiredNetworkType(NetworkType.CONNECTED)
+                            .build()
+                    val downloadRequest =
+                        OneTimeWorkRequestBuilder<UpdateDownloadWorker>()
+                            .setInputData(
+                                workDataOf(
+                                    "apk_url" to apkUrl,
+                                    "version" to tag,
+                                    "file_size" to size,
+                                ),
+                            )
+                            .setConstraints(constraints)
+                            .setBackoffCriteria(
+                                BackoffPolicy.EXPONENTIAL,
+                                10,
+                                TimeUnit.SECONDS,
+                            )
+                            .addTag("update_download")
+                            .build()
+                    WorkManager.getInstance(context)
+                        .enqueueUniqueWork(
+                            "update_download",
+                            ExistingWorkPolicy.REPLACE,
+                            downloadRequest,
+                        )
+                    isUpdateDownloading = true
+                }
+            Button(
+                onClick = {
+                    if (isUpdateDownloading) return@Button
+                    scope.launch {
+                        checkForUpdate(
+                            context = context,
+                            onSuccess = { tag, isAvailable, _, size, _, _, _, apkUrl ->
+                                if (!isAvailable) {
+                                    Toast.makeText(
+                                        context,
+                                        context.getString(R.string.on_latest_version),
+                                        Toast.LENGTH_SHORT,
+                                    ).show()
+                                    return@checkForUpdate
+                                }
+                                if (apkUrl.isNullOrBlank()) {
+                                    Toast.makeText(
+                                        context,
+                                        context.getString(R.string.cant_check_updates),
+                                        Toast.LENGTH_SHORT,
+                                    ).show()
+                                    return@checkForUpdate
+                                }
+                                pendingUpdateTag = tag
+                                pendingUpdateApkUrl = apkUrl
+                                pendingUpdateSize = size
+                                showUpdateConfirmDialog = true
+                            },
+                            onError = {
+                                Toast.makeText(
+                                    context,
+                                    context.getString(R.string.cant_check_updates),
+                                    Toast.LENGTH_SHORT,
+                                ).show()
+                            },
+                        )
+                    }
+                },
+                enabled = !isUpdateDownloading,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFFD32F2F),
+                    contentColor = Color.White,
+                ),
+            ) {
+                Text(
+                    if (isUpdateDownloading) {
+                        stringResource(
+                            R.string.downloading_percent,
+                            (updateDownloadProgress * 100).toInt(),
+                        )
+                    } else {
+                        stringResource(R.string.update_available)
+                    },
+                )
+            }
+            if (showUpdateConfirmDialog) {
+                AlertDialog(
+                    onDismissRequest = { showUpdateConfirmDialog = false },
+                    title = { Text(stringResource(R.string.update_available_title)) },
+                    text = {
+                        Text(
+                            stringResource(
+                                R.string.version_available,
+                                pendingUpdateTag,
+                            ),
+                        )
+                    },
+                    confirmButton = {
+                        Button(
+                            onClick = {
+                                showUpdateConfirmDialog = false
+                                startUpdateDownload(
+                                    pendingUpdateTag,
+                                    pendingUpdateApkUrl,
+                                    pendingUpdateSize,
+                                )
+                            },
+                        ) {
+                            Text(stringResource(R.string.update_available))
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showUpdateConfirmDialog = false }) {
+                            Text(stringResource(R.string.stay_on_this_version))
+                        }
+                    },
+                )
             }
         }
     item(key = "home_chips") {

@@ -255,6 +255,10 @@ tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach 
 dependencies {
   implementation("nl.dionsegijn:konfetti-compose:2.2.0")
 
+  // ML Kit on-device chat translation (no API key, no account)
+  implementation("com.google.mlkit:translate:17.0.3")
+  implementation("com.google.mlkit:language-id:17.0.6")
+
   implementation(project(":core"))
   implementation(project(":playback"))
   implementation(project(":audio-dsp"))

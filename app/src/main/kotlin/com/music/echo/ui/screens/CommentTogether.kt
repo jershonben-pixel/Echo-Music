@@ -5,6 +5,7 @@ import android.net.Uri
 import android.widget.Toast
 import androidx.compose.animation.*
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -37,9 +38,12 @@ import androidx.navigation.NavController
 import echo.music.iad1tya.LocalListenTogetherManager
 import echo.music.iad1tya.LocalPlayerAwareWindowInsets
 import echo.music.iad1tya.R
+import echo.music.iad1tya.constants.AutoTranslateChatKey
 import echo.music.iad1tya.listentogether.ChatMessagePayload
+import echo.music.iad1tya.listentogether.ChatTranslator
 import echo.music.iad1tya.listentogether.RepliedMessage
 import echo.music.iad1tya.ui.utils.safeOpenUri
+import echo.music.iad1tya.utils.rememberPreference
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -57,6 +61,7 @@ fun CommentTogetherScreen(navController: NavController) {
   val lazyListState = rememberLazyListState()
   val focusManager = LocalFocusManager.current
   val coroutineScope = rememberCoroutineScope()
+  val darkTheme = isSystemInDarkTheme()
 
   LaunchedEffect(messages.size) {
     if (messages.isNotEmpty()) {
@@ -70,15 +75,20 @@ fun CommentTogetherScreen(navController: NavController) {
         title = {
           Column {
             Text(
-              text = stringResource(R.string.comments),
+              text = stringResource(R.string.room_chat),
               style = MaterialTheme.typography.titleLarge,
               fontWeight = FontWeight.Bold,
             )
-            roomState?.roomCode?.let { code ->
+            roomState?.let { room ->
+              val memberNames = room.users.filter { it.isConnected }.map { it.username }
+              val subtitle =
+                stringResource(R.string.room, room.roomCode) +
+                  if (memberNames.isNotEmpty()) " · " + memberNames.joinToString(", ") else ""
               Text(
-                text = "Room: $code",
+                text = subtitle,
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
               )
             }
           }
@@ -164,7 +174,9 @@ fun CommentTogetherScreen(navController: NavController) {
   ) { padding ->
     Box(
       modifier =
-        Modifier.fillMaxSize().padding(padding).background(MaterialTheme.colorScheme.surface),
+        Modifier.fillMaxSize().padding(padding).background(
+          if (darkTheme) Color(0xFF0B141A) else Color(0xFFECE5DD),
+        ),
     ) {
       if (messages.isEmpty()) {
         EmptyChatPlaceholder()
@@ -196,15 +208,35 @@ private fun MessageItem(
   onReply: (ChatMessagePayload) -> Unit,
 ) {
   val alignment = if (isMe) Alignment.End else Alignment.Start
+  // WhatsApp-style bubbles: green for own messages, white/dark for others.
+  val darkTheme = isSystemInDarkTheme()
   val bubbleColor =
-    if (isMe) MaterialTheme.colorScheme.primaryContainer
-    else MaterialTheme.colorScheme.surfaceVariant
-  val textColor =
-    if (isMe) MaterialTheme.colorScheme.onPrimaryContainer
-    else MaterialTheme.colorScheme.onSurfaceVariant
+    when {
+      isMe && darkTheme -> Color(0xFF005C4B)
+      isMe -> Color(0xFFDCF8C6)
+      darkTheme -> Color(0xFF202C33)
+      else -> Color.White
+    }
+  val textColor = if (darkTheme) Color.White else Color(0xFF111B21)
   val replyBgColor =
     if (isMe) MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
     else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f)
+
+  // Auto-translate incoming messages into this phone's system language.
+  // Own messages are never translated. Any failure just shows the original.
+  val autoTranslate by rememberPreference(AutoTranslateChatKey, true)
+  var translatedText by remember { mutableStateOf<String?>(null) }
+  var showOriginal by remember { mutableStateOf(false) }
+  LaunchedEffect(message.message, autoTranslate) {
+    if (!isMe && autoTranslate && message.message.isNotBlank()) {
+      translatedText = ChatTranslator.translate(message.message, Locale.getDefault().language)
+      showOriginal = false
+    } else {
+      translatedText = null
+      showOriginal = false
+    }
+  }
+  val showingTranslation = translatedText != null && !showOriginal
 
   Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = alignment) {
     if (!isMe) {
@@ -228,7 +260,10 @@ private fun MessageItem(
       tonalElevation = 2.dp,
       modifier =
         Modifier.widthIn(max = 280.dp)
-          .combinedClickable(onClick = {}, onLongClick = { onReply(message) }),
+          .combinedClickable(
+            onClick = { if (translatedText != null) showOriginal = !showOriginal },
+            onLongClick = { onReply(message) },
+          ),
     ) {
       Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
         message.replyTo?.let { reply ->
@@ -268,10 +303,25 @@ private fun MessageItem(
         Spacer(modifier = Modifier.height(2.dp))
 
         Text(
-          text = formatMessageWithLinks(message.message),
+          text =
+            formatMessageWithLinks(
+              if (showingTranslation) translatedText!! else message.message,
+            ),
           style = MaterialTheme.typography.bodyMedium,
           color = textColor,
         )
+
+        if (showingTranslation) {
+          Text(
+            text =
+              stringResource(R.string.chat_translated) +
+                " · " +
+                stringResource(R.string.chat_show_original),
+            style = MaterialTheme.typography.labelSmall,
+            color = textColor.copy(alpha = 0.6f),
+            modifier = Modifier.padding(top = 2.dp),
+          )
+        }
 
         Text(
           text = formatTime(message.timestamp),
@@ -320,8 +370,8 @@ private fun ChatInputArea(
       FloatingActionButton(
         onClick = onSend,
         shape = CircleShape,
-        containerColor = MaterialTheme.colorScheme.primary,
-        contentColor = MaterialTheme.colorScheme.onPrimary,
+        containerColor = Color(0xFF25D366),
+        contentColor = Color.White,
         modifier = Modifier.size(48.dp),
         elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp),
       ) {
@@ -365,13 +415,13 @@ private fun EmptyChatPlaceholder() {
     }
     Spacer(modifier = Modifier.height(24.dp))
     Text(
-      text = "No messages yet",
+      text = stringResource(R.string.no_messages_yet),
       style = MaterialTheme.typography.titleMedium,
       fontWeight = FontWeight.Bold,
       color = MaterialTheme.colorScheme.onSurface,
     )
     Text(
-      text = "Start the conversation!",
+      text = stringResource(R.string.start_the_conversation),
       style = MaterialTheme.typography.bodyMedium,
       color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -410,7 +460,7 @@ private fun formatMessageWithLinks(text: String): AnnotatedString {
               val intent =
                 Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply { `package` = context.packageName }
               context.startActivity(intent)
-              Toast.makeText(context, "Playing now", Toast.LENGTH_SHORT).show()
+              Toast.makeText(context, R.string.playing_now, Toast.LENGTH_SHORT).show()
             } catch (e: Exception) {
               context.safeOpenUri(url)
             }
@@ -428,6 +478,19 @@ private fun formatMessageWithLinks(text: String): AnnotatedString {
 }
 
 private fun formatTime(timestamp: Long): String {
-  val sdf = SimpleDateFormat("HH:mm", Locale.getDefault())
-  return sdf.format(Date(timestamp))
+  val locale = Locale.getDefault()
+  val messageDate = Date(timestamp)
+  if (android.text.format.DateUtils.isToday(timestamp)) {
+    return SimpleDateFormat("HH:mm", locale).format(messageDate)
+  }
+  val messageCalendar =
+    java.util.Calendar.getInstance(locale).apply { time = messageDate }
+  val nowCalendar = java.util.Calendar.getInstance(locale)
+  return if (messageCalendar.get(java.util.Calendar.YEAR) ==
+      nowCalendar.get(java.util.Calendar.YEAR)
+  ) {
+    SimpleDateFormat("d MMM, HH:mm", locale).format(messageDate)
+  } else {
+    SimpleDateFormat("d MMM yyyy, HH:mm", locale).format(messageDate)
+  }
 }

@@ -24,8 +24,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import androidx.datastore.preferences.core.edit
 import androidx.navigation.NavController
+import echo.music.iad1tya.R
 import echo.music.iad1tya.constants.BlockedArtistsKey
 import echo.music.iad1tya.utils.dataStore
 import echo.music.iad1tya.utils.rememberPreference
@@ -42,17 +44,17 @@ fun BlockedArtistsScreen(navController: NavController) {
   Scaffold(
     topBar = {
       TopAppBar(
-        title = { Text("Blocked Artists") },
+        title = { Text(stringResource(R.string.blocked_artists)) },
         navigationIcon = {
           IconButton(onClick = navController::navigateUp) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
           }
         },
       )
     },
   ) { padding ->
     if (blockedArtists.isEmpty()) {
-      Text("No blocked artists", modifier = Modifier.padding(padding).padding(16.dp))
+      Text(stringResource(R.string.no_blocked_artists), modifier = Modifier.padding(padding).padding(16.dp))
     } else {
       LazyColumn(
         modifier = Modifier.fillMaxSize().padding(padding),
@@ -94,7 +96,7 @@ fun BlockedArtistsScreen(navController: NavController) {
                   containerColor = androidx.compose.ui.graphics.Color.Transparent,
                 ),
               headlineContent = { Text(name, style = MaterialTheme.typography.titleMedium) },
-              supportingContent = { Text("ID: $id", style = MaterialTheme.typography.bodySmall) },
+              supportingContent = { Text(stringResource(R.string.id, id), style = MaterialTheme.typography.bodySmall) },
               trailingContent = {
                 OutlinedButton(
                   onClick = {
@@ -106,7 +108,7 @@ fun BlockedArtistsScreen(navController: NavController) {
                     }
                   },
                 ) {
-                  Text("Unblock")
+                  Text(stringResource(R.string.unblock))
                 }
               },
             )

@@ -35,6 +35,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import androidx.datastore.preferences.core.edit
 import androidx.navigation.NavController
 import coil3.compose.AsyncImage
@@ -57,10 +58,10 @@ fun DislikedSongsScreen(navController: NavController) {
   Scaffold(
     topBar = {
       TopAppBar(
-        title = { Text("Disliked Songs", fontWeight = FontWeight.Bold) },
+        title = { Text(stringResource(R.string.disliked_songs), fontWeight = FontWeight.Bold) },
         navigationIcon = {
           IconButton(onClick = navController::navigateUp) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
           }
         },
       )
@@ -72,7 +73,7 @@ fun DislikedSongsScreen(navController: NavController) {
         modifier = Modifier.fillMaxSize().padding(padding),
       ) {
         Text(
-          text = "No disliked songs",
+          text = stringResource(R.string.no_disliked_songs),
           style = MaterialTheme.typography.bodyLarge,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -172,7 +173,7 @@ fun DislikedSongsScreen(navController: NavController) {
                     }
                   },
                 ) {
-                  Text("Remove")
+                  Text(stringResource(R.string.remove))
                 }
               },
             )
