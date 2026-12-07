@@ -1,149 +1,120 @@
 package com.music.echo.ui.screens.wrapped
 
+import android.content.ActivityNotFoundException
+import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapShader
 import android.graphics.Canvas
-import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Shader
-import android.graphics.Typeface
+import android.net.Uri
+import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.core.content.FileProvider
 import androidx.core.graphics.createBitmap
-import coil3.imageLoader
-import coil3.request.CachePolicy
-import coil3.request.ErrorResult
-import coil3.request.ImageRequest
-import coil3.request.SuccessResult
-import coil3.request.allowHardware
-import coil3.toBitmap
-import echo.music.iad1tya.R
 import echo.music.iad1tya.db.entities.Song
-import echo.music.iad1tya.utils.ComposeToImage
+import java.io.File
+import java.io.FileOutputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private val Song?.artistsText: String
-  get() = this?.artists?.joinToString(", ") { it.name } ?: "Various Artists"
+internal val Song?.artistsText: String
+  get() = this?.artists?.joinToString(", ") { it.name }?.ifBlank { null } ?: "Various Artists"
 
-/** Authentic Spotify Wrapped colorway themes for recap posters. */
 enum class WrappedPosterTheme(
   val displayName: String,
   val composeBg: Color,
+  val composeBg2: Color,
   val composeAccent: Color,
   val composeHeadline: Color,
   val composeSecondary: Color,
-  val bgInt: Int,
-  val headlineInt: Int,
-  val accentInt: Int,
-  val secondaryInt: Int,
 ) {
   VIOLET_MINT(
-    displayName = "Neon Violet",
-    composeBg = Color(0xFF2810C0),
-    composeAccent = Color(0xFF00F5D4),
-    composeHeadline = Color(0xFFFFFFFF),
-    composeSecondary = Color(0xFFD8B4FE),
-    bgInt = 0xFF2810C0.toInt(),
-    headlineInt = 0xFFFFFFFF.toInt(),
-    accentInt = 0xFF00F5D4.toInt(),
-    secondaryInt = 0xFFD8B4FE.toInt(),
+    "Neon Violet",
+    Color(0xFF2810C0),
+    Color(0xFF8B5CF6),
+    Color(0xFF00F5D4),
+    Color.White,
+    Color(0xFFD8CCFF),
   ),
-  OBSIDIAN_GREEN(
-    displayName = "Spotify Obsidian",
-    composeBg = Color(0xFF121212),
-    composeAccent = Color(0xFF1DB954),
-    composeHeadline = Color(0xFFFFFFFF),
-    composeSecondary = Color(0xFFA7A7A7),
-    bgInt = 0xFF121212.toInt(),
-    headlineInt = 0xFFFFFFFF.toInt(),
-    accentInt = 0xFF1DB954.toInt(),
-    secondaryInt = 0xFFA7A7A7.toInt(),
+  OBSIDIAN(
+    "Obsidian",
+    Color(0xFF0D0D10),
+    Color(0xFF3F3F46),
+    Color(0xFFC6F432),
+    Color.White,
+    Color(0xFFA1A1AA),
   ),
   FIRE_RED(
-    displayName = "Crimson Gold",
-    composeBg = Color(0xFFC41E3A),
-    composeAccent = Color(0xFFFFDF00),
-    composeHeadline = Color(0xFFFFFFFF),
-    composeSecondary = Color(0xFFFECACA),
-    bgInt = 0xFFC41E3A.toInt(),
-    headlineInt = 0xFFFFFFFF.toInt(),
-    accentInt = 0xFFFFDF00.toInt(),
-    secondaryInt = 0xFFFECACA.toInt(),
+    "Crimson Gold",
+    Color(0xFFB3122E),
+    Color(0xFFF97316),
+    Color(0xFFFFDF00),
+    Color.White,
+    Color(0xFFFFD0D6),
   ),
   COBALT_BLUE(
-    displayName = "Electric Cobalt",
-    composeBg = Color(0xFF1E3A8A),
-    composeAccent = Color(0xFF38BDF8),
-    composeHeadline = Color(0xFFFFFFFF),
-    composeSecondary = Color(0xFFBFDBFE),
-    bgInt = 0xFF1E3A8A.toInt(),
-    headlineInt = 0xFFFFFFFF.toInt(),
-    accentInt = 0xFF38BDF8.toInt(),
-    secondaryInt = 0xFFBFDBFE.toInt(),
+    "Electric Cobalt",
+    Color(0xFF1B2F7A),
+    Color(0xFF0EA5E9),
+    Color(0xFF7DD3FC),
+    Color.White,
+    Color(0xFFC7D7FB),
   ),
   SUNSET_ORANGE(
-    displayName = "Sunset Tangerine",
-    composeBg = Color(0xFFC2410C),
-    composeAccent = Color(0xFFFFFBEB),
-    composeHeadline = Color(0xFFFFFFFF),
-    composeSecondary = Color(0xFFFED7AA),
-    bgInt = 0xFFC2410C.toInt(),
-    headlineInt = 0xFFFFFFFF.toInt(),
-    accentInt = 0xFFFFFBEB.toInt(),
-    secondaryInt = 0xFFFED7AA.toInt(),
+    "Sunset",
+    Color(0xFFC2410C),
+    Color(0xFFF59E0B),
+    Color(0xFFFFF4D6),
+    Color.White,
+    Color(0xFFFFD9B8),
+  ),
+  BUBBLEGUM(
+    "Bubblegum",
+    Color(0xFFD0246F),
+    Color(0xFFF472B6),
+    Color(0xFFFFF0A3),
+    Color.White,
+    Color(0xFFFFD6E8),
+  ),
+  FOREST(
+    "Forest",
+    Color(0xFF053D2F),
+    Color(0xFF10B981),
+    Color(0xFFD9F99D),
+    Color.White,
+    Color(0xFFB4E6D2),
+  ),
+  PAPER(
+    "Paper",
+    Color(0xFFF3EEE4),
+    Color(0xFFE4D6BE),
+    Color(0xFFE4572E),
+    Color(0xFF15120F),
+    Color(0xFF5E5850),
   ),
 }
 
 object WrappedShareHelper {
 
-  private fun Paint.truncate(text: String, maxWidth: Float): String {
-    if (measureText(text) <= maxWidth) return text
-    var len = text.length
-    while (len > 0 && measureText(text.take(len) + "…") > maxWidth) {
-      len--
-    }
-    return if (len > 0) text.take(len) + "…" else ""
+  private const val INSTAGRAM_PACKAGE = "com.instagram.android"
+
+  private fun Color.hex(): String = String.format("#%06X", 0xFFFFFF and toArgb())
+
+  private fun cacheUri(context: Context, bitmap: Bitmap, name: String): Uri {
+    val dir = File(context.cacheDir, "images").apply { mkdirs() }
+    val file = File(dir, "$name.png")
+    FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    return FileProvider.getUriForFile(context, "${context.packageName}.FileProvider", file)
   }
 
-  private fun drawRoundedBitmap(
-    canvas: Canvas,
-    bitmap: Bitmap,
-    rect: RectF,
-    cornerRadius: Float,
-  ) {
-    val scale =
-      maxOf(rect.width() / bitmap.width.toFloat(), rect.height() / bitmap.height.toFloat())
-    val scaledWidth = bitmap.width * scale
-    val scaledHeight = bitmap.height * scale
-    val dx = rect.left + (rect.width() - scaledWidth) / 2f
-    val dy = rect.top + (rect.height() - scaledHeight) / 2f
-
-    val matrix =
-      Matrix().apply {
-        setScale(scale, scale)
-        postTranslate(dx, dy)
-      }
-    val shader =
-      BitmapShader(bitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply {
-        setLocalMatrix(matrix)
-      }
-    val paint =
-      Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        this.shader = shader
-        isFilterBitmap = true
-      }
-    canvas.drawRoundRect(rect, cornerRadius, cornerRadius, paint)
-  }
-
-  suspend fun shareWrappedSummary(
-    context: Context,
-    data: WrappedData,
-    posterTheme: WrappedPosterTheme = WrappedPosterTheme.VIOLET_MINT,
-    isStoryFormat: Boolean = true,
-  ) =
+  suspend fun saveToGallery(context: Context, bitmap: Bitmap, fileName: String): Boolean =
     withContext(Dispatchers.IO) {
       val width = 1080
       val height = 1920
