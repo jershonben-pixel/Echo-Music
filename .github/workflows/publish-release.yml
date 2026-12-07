@@ -1,0 +1,52 @@
+name: Publish Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag
+        required: true
+        default: v1.4.11
+      title:
+        description: Release title
+        required: true
+        default: DJ Capuchino Music 1.4.11
+      run_id:
+        description: Android CI run ID with the APK artifact
+        required: true
+        default: "47781719759"
+      asset_name:
+        description: APK asset name
+        required: true
+        default: DJ-Capuchino-Music-1.4.11.apk
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag }}
+      TITLE: ${{ inputs.title }}
+      RUN_ID: ${{ inputs.run_id }}
+      ASSET_NAME: ${{ inputs.asset_name }}
+    steps:
+      - name: Download APK artifact
+        run: |
+          artifact_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/artifacts" --jq '.artifacts[] | select(.name=="Echo-Music-Universal-APK") | .id' | head -n 1)
+          test -n "$artifact_id"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact_id/zip" > artifact.zip
+          unzip -o artifact.zip
+          apk=$(find . -name '*.apk' -type f | head -n 1)
+          test -n "$apk"
+          cp "$apk" "$ASSET_NAME"
+          ls -l "$ASSET_NAME"
+      - name: Publish release
+        run: |
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$ASSET_NAME" --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$TAG" "$ASSET_NAME" --repo "$GITHUB_REPOSITORY" --target main --title "$TITLE" --notes "$TITLE" --latest
+          fi
