@@ -26,6 +26,10 @@ class UpdateDownloadWorker(private val context: Context, workerParams: WorkerPar
       val apkUrl = inputData.getString("apk_url") ?: return@withContext Result.failure()
       val version = inputData.getString("version") ?: "unknown"
       val fileSize = inputData.getString("file_size") ?: ""
+      // DJ Capuchino: initialize here so the red home Update button works
+      // without opening Settings > Update first (that screen was the only
+      // place calling initialize, so home-button downloads always failed).
+      DownloadNotificationManager.initialize(context)
 
       try {
         val startingNotification =
