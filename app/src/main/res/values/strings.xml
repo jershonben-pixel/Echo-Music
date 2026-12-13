@@ -715,7 +715,7 @@
     <string name="display_density_desc">Manage Display density settings</string>
     <string name="download_quality_title_desc">Manage Download Quality settings</string>
     <string name="downloaded_songs_desc">Manage Downloaded songs settings</string>
-    <string name="echomusic_1_desc">Manage Vivi Music (Fluid) settings</string>
+    <string name="echomusic_1_desc">Manage DJ Capuchino Music (Fluid) settings</string>
     <string name="enable_desc">Enable or disable</string>
     <string name="enable_authentication_desc">Enable or disable authentication</string>
     <string name="enable_dynamic_theme_desc">Enable or disable dynamic theme</string>
@@ -1039,7 +1039,7 @@
     <string name="whatsapp_not_installed">WhatsApp is not installed</string>
     <string name="signal_not_installed">Signal is not installed</string>
     <string name="share_app">Share app</string>
-    <string name="share_app_text">Download DJ Capuchino Music! https://github.com/jershonben-pixel/Echo-Music/releases/latest</string>
+    <string name="share_app_text">Download DJ Capuchino Music! https://www.youtube.com/@jershonzablov1458</string>
     <!-- DJ Capuchino i18n -->
     <string name="cannot_write_to_selected_destination">Cannot write to selected destination. Please choose a valid directory.</string>
     <string name="downloads">Downloads</string>
@@ -1397,7 +1397,7 @@
     <string name="tap_sync_to_library_to_import_all_available_songs">Tap \'Sync to Library\' to import all available songs</string>
     <string name="tap_sync_to_library_to_import_audio_from_your_server">Tap \'Sync to Library\' to import audio from your server</string>
     <string name="unlock_wrapped_story_progress">You\'ve played %1$d songs so far. Listen to at least %2$d tracks to unlock your personalized DJ Capuchino Wrapped story.</string>
-    <string name="visit_github_for_setup_guide">Visit github.com/Jershonben-pixel/Echo-Music for setup guide</string>
+    <string name="visit_github_for_setup_guide">Visit DJ Capuchino Music for setup guide</string>
     <string name="whats_new_heading">What\'s New</string>
     <string name="you_couldn_t_be_fenced_in">You couldn\'t\nbe fenced in.</string>
     <string name="chat_translated">Translated</string>
