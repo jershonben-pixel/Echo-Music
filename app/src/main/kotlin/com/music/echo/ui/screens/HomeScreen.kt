@@ -1028,7 +1028,7 @@ fun HomeScreen(
         // No greeting header: Home opens on its filters, as YouTube Music does, with "Surprise me"
         // as the first of them.
         item(key = "dj_capuchino_saved_youtube") {
-            // Compact futuristic row: wide gray Música guardada button for
+            // Top row: wide gray Música guardada button for
             // downloaded songs (offline) plus a separate square YouTube
             // logo button opening the exact mobile YouTube URL externally.
             Row(
@@ -1043,12 +1043,7 @@ fun HomeScreen(
                     modifier = Modifier
                         .weight(1f)
                         .height(56.dp),
-                    shape = RoundedCornerShape(
-                        topStart = 16.dp,
-                        topEnd = 4.dp,
-                        bottomStart = 4.dp,
-                        bottomEnd = 16.dp,
-                    ),
+                    shape = RoundedCornerShape(16.dp),
                     border = BorderStroke(1.5.dp, Color(0xFFBDBDBD)),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Color(0xFF616161),
@@ -1072,12 +1067,7 @@ fun HomeScreen(
                 Button(
                     onClick = { uriHandler.openUri("https://m.youtube.com/") },
                     modifier = Modifier.size(56.dp),
-                    shape = RoundedCornerShape(
-                        topStart = 16.dp,
-                        topEnd = 4.dp,
-                        bottomStart = 4.dp,
-                        bottomEnd = 16.dp,
-                    ),
+                    shape = RoundedCornerShape(16.dp),
                     border = BorderStroke(1.5.dp, Color(0xFFFF1744)),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Color.White,
@@ -1095,14 +1085,8 @@ fun HomeScreen(
             }
         }
         item(key = "dj_capuchino_main_grid") {
-            // Compact futuristic glass chips with clipped corners and neon
-            // borders, in two columns, preserving the existing actions.
-            val futuristicShape = RoundedCornerShape(
-                topStart = 16.dp,
-                topEnd = 4.dp,
-                bottomStart = 4.dp,
-                bottomEnd = 16.dp,
-            )
+            // Orbital round glass buttons with neon rings and short labels,
+            // preserving the existing actions.
             val glassColor = Color(0xE61A1F2B)
             val radioBlink = rememberInfiniteTransition(label = "radio_dj_capuchino_blink")
             val radioBlinkAlpha by radioBlink.animateFloat(
@@ -1114,103 +1098,109 @@ fun HomeScreen(
                 ),
                 label = "radio_dj_capuchino_alpha",
             )
-            Column(
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                    .padding(horizontal = 16.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.Top,
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.weight(1f),
                 ) {
                     Button(
                         onClick = { uriHandler.openUri("https://radio.garden/") },
                         modifier = Modifier
-                            .weight(1f)
-                            .height(56.dp)
+                            .size(64.dp)
                             .alpha(radioBlinkAlpha),
-                        shape = futuristicShape,
-                        border = BorderStroke(1.5.dp, Color(0xFF00E676)),
+                        shape = CircleShape,
+                        border = BorderStroke(2.dp, Color(0xFF00E676)),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = glassColor,
                             contentColor = Color(0xFF69F0AE),
                         ),
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                        contentPadding = PaddingValues(0.dp),
                     ) {
                         Icon(
                             painter = painterResource(R.drawable.radio),
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp),
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Text(
-                            text = "Radio DJ Capuchino",
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold,
-                            textAlign = TextAlign.Center,
-                            maxLines = 2,
+                            contentDescription = "Radio DJ Capuchino",
+                            modifier = Modifier.size(28.dp),
                         )
                     }
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = "Radio",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = Color(0xFF69F0AE),
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                    )
+                }
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.weight(1f),
+                ) {
                     Button(
                         onClick = { showTvMenu = true },
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(56.dp),
-                        shape = futuristicShape,
-                        border = BorderStroke(1.5.dp, Color(0xFFFF9100)),
+                        modifier = Modifier.size(64.dp),
+                        shape = CircleShape,
+                        border = BorderStroke(2.dp, Color(0xFFFF9100)),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = glassColor,
                             contentColor = Color(0xFFFFB74D),
                         ),
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                        contentPadding = PaddingValues(0.dp),
                     ) {
                         Icon(
                             painter = painterResource(R.drawable.cast_tv),
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp),
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Text(
-                            text = "DJ Capuchino TV",
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold,
-                            textAlign = TextAlign.Center,
-                            maxLines = 2,
+                            contentDescription = "DJ Capuchino TV",
+                            modifier = Modifier.size(28.dp),
                         )
                     }
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = "TV",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = Color(0xFFFFB74D),
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                    )
                 }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.weight(1f),
                 ) {
                     Button(
                         onClick = { showChatMenu = true },
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(56.dp),
-                        shape = futuristicShape,
-                        border = BorderStroke(1.5.dp, Color(0xFF00E5FF)),
+                        modifier = Modifier.size(64.dp),
+                        shape = CircleShape,
+                        border = BorderStroke(2.dp, Color(0xFF00E5FF)),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = glassColor,
                             contentColor = Color(0xFF84FFFF),
                         ),
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                        contentPadding = PaddingValues(0.dp),
                     ) {
                         Icon(
                             painter = painterResource(R.drawable.chat_msg),
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp),
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Text(
-                            text = stringResource(R.string.dj_capuchino_chat),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold,
-                            textAlign = TextAlign.Center,
-                            maxLines = 2,
+                            contentDescription = stringResource(R.string.dj_capuchino_chat),
+                            modifier = Modifier.size(28.dp),
                         )
                     }
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = "Chat",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = Color(0xFF84FFFF),
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                    )
+                }
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.weight(1f),
+                ) {
                     Button(
                         onClick = {
                             val mapsIntent =
@@ -1228,31 +1218,29 @@ fun HomeScreen(
                                 context.startActivity(mapsWebIntent)
                             }
                         },
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(56.dp),
-                        shape = futuristicShape,
-                        border = BorderStroke(1.5.dp, Color(0xFFD500F9)),
+                        modifier = Modifier.size(64.dp),
+                        shape = CircleShape,
+                        border = BorderStroke(2.dp, Color(0xFFD500F9)),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = glassColor,
                             contentColor = Color(0xFFEA80FC),
                         ),
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                        contentPadding = PaddingValues(0.dp),
                     ) {
                         Icon(
                             painter = painterResource(R.drawable.location_on),
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp),
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Text(
-                            text = "Google Maps",
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold,
-                            textAlign = TextAlign.Center,
-                            maxLines = 2,
+                            contentDescription = "Google Maps",
+                            modifier = Modifier.size(28.dp),
                         )
                     }
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = "Maps",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = Color(0xFFEA80FC),
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                    )
                 }
             }
             if (showTvMenu) {
@@ -1336,26 +1324,6 @@ fun HomeScreen(
                                 },
                             ) {
                                 Text("WhatsApp")
-                            }
-                            TextButton(
-                                onClick = {
-                                    showChatMenu = false
-                                    val signalIntent =
-                                        context.packageManager.getLaunchIntentForPackage(
-                                            "org.thoughtcrime.securesms",
-                                        )
-                                    if (signalIntent != null) {
-                                        context.startActivity(signalIntent)
-                                    } else {
-                                        Toast.makeText(
-                                            context,
-                                            context.getString(R.string.signal_not_installed),
-                                            Toast.LENGTH_SHORT,
-                                        ).show()
-                                    }
-                                },
-                            ) {
-                                Text("Signal")
                             }
                             TextButton(
                                 onClick = {
