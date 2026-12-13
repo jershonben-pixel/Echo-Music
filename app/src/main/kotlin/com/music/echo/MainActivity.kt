@@ -591,12 +591,11 @@ class MainActivity : ComponentActivity() {
     var availableUpdateDownloadUrl by remember { androidx.compose.runtime.mutableStateOf("") }
     var availableUpdateSize by remember { androidx.compose.runtime.mutableStateOf("") }
 
-    // DJ Capuchino: mandatory update download. Same in-app download the home
-    // screen red Update button uses: downloads the APK with
-    // UpdateDownloadWorker, and the home screen opens the installer as soon
-    // as it finishes. The mandatory dialog is NOT dismissed here — it stays
-    // on screen until the new version is installed.
-    fun startMandatoryUpdateDownload() {
+    // DJ Capuchino: update download from the startup announcement. Same
+    // in-app download the home screen red Update button uses: downloads the
+    // APK with UpdateDownloadWorker, and the home screen opens the installer
+    // as soon as it finishes.
+    fun startUpdateDownloadFromPrompt() {
       val tag = availableUpdateVersion
       val apkUrl = availableUpdateDownloadUrl
       if (tag.isBlank() || apkUrl.isBlank()) return
@@ -675,12 +674,25 @@ class MainActivity : ComponentActivity() {
             )
             saveUpdateAvailableState(context, isAvailable)
 
-            // DJ Capuchino: mandatory update. When a newer version exists,
-            // the app shows a non-dismissible dialog on startup and cannot
-            // be used until the user updates — nobody stays on an old
-            // version. The dialog is only shown when the direct APK link
-            // came back with the check, so the Update button always works.
-            if (isAvailable && !apkUrl.isNullOrBlank()) {
+            // DJ Capuchino: update announcement with three opportunities.
+            // When a newer version exists, startup asks whether to update
+            // or stay on the old version, at most three times per target
+            // version; on the fourth launch it no longer appears. The
+            // announcement is only shown when the direct APK link came back
+            // with the check, so the Actualizar button always works, and
+            // each showing is recorded before it appears.
+            if (
+              isAvailable &&
+                !apkUrl.isNullOrBlank() &&
+                echo.music.iad1tya.echomusic.updater.shouldShowUpdatePrompt(
+                  context,
+                  latestVersion,
+                )
+            ) {
+              echo.music.iad1tya.echomusic.updater.recordUpdatePromptShown(
+                context,
+                latestVersion,
+              )
               availableUpdateVersion = latestVersion
               availableUpdateChangelog = changelog
               availableUpdateDescription = description
@@ -860,7 +872,11 @@ class MainActivity : ComponentActivity() {
           version = availableUpdateVersion,
           changelog = availableUpdateChangelog,
           description = availableUpdateDescription,
-          onUpdate = { startMandatoryUpdateDownload() },
+          onUpdate = {
+            showUpdateDialog = false
+            startUpdateDownloadFromPrompt()
+          },
+          onStay = { showUpdateDialog = false },
         )
       } else {
         whatsNewInfo?.let { info ->

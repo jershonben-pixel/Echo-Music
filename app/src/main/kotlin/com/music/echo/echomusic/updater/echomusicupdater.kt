@@ -585,6 +585,39 @@ fun saveUpdateAvailableState(context: Context, available: Boolean) {
   sharedPrefs.edit().putBoolean(KEY_UPDATE_AVAILABLE, available).apply()
 }
 
+// DJ Capuchino: the startup update announcement is offered at most
+// MAX_UPDATE_PROMPT_SHOWS times per target version. Each time it is shown
+// counts as one opportunity; on the fourth launch it no longer appears.
+// A newer target version starts a fresh counter from zero.
+const val KEY_UPDATE_PROMPT_VERSION = "update_prompt_version"
+const val KEY_UPDATE_PROMPT_COUNT = "update_prompt_count"
+const val MAX_UPDATE_PROMPT_SHOWS = 3
+
+fun shouldShowUpdatePrompt(context: Context, targetVersion: String): Boolean {
+  val sharedPrefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+  val promptedVersion = sharedPrefs.getString(KEY_UPDATE_PROMPT_VERSION, "") ?: ""
+  if (promptedVersion != cleanVersion(targetVersion)) return true
+  return sharedPrefs.getInt(KEY_UPDATE_PROMPT_COUNT, 0) < MAX_UPDATE_PROMPT_SHOWS
+}
+
+fun recordUpdatePromptShown(context: Context, targetVersion: String) {
+  val sharedPrefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+  val cleanTarget = cleanVersion(targetVersion)
+  val promptedVersion = sharedPrefs.getString(KEY_UPDATE_PROMPT_VERSION, "") ?: ""
+  val newCount =
+    if (promptedVersion == cleanTarget) {
+      sharedPrefs.getInt(KEY_UPDATE_PROMPT_COUNT, 0) + 1
+    } else {
+      1
+    }
+  // commit() so the count survives the app being closed right away.
+  sharedPrefs
+    .edit()
+    .putString(KEY_UPDATE_PROMPT_VERSION, cleanTarget)
+    .putInt(KEY_UPDATE_PROMPT_COUNT, newCount)
+    .commit()
+}
+
 fun getAutoUpdateCheckSetting(context: Context): Boolean {
   val sharedPrefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
   return sharedPrefs.getBoolean(KEY_AUTO_UPDATE_CHECK, true)

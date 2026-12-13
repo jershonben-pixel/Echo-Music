@@ -21,17 +21,18 @@ import racra.compose.smooth_corner_rect_library.AbsoluteSmoothCornerShape
 /**
  * Displays a dialog informing the user that a newer version of the application is available.
  *
- * DJ Capuchino: this dialog is MANDATORY. It cannot be dismissed (no "Next time"
- * button, back press and outside taps do nothing) and the only action is [onUpdate],
- * which downloads the new APK inside the app and opens the installer when it
- * finishes. The dialog stays on screen until the new version is installed, so
- * nobody can keep using an old version once a newer one exists.
+ * DJ Capuchino: this announcement asks the user whether to update or stay on
+ * the old version. It is shown at most three times per target version (the
+ * counter lives in the updater); after that it no longer appears. [onUpdate]
+ * downloads the new APK inside the app and opens the installer when it
+ * finishes; [onStay] closes the announcement and enters the app normally.
+ * Back press and outside taps behave like [onStay].
  *
  * @param version The latest version tag or display string.
  * @param changelog Pre-parsed structured changelog sections, if available.
  * @param description Raw release description or fallback Markdown text.
- * @param onUpdate Invoked when the user taps Update: starts the in-app download
- * of the new version. The dialog is NOT dismissed here on purpose.
+ * @param onUpdate Invoked when the user taps "Actualizar".
+ * @param onStay Invoked when the user taps "Quedarme" or dismisses the dialog.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -40,6 +41,7 @@ fun UpdateAvailableDialog(
   changelog: List<ChangelogSection>,
   description: String?,
   onUpdate: () -> Unit,
+  onStay: () -> Unit,
 ) {
   val cardShape =
     AbsoluteSmoothCornerShape(
@@ -55,7 +57,7 @@ fun UpdateAvailableDialog(
   val blockShape = AbsoluteSmoothCornerShape(22.dp, 60)
   val actionShape = AbsoluteSmoothCornerShape(18.dp, 60)
 
-  BasicAlertDialog(onDismissRequest = {}) {
+  BasicAlertDialog(onDismissRequest = onStay) {
     Surface(
       modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth(),
       shape = cardShape,
@@ -107,6 +109,11 @@ fun UpdateAvailableDialog(
               text = stringResource(R.string.version_available, version),
               style = MaterialTheme.typography.titleLarge,
               fontWeight = FontWeight.Bold,
+            )
+
+            Text(
+              text = "¿Quieres actualizarte o te quedas con la vieja versión?",
+              style = MaterialTheme.typography.bodyLarge,
             )
           }
         }
@@ -188,13 +195,19 @@ fun UpdateAvailableDialog(
         Row(
           modifier = Modifier.fillMaxWidth(),
           verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.End,
+          horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
         ) {
+          TextButton(
+            onClick = onStay,
+            shape = actionShape,
+          ) {
+            Text(text = "Quedarme")
+          }
           Button(
             onClick = onUpdate,
             shape = actionShape,
           ) {
-            Text(text = stringResource(R.string.update_available))
+            Text(text = "Actualizar")
           }
         }
       }
