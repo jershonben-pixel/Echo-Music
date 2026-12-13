@@ -294,11 +294,17 @@ fun DiscordSettings(
       key = DiscordActivityButton2UrlSourceKey,
       defaultValue = "custom",
     )
-  val (button2CustomUrl) =
+  val (button2CustomUrl, onButton2CustomUrlChange) =
     rememberPreference(
       key = DiscordActivityButton2CustomUrlKey,
-      defaultValue = "https://github.com/Jershonben-pixel/Echo-Music",
+      defaultValue = "https://www.youtube.com/@jershonzablov1458",
     )
+
+  LaunchedEffect(button2CustomUrl) {
+    if (button2CustomUrl == "https://github.com/Jershonben-pixel/Echo-Music") {
+      onButton2CustomUrlChange("https://www.youtube.com/@jershonzablov1458")
+    }
+  }
 
   val (activityType, onActivityTypeChange) =
     rememberPreference(
@@ -1286,7 +1292,7 @@ fun RichPresence(
   button2Label: String = "Go to DJ Capuchino Music",
   button2Enabled: Boolean = true,
   button2UrlSource: String = "custom",
-  button2CustomUrl: String = "https://github.com/Jershonben-pixel/Echo-Music",
+  button2CustomUrl: String = "https://www.youtube.com/@jershonzablov1458",
   isPlaying: Boolean = false,
 ) {
   val context = LocalContext.current

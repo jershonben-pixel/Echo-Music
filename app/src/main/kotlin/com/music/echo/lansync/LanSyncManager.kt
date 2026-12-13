@@ -359,7 +359,7 @@ class LanSyncManager private constructor(private val appContext: Context) {
     try {
       val wifi = appContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager
       multicastLock =
-        wifi?.createMulticastLock("EchoMusicLanSync")?.apply {
+        wifi?.createMulticastLock("DJCapuchinoLanSync")?.apply {
           setReferenceCounted(false)
           acquire()
         }
@@ -441,7 +441,7 @@ class LanSyncManager private constructor(private val appContext: Context) {
     nsdManager = nsd
     val info =
       NsdServiceInfo().apply {
-        serviceName = "EchoMusic-${deviceId.take(8)}"
+        serviceName = "DJCapuchinoMusic-${deviceId.take(8)}"
         serviceType = SERVICE_TYPE
         setPort(port)
         setAttribute("id", deviceId)

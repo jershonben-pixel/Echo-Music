@@ -44,12 +44,12 @@ class CustomDownloadManager {
           val inputStream = connection.inputStream
 
           val downloadDir =
-            File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "echo_updates")
+            File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "dj_capuchino_updates")
           if (!downloadDir.exists()) {
             downloadDir.mkdirs()
           }
 
-          val outputFile = File(downloadDir, "echomusic.apk")
+          val outputFile = File(downloadDir, "DJ-Capuchino-Music.apk")
           val outputStream = FileOutputStream(outputFile)
 
           val buffer = ByteArray(8192)

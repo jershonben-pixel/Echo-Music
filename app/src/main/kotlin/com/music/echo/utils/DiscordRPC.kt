@@ -280,9 +280,15 @@ class DiscordRPC(
     val button1UrlSource = context.dataStore[DiscordActivityButton1UrlSourceKey] ?: "songurl"
     val button1CustomUrl = context.dataStore[DiscordActivityButton1CustomUrlKey] ?: ""
     val button2UrlSource = context.dataStore[DiscordActivityButton2UrlSourceKey] ?: "custom"
-    val button2CustomUrl =
+    val storedButton2CustomUrl =
       context.dataStore[DiscordActivityButton2CustomUrlKey]
-        ?: "https://github.com/Jershonben-pixel/Echo-Music"
+        ?: "https://www.youtube.com/@jershonzablov1458"
+    val button2CustomUrl =
+      if (storedButton2CustomUrl == "https://github.com/Jershonben-pixel/Echo-Music") {
+        "https://www.youtube.com/@jershonzablov1458"
+      } else {
+        storedButton2CustomUrl
+      }
 
     return buildList {
         if (button1Enabled) {

@@ -464,7 +464,7 @@
     <string name="restore_failed">Échec de la restauration de la sauvegarde</string>
 
     <string name="discord_integration">Intégration Discord</string>
-    <string name="discord_information">echomusic utilise la bibliothèque KizzyRPC pour définir le statut de votre compte Discord. Cela implique d\'utiliser la connexion à la passerelle de Discord, ce qui peut être considéré comme une violation des conditions d\'utilisation de Discord. Toutefois, aucun cas de suspension de compte utilisateur n\'est connu pour cette raison. À utiliser à vos propres risques.\n\echomusic extraira uniquement votre jeton, et tout le reste est enregistré localement.</string>
+    <string name="discord_information">DJ Capuchino Music utilise la bibliothèque KizzyRPC pour définir le statut de votre compte Discord. Cela implique d\'utiliser la connexion à la passerelle de Discord, ce qui peut être considéré comme une violation des conditions d\'utilisation de Discord. Toutefois, aucun cas de suspension de compte utilisateur n\'est connu pour cette raison. À utiliser à vos propres risques.\n\echomusic extraira uniquement votre jeton, et tout le reste est enregistré localement.</string>
     <string name="dismiss">Ignorer</string>
     <string name="options">Options</string>
     <string name="preview">Aperçu</string>
@@ -712,7 +712,7 @@
     <string name="display_density_desc">Gérer les paramètres de densité d\'affichage</string>
     <string name="download_quality_title_desc">Gérer les paramètres de qualité de téléchargement</string>
     <string name="downloaded_songs_desc">Gérer les paramètres des titres téléchargés</string>
-    <string name="echomusic_1_desc">Gérer les paramètres de Vivi Music (Fluide)</string>
+    <string name="echomusic_1_desc">Gérer les paramètres de DJ Capuchino Music (Fluide)</string>
     <string name="enable_desc">Activer ou désactiver</string>
     <string name="enable_authentication_desc">Activer ou désactiver l\'authentification</string>
     <string name="enable_dynamic_theme_desc">Activer ou désactiver le thème dynamique</string>
@@ -1389,7 +1389,7 @@
     <string name="tap_sync_to_library_to_import_all_available_songs">Appuyez sur « Synchroniser avec la bibliothèque » pour importer toutes les chansons disponibles</string>
     <string name="tap_sync_to_library_to_import_audio_from_your_server">Appuyez sur « Synchroniser avec la bibliothèque » pour importer l\'audio de votre serveur</string>
     <string name="unlock_wrapped_story_progress">Vous avez écouté %1$d chansons jusqu\'à présent. Écoutez au moins %2$d titres pour débloquer votre histoire personnalisée DJ Capuchino Wrapped.</string>
-    <string name="visit_github_for_setup_guide">Visitez github.com/Jershonben-pixel/Echo-Music pour le guide d\'installation</string>
+    <string name="visit_github_for_setup_guide">Visitez DJ Capuchino Music pour le guide d\'installation</string>
     <string name="whats_new_heading">Nouveautés</string>
     <string name="you_couldn_t_be_fenced_in">On ne pouvait pas\nvous enfermer.</string>
 </resources>

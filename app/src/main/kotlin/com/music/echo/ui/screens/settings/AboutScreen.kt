@@ -58,32 +58,6 @@ fun AboutScreen(
 ) {
   val uriHandler = LocalUriHandler.current
 
-  data class Contributor(val login: String, val avatarUrl: String, val htmlUrl: String)
-  var contributors by remember { mutableStateOf<List<Contributor>>(emptyList()) }
-
-  LaunchedEffect(Unit) {
-    withContext(Dispatchers.IO) {
-      try {
-        val url = java.net.URL("https://api.github.com/repos/Jershonben-pixel/Echo-Music/contributors")
-        val json = url.openStream().bufferedReader().use { it.readText() }
-        val array = JSONArray(json)
-        val list = mutableListOf<Contributor>()
-        for (i in 0 until array.length()) {
-          val obj = array.getJSONObject(i)
-          list.add(
-            Contributor(
-              obj.getString("login"),
-              obj.getString("avatar_url"),
-              obj.getString("html_url"),
-            ),
-          )
-        }
-        contributors = list
-      } catch (e: Exception) {
-        e.printStackTrace()
-      }
-    }
-  }
   val context = LocalContext.current
 
   Scaffold(
@@ -140,113 +114,33 @@ fun AboutScreen(
     ) {
       item { AboutAppCard() }
 
-      if (contributors.isNotEmpty()) {
-        item {
-          Column(modifier = Modifier.fillMaxWidth()) {
-            echo.music.iad1tya.ui.component.PreferenceGroupTitle(title = stringResource(R.string.contributors))
-            Row(
-              modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-              horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-              contributors.forEach { contributor ->
-                coil3.compose.AsyncImage(
-                  model = contributor.avatarUrl,
-                  contentDescription = contributor.login,
-                  modifier =
-                    Modifier.size(48.dp).clip(CircleShape).clickable {
-                      uriHandler.openUri(contributor.htmlUrl)
-                    },
-                  contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-                )
-              }
-            }
-          }
-        }
-      }
 
       item {
         Material3SettingsGroup(
-          title = stringResource(R.string.developer),
+          title = stringResource(R.string.follow_developer),
           items =
             listOf(
-              Material3SettingsItem(
-                icon = painterResource(R.drawable.website),
-                title = { Text(stringResource(R.string.website)) },
-                description = { Text("iad1tya.cyou") },
-                onClick = { uriHandler.openUri("https://iad1tya.cyou") },
-              ),
               Material3SettingsItem(
                 icon = painterResource(R.drawable.ic_instagram_new),
                 title = { Text("Instagram") },
-                description = { Text("@iad1tya") },
-                onClick = { uriHandler.openUri("https://instagram.com/iad1tya") },
+                description = { Text("@jershonzablov") },
+                onClick = { uriHandler.openUri("https://instagram.com/jershonzablov") },
               ),
               Material3SettingsItem(
-                icon = painterResource(R.drawable.ic_x_new),
-                title = { Text("X (Twitter)") },
-                description = { Text("@xad1tya") },
-                onClick = { uriHandler.openUri("https://x.com/xad1tya") },
+                icon = painterResource(R.drawable.youtube_logo),
+                title = { Text("YouTube") },
+                description = { Text("@jershonzablov1458") },
+                onClick = { uriHandler.openUri("https://www.youtube.com/@jershonzablov1458") },
+              ),
+              Material3SettingsItem(
+                icon = painterResource(R.drawable.music_note),
+                title = { Text("TikTok") },
+                description = { Text("@jershonzablov") },
+                onClick = { uriHandler.openUri("https://www.tiktok.com/@jershonzablov") },
               ),
             ),
         )
       }
-
-      item {
-        Material3SettingsGroup(
-          title = stringResource(R.string.support),
-          items =
-            listOf(
-              Material3SettingsItem(
-                icon = painterResource(R.drawable.coffee),
-                title = { Text(stringResource(R.string.buy_me_a_coffee)) },
-                description = { Text("buymeacoffee.com/iad1tya") },
-                onClick = { uriHandler.openUri("https://buymeacoffee.com/iad1tya") },
-              ),
-              Material3SettingsItem(
-                icon = painterResource(R.drawable.ic_patreon_new),
-                title = { Text("Patreon") },
-                description = { Text("patreon.com/cw/iad1tya") },
-                onClick = { uriHandler.openUri("https://www.patreon.com/cw/iad1tya") },
-              ),
-              Material3SettingsItem(
-                icon = painterResource(R.drawable.upi_new),
-                title = { Text("UPI") },
-                description = { Text("iad1tya@upi") },
-                onClick = {
-                  uriHandler.openUri(
-                    "https://intradeus.github.io/http-protocol-redirector/?r=upi://pay?pa=iad1tya@upi&pn=Aditya%20Yadav&am=&tn=Thank%20You%20so%20much%20for%20this%20support",
-                  )
-                },
-              ),
-            ),
-        )
-      }
-
-
-      /* item {
-          AboutSectionCard(title = stringResource(R.string.app)) {
-              AboutActionRow(
-                  icon = painterResource(R.drawable.github),
-                  title = "GitHub",
-                  subtitle = "Jershonben-pixel/Echo-Music",
-                  onClick = { uriHandler.openUri("https://github.com/Jershonben-pixel/Echo-Music") },
-              )
-              AboutDivider()
-              AboutActionRow(
-                  icon = painterResource(R.drawable.ic_discord_new),
-                  title = "Discord",
-                  subtitle = "discord.gg/EcfV3AxH5c",
-                  onClick = { uriHandler.openUri("https://discord.gg/EcfV3AxH5c") },
-              )
-              AboutDivider()
-              AboutActionRow(
-                  icon = painterResource(R.drawable.ic_telegram_new),
-                  title = "Telegram",
-                  subtitle = "t.me/Jershonben-pixel",
-                  onClick = { uriHandler.openUri("https://t.me/Jershonben-pixel") },
-              )
-          }
-      } */
 
     }
   }

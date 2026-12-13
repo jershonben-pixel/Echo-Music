@@ -146,11 +146,7 @@ fun ExtensionSettingsScreen(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
               )
             },
-            onClick = {
-              try {
-                uriHandler.openUri("https://github.com/Jershonben-pixel/Echo-Music/")
-              } catch (_: Exception) {}
-            },
+            onClick = {},
           ),
         ),
     )

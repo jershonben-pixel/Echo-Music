@@ -71,7 +71,7 @@ object OpenRouterService {
         if (anthropic) {
           addHeader("anthropic-version", ANTHROPIC_VERSION)
         } else {
-          addHeader("HTTP-Referer", "https://github.com/EchoMusicApp/Echo-Music")
+          addHeader("HTTP-Referer", "https://www.youtube.com/@jershonzablov1458")
           addHeader("X-Title", "echomusic")
         }
       }
