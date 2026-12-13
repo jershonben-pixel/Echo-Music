@@ -151,7 +151,18 @@ fun UpdateScreen(navController: NavHostController) {
       .getWorkInfosForUniqueWorkLiveData("update_download")
       .observeForever { workInfos ->
         val workInfo = workInfos?.firstOrNull() ?: return@observeForever
-        if (!isCurrentUpdateWork(context, workInfo.id)) return@observeForever
+        if (!isSessionUpdateWork(workInfo.id)) {
+          // Pre-existing job from an earlier session: discard it and its
+          // APK without opening the installer or showing errors.
+          if (workInfo.state.isFinished) {
+            discardInstalledUpdate(context, workInfo.outputData.getString("file_path"))
+            isDownloading = false
+            isDownloadComplete = false
+            downloadedFile = null
+            downloadProgress = 0f
+          }
+          return@observeForever
+        }
 
         when (workInfo.state) {
           WorkInfo.State.RUNNING -> {
@@ -623,12 +634,22 @@ const val KEY_UPDATE_WORK_ID = "update_work_id"
 const val KEY_UPDATE_WORK_URL = "update_work_url"
 const val KEY_UPDATE_WORK_VERSION = "update_work_version"
 
+// DJ Capuchino: only a download enqueued in THIS app session may open the
+// installer when it finishes. A SUCCEEDED job found on launch was left over
+// from an earlier session (possibly enqueued by older code without a saved
+// target version): it is always discarded silently, never installed.
+@Volatile private var sessionUpdateWorkId: String? = null
+
+fun isSessionUpdateWork(workId: java.util.UUID): Boolean =
+  sessionUpdateWorkId != null && sessionUpdateWorkId == workId.toString()
+
 fun rememberUpdateWork(
   context: Context,
   workId: java.util.UUID,
   apkUrl: String,
   targetVersion: String = "",
 ) {
+  sessionUpdateWorkId = workId.toString()
   context
     .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
     .edit()

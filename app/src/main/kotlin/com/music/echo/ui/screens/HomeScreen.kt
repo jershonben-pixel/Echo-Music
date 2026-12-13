@@ -594,11 +594,21 @@ fun HomeScreen(
       .getWorkInfosForUniqueWorkLiveData("update_download")
       .observeForever { workInfos ->
         val workInfo = workInfos?.firstOrNull() ?: return@observeForever
-        // Ignore stale states from an earlier download attempt: only the
-        // job this phone most recently enqueued may toast or install.
+        // Only a download enqueued in this session may toast or install.
+        // A finished job found on launch is leftover from an earlier
+        // session (maybe without a saved target version): discard it and
+        // its APK silently instead of reopening the installer.
         if (
-          !echo.music.iad1tya.echomusic.updater.isCurrentUpdateWork(context, workInfo.id)
+          !echo.music.iad1tya.echomusic.updater.isSessionUpdateWork(workInfo.id)
         ) {
+          if (workInfo.state.isFinished) {
+            echo.music.iad1tya.echomusic.updater.discardInstalledUpdate(
+              context,
+              workInfo.outputData.getString("file_path"),
+            )
+            isUpdateDownloading = false
+            updateDownloadProgress = 0f
+          }
           return@observeForever
         }
         when (workInfo.state) {
