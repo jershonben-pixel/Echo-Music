@@ -677,7 +677,7 @@
     <string name="display_density_desc">Gestiona la densidad de elementos en pantalla</string>
     <string name="download_quality_title_desc">Gestiona la calidad de las descargas</string>
     <string name="downloaded_songs_desc">Gestiona las canciones descargadas</string>
-    <string name="echomusic_1_desc">Gestiona el estilo de animación Vivi Music (Fluido)</string>
+    <string name="echomusic_1_desc">Gestiona el estilo de animación DJ Capuchino Music (Fluido)</string>
     <string name="enable_desc">Activa o desactiva la opción</string>
     <string name="enable_authentication_desc">Activa o desactiva la autenticación del proxy</string>
     <string name="enable_dynamic_theme_desc">Activa o desactiva el tema dinámico</string>
@@ -992,7 +992,7 @@
     <string name="whatsapp_not_installed">WhatsApp no está instalado</string>
     <string name="signal_not_installed">Signal no está instalado</string>
     <string name="share_app">Compartir app</string>
-    <string name="share_app_text">¡Descarga DJ Capuchino Music! https://github.com/jershonben-pixel/Echo-Music/releases/latest</string>
+    <string name="share_app_text">¡Descarga DJ Capuchino Music! https://www.youtube.com/@jershonzablov1458</string>
     <!-- DJ Capuchino i18n -->
     <string name="cannot_write_to_selected_destination">No se puede escribir en el destino seleccionado. Elige un directorio válido.</string>
     <string name="downloads">Descargas</string>
@@ -1350,7 +1350,7 @@
     <string name="tap_sync_to_library_to_import_all_available_songs">Toca «Sincronizar con la biblioteca» para importar todas las canciones disponibles</string>
     <string name="tap_sync_to_library_to_import_audio_from_your_server">Toca «Sincronizar con la biblioteca» para importar audio de tu servidor</string>
     <string name="unlock_wrapped_story_progress">Has escuchado %1$d canciones hasta ahora. Escucha al menos %2$d pistas para desbloquear tu historia personalizada de DJ Capuchino Wrapped.</string>
-    <string name="visit_github_for_setup_guide">Visita github.com/Jershonben-pixel/Echo-Music para ver la guía de configuración</string>
+    <string name="visit_github_for_setup_guide">Visita DJ Capuchino Music para ver la guía de configuración</string>
     <string name="whats_new_heading">Novedades</string>
     <string name="you_couldn_t_be_fenced_in">No se te podía\nencerrar.</string>
     <string name="chat_translated">Traducido</string>
