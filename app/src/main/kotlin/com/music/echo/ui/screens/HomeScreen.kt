@@ -1,5 +1,6 @@
 package echo.music.iad1tya.ui.screens
 
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -1065,7 +1066,33 @@ fun HomeScreen(
                     )
                 }
                 Button(
-                    onClick = { uriHandler.openUri("https://m.youtube.com/") },
+                    onClick = {
+                      // YouTube solo en Brave (videos gratis sin anuncios).
+                      // Si Brave no está instalado, llevar a descargarlo
+                      // de Play Store; nunca abrir en otro navegador.
+                      val braveIntent =
+                        Intent(
+                            Intent.ACTION_VIEW,
+                            Uri.parse("https://m.youtube.com/"),
+                          )
+                          .apply { setPackage("com.brave.browser") }
+                      try {
+                        context.startActivity(braveIntent)
+                      } catch (e: ActivityNotFoundException) {
+                        try {
+                          context.startActivity(
+                            Intent(
+                              Intent.ACTION_VIEW,
+                              Uri.parse("market://details?id=com.brave.browser"),
+                            ),
+                          )
+                        } catch (e2: ActivityNotFoundException) {
+                          uriHandler.openUri(
+                            "https://play.google.com/store/apps/details?id=com.brave.browser",
+                          )
+                        }
+                      }
+                    },
                     modifier = Modifier.size(56.dp),
                     shape = RoundedCornerShape(16.dp),
                     border = BorderStroke(1.5.dp, Color(0xFFFF1744)),
