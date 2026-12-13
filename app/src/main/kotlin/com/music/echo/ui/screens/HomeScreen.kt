@@ -528,6 +528,7 @@ fun HomeScreen(
 
   var randomizeJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
   var showChatMenu by remember { mutableStateOf(false) }
+  var lastShareAppAt by remember { mutableStateOf(0L) }
   var showTvMenu by remember { mutableStateOf(false) }
   var showUpdateConfirmDialog by remember { mutableStateOf(false) }
   var pendingUpdateTag by remember { mutableStateOf("") }
@@ -1445,6 +1446,14 @@ fun HomeScreen(
                             }
                             TextButton(
                                 onClick = {
+                                    // DJ Capuchino: one share only; ignore
+                                    // repeated taps so WhatsApp never gets
+                                    // several copies of the same link.
+                                    val now = System.currentTimeMillis()
+                                    if (now - lastShareAppAt < 3000L) {
+                                        return@TextButton
+                                    }
+                                    lastShareAppAt = now
                                     showChatMenu = false
                                     // DJ Capuchino: "Compartir app" sends ONLY the
                                     // current direct APK link (1.4.11.4), never an
