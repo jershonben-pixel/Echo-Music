@@ -13,6 +13,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -80,8 +81,14 @@ fun DiscordExperimental(navController: NavController) {
   val (button2CustomUrl, onButton2CustomUrlChange) =
     rememberPreference(
       key = DiscordActivityButton2CustomUrlKey,
-      defaultValue = "https://github.com/Jershonben-pixel/Echo-Music",
+      defaultValue = "https://www.youtube.com/@jershonzablov1458",
     )
+
+  LaunchedEffect(button2CustomUrl) {
+    if (button2CustomUrl == "https://github.com/Jershonben-pixel/Echo-Music") {
+      onButton2CustomUrlChange("https://www.youtube.com/@jershonzablov1458")
+    }
+  }
 
   Scaffold { inner ->
     Column(Modifier.fillMaxSize()) {

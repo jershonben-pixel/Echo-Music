@@ -62,73 +62,29 @@ fun WelcomeDialog(onDismissRequest: () -> Unit) {
           WelcomeActionRow(
             icon = painterResource(R.drawable.ic_instagram_new),
             title = "Instagram",
-            subtitle = "@iad1tya",
-            onClick = { uriHandler.openUri("https://instagram.com/iad1tya") },
+            subtitle = "@jershonzablov",
+            onClick = { uriHandler.openUri("https://instagram.com/jershonzablov") },
           )
           WelcomeDivider()
           WelcomeActionRow(
-            icon = painterResource(R.drawable.ic_x_new),
-            title = "X (Twitter)",
-            subtitle = "@xad1tya",
-            onClick = { uriHandler.openUri("https://x.com/xad1tya") },
+            icon = painterResource(R.drawable.youtube_logo),
+            title = "YouTube",
+            subtitle = "@jershonzablov1458",
+            onClick = { uriHandler.openUri("https://www.youtube.com/@jershonzablov1458") },
           )
           WelcomeDivider()
           WelcomeActionRow(
-            icon = painterResource(R.drawable.github),
-            title = "GitHub",
-            subtitle = "iad1tya",
-            onClick = { uriHandler.openUri("https://github.com/iad1tya") },
+            icon = painterResource(R.drawable.music_note),
+            title = "TikTok",
+            subtitle = "@jershonzablov",
+            onClick = { uriHandler.openUri("https://www.tiktok.com/@jershonzablov") },
           )
         }
 
-        WelcomeSectionCard(title = stringResource(R.string.support_dj_capuchino)) {
-          WelcomeActionRow(
-            icon = painterResource(R.drawable.coffee),
-            title = stringResource(R.string.buy_me_a_coffee),
-            subtitle = "buymeacoffee.com/iad1tya",
-            onClick = { uriHandler.openUri("https://buymeacoffee.com/iad1tya") },
-          )
-          WelcomeDivider()
-          WelcomeActionRow(
-            icon = painterResource(R.drawable.ic_patreon_new),
-            title = "Patreon",
-            subtitle = "patreon.com/cw/iad1tya",
-            onClick = { uriHandler.openUri("https://www.patreon.com/cw/iad1tya") },
-          )
-          WelcomeDivider()
-          WelcomeActionRow(
-            icon = painterResource(R.drawable.upi_new),
-            title = "UPI",
-            subtitle = "iad1tya@upi",
-            onClick = {
-              uriHandler.openUri(
-                "https://intradeus.github.io/http-protocol-redirector/?r=upi://pay?pa=iad1tya@upi&pn=Aditya%20Yadav&am=&tn=Thank%20You%20so%20much%20for%20this%20support",
-              )
-            },
-          )
-        }
 
 
         Spacer(modifier = Modifier.height(4.dp))
 
-        Button(
-          onClick = { uriHandler.openUri("https://github.com/Jershonben-pixel/Echo-Music") },
-          modifier = Modifier.fillMaxWidth().height(50.dp),
-          shape = RoundedCornerShape(16.dp),
-          colors =
-            ButtonDefaults.buttonColors(
-              containerColor = MaterialTheme.colorScheme.surfaceVariant,
-              contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            ),
-        ) {
-          Icon(
-            painter = painterResource(id = R.drawable.star),
-            contentDescription = null,
-            modifier = Modifier.size(20.dp),
-          )
-          Spacer(modifier = Modifier.width(8.dp))
-          Text(stringResource(R.string.star_the_repo), fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
-        }
 
         Button(
           onClick = onDismissRequest,
