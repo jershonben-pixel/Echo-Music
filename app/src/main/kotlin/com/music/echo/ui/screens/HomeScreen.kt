@@ -1503,6 +1503,145 @@ fun HomeScreen(
                 )
             }
         }
+        item(key = "dj_capuchino_update") {
+            // Actualizar: red button on the home screen. One tap checks GitHub
+            // releases/latest; if a newer version exists it ASKS the user
+            // first ("Actualizar" downloads the APK with
+            // UpdateDownloadWorker and opens the installer when it finishes;
+            // "Quedarme en esta versión" leaves the installed version as
+            // is). The app never announces an update on its own — the user
+            // only learns about one by tapping this button (or checking in
+            // Settings) — and then decides. Otherwise it says you're up to
+            // date.
+            val startUpdateDownload: (String, String, String) -> Unit =
+                { tag, apkUrl, size ->
+                    val constraints =
+                        Constraints.Builder()
+                            .setRequiredNetworkType(NetworkType.CONNECTED)
+                            .build()
+                    val downloadRequest =
+                        OneTimeWorkRequestBuilder<UpdateDownloadWorker>()
+                            .setInputData(
+                                workDataOf(
+                                    "apk_url" to apkUrl,
+                                    "version" to tag,
+                                    "file_size" to size,
+                                ),
+                            )
+                            .setConstraints(constraints)
+                            .setBackoffCriteria(
+                                BackoffPolicy.EXPONENTIAL,
+                                10,
+                                TimeUnit.SECONDS,
+                            )
+                            .addTag("update_download")
+                            .build()
+                    echo.music.iad1tya.echomusic.updater.rememberUpdateWork(
+                        context,
+                        downloadRequest.id,
+                        apkUrl,
+                        tag,
+                    )
+                    WorkManager.getInstance(context)
+                        .enqueueUniqueWork(
+                            "update_download",
+                            ExistingWorkPolicy.REPLACE,
+                            downloadRequest,
+                        )
+                    isUpdateDownloading = true
+                }
+            Button(
+                onClick = {
+                    if (isUpdateDownloading) return@Button
+                    scope.launch {
+                        checkForUpdate(
+                            context = context,
+                            onSuccess = { tag, isAvailable, _, size, _, _, _, apkUrl ->
+                                if (!isAvailable) {
+                                    Toast.makeText(
+                                        context,
+                                        context.getString(R.string.on_latest_version),
+                                        Toast.LENGTH_SHORT,
+                                    ).show()
+                                    return@checkForUpdate
+                                }
+                                if (apkUrl.isNullOrBlank()) {
+                                    Toast.makeText(
+                                        context,
+                                        context.getString(R.string.cant_check_updates),
+                                        Toast.LENGTH_SHORT,
+                                    ).show()
+                                    return@checkForUpdate
+                                }
+                                pendingUpdateTag = tag
+                                pendingUpdateApkUrl = apkUrl
+                                pendingUpdateSize = size
+                                showUpdateConfirmDialog = true
+                            },
+                            onError = {
+                                Toast.makeText(
+                                    context,
+                                    context.getString(R.string.cant_check_updates),
+                                    Toast.LENGTH_SHORT,
+                                ).show()
+                            },
+                        )
+                    }
+                },
+                enabled = !isUpdateDownloading,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFFD32F2F),
+                    contentColor = Color.White,
+                ),
+            ) {
+                Text(
+                    if (isUpdateDownloading) {
+                        stringResource(
+                            R.string.downloading_percent,
+                            (updateDownloadProgress * 100).toInt(),
+                        )
+                    } else {
+                        stringResource(R.string.update_available)
+                    },
+                )
+            }
+            if (showUpdateConfirmDialog) {
+                AlertDialog(
+                    onDismissRequest = { showUpdateConfirmDialog = false },
+                    title = { Text(stringResource(R.string.update_available_title)) },
+                    text = {
+                        Text(
+                            stringResource(
+                                R.string.version_available,
+                                pendingUpdateTag,
+                            ),
+                        )
+                    },
+                    confirmButton = {
+                        Button(
+                            onClick = {
+                                showUpdateConfirmDialog = false
+                                startUpdateDownload(
+                                    pendingUpdateTag,
+                                    pendingUpdateApkUrl,
+                                    pendingUpdateSize,
+                                )
+                            },
+                        ) {
+                            Text(stringResource(R.string.update_available))
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showUpdateConfirmDialog = false }) {
+                            Text(stringResource(R.string.stay_on_this_version))
+                        }
+                    },
+                )
+            }
+        }
     item(key = "home_chips") {
           ChipsRow(
             chips =

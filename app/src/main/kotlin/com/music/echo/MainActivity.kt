@@ -643,7 +643,7 @@ class MainActivity : ComponentActivity() {
 
       // DJ Capuchino: no "novedades" announcement on launch or after an
       // update (ordered 2026-12-13). Just mark this version as seen; the
-      // update announcement with three opportunities is separate and stays.
+      // updating only happens from the red Actualizar button.
       if (lastSeenVersion != currentVersion) {
         echo.music.iad1tya.echomusic.updater.saveLastSeenChangelogVersion(context, currentVersion)
       }
@@ -665,32 +665,10 @@ class MainActivity : ComponentActivity() {
             )
             saveUpdateAvailableState(context, isAvailable)
 
-            // DJ Capuchino: update announcement with three opportunities.
-            // When a newer version exists, startup asks whether to update
-            // or stay on the old version, at most three times per target
-            // version; on the fourth launch it no longer appears. The
-            // announcement is only shown when the direct APK link came back
-            // with the check, so the Actualizar button always works, and
-            // each showing is recorded before it appears.
-            if (
-              isAvailable &&
-                !apkUrl.isNullOrBlank() &&
-                echo.music.iad1tya.echomusic.updater.shouldShowUpdatePrompt(
-                  context,
-                  latestVersion,
-                )
-            ) {
-              echo.music.iad1tya.echomusic.updater.recordUpdatePromptShown(
-                context,
-                latestVersion,
-              )
-              availableUpdateVersion = latestVersion
-              availableUpdateChangelog = changelog
-              availableUpdateDescription = description
-              availableUpdateDownloadUrl = apkUrl
-              availableUpdateSize = size
-              showUpdateDialog = true
-            }
+            // DJ Capuchino (2026-12-13): no update announcement or
+            // installer on launch. Updating happens ONLY when the user
+            // taps the red Actualizar button on the home screen (or checks
+            // in Settings). The startup check only records availability.
           },
           onError = { Log.e("UpdateCheck", "Startup check failed") },
         )
