@@ -1978,13 +1978,9 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
     ),
 
     // About Screen - Social & Support Links
-    SearchableSetting("Website", "Visit the DJ Capuchino Music website", stringResource(R.string.about), "settings/about"),
-    SearchableSetting("Instagram", "Follow DJ Capuchino Music on Instagram", stringResource(R.string.about), "settings/about"),
-    SearchableSetting("X (Twitter)", "Follow DJ Capuchino Music on X", stringResource(R.string.about), "settings/about"),
-    SearchableSetting(stringResource(R.string.buy_me_a_coffee), "Support the developer", stringResource(R.string.about), "settings/about"),
-    SearchableSetting("Patreon", "Support the developer on Patreon", stringResource(R.string.about), "settings/about"),
-    SearchableSetting("UPI", "Support the developer via UPI", stringResource(R.string.about), "settings/about"),
-    SearchableSetting("Discord", "Join the DJ Capuchino Music community", stringResource(R.string.about), "settings/about"),
+    SearchableSetting("Instagram", "Follow Jershon Zablov on Instagram", stringResource(R.string.about), "settings/about"),
+    SearchableSetting("YouTube", "Follow Jershon Zablov on YouTube", stringResource(R.string.about), "settings/about"),
+    SearchableSetting("TikTok", "Follow Jershon Zablov on TikTok", stringResource(R.string.about), "settings/about"),
   ) +
     listOf(
         SearchableSetting(
