@@ -1119,6 +1119,28 @@ fun HomeScreen(
                 )
             }
         }
+        item(key = "dj_capuchino_saved_music") {
+            // Música guardada: gray button below DJ Capuchino TV. Opens the
+            // existing downloaded-songs playlist so saved music plays offline.
+            Button(
+                onClick = { navController.navigate("auto_playlist/downloaded") },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF616161),
+                    contentColor = Color.White,
+                ),
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.download),
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+                )
+                Spacer(Modifier.width(8.dp))
+                Text("Música guardada")
+            }
+        }
         item(key = "dj_capuchino_chat") {
             // Chat DJ Capuchino: blue button below DJ Capuchino TV. Opens a submenu
             // with the in-app Listen Together chat ("listen_together" route) so users
