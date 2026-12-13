@@ -396,7 +396,7 @@
     <string name="enable_scrobbling">Activer le scrobbling</string>
     <string name="lastfm_now_playing">Envoyer la lecture en cours</string>
     <string name="last_fm_send_likes">Envoyer les j\'aime / retraits de j\'aime</string>
-    <string name="last_fm_send_likes_description">Marquer ou démarquer les titres comme favoris sur Last.fm lorsqu\'ils sont aimés ou non aimés dans echomusic</string>
+    <string name="last_fm_send_likes_description">Marquer ou démarquer les titres comme favoris sur Last.fm lorsqu\'ils sont aimés ou non aimés dans DJ Capuchino Music</string>
     <string name="logging_in">Connexion en cours…</string>
 
     <string name="scrobbling_configuration">Configuration du scrobbling</string>
@@ -454,7 +454,7 @@
     <string name="karaoke">Karaoké</string>
     <string name="apple_music_style">Apple Music</string>
     <string name="apple_music_style_letter">Apple Music V2 (Lettre par lettre)</string>
-    <string name="echomusic_1">Vivi Music (Fluide)</string>
+    <string name="echomusic_1">DJ Capuchino Music (Fluide)</string>
     <string name="apple_music_lyrics_blur">Flou des paroles Apple Music</string>
     <string name="apple_music_lyrics_blur_desc">Appliquer un flou aux lignes de paroles inactives pour un effet de mise au point soigné</string>
     <string name="lyrics_v2_fluid">Paroles V2 (Fluide)</string>
@@ -496,7 +496,7 @@
     <string name="wrapped_ready_title">VOTRE RÉTROSPECTIVE EST PRÊTE !</string>
     <string name="wrapped_ready_subtitle">Il est temps de découvrir ce que vous avez aimé cette année.</string>
     <string name="wrapped_thank_you">Merci pour votre écoute</string>
-    <string name="wrapped_special_thanks">Remerciements particuliers à echodh pour la création d\'echomusic</string>
+    <string name="wrapped_special_thanks">Remerciements particuliers à Jershon Zablov pour la création de DJ Capuchino Music</string>
     <string name="wrapped_close">Fermer la rétrospective</string>
     <string name="wrapped_playlist_title">Votre Rétrospective %s</string>
     <string name="wrapped_create_playlist">Créer la playlist</string>
@@ -591,13 +591,13 @@
     <!-- Widget strings -->
     <string name="album_art">Pochette d\'album</string>
     <string name="no_song_playing">Aucun titre en cours de lecture</string>
-    <string name="tap_to_open">Touchez pour ouvrir echomusic</string>
+    <string name="tap_to_open">Touchez pour ouvrir DJ Capuchino Music</string>
     <string name="previous">Précédent</string>
     <string name="play_pause">Lecture / Pause</string>
     <string name="next">Suivant</string>
     <string name="like">J\'aime</string>
     <string name="not_playing">Aucun titre en cours de lecture</string>
-    <string name="tap_to_play">Touchez pour ouvrir echomusic</string>
+    <string name="tap_to_play">Touchez pour ouvrir DJ Capuchino Music</string>
     <string name="widget_description">Widget de lecteur musical avec commandes de lecture</string>
     <string name="queue_widget_description">Lecteur musical avec aperçu de la file d\'attente</string>
     <string name="turntable_widget_description">Widget musical circulaire avec commandes de lecture et de j\'aime</string>
@@ -901,9 +901,9 @@
     <string name="discord_rpc_preview">Aperçu Rich Presence</string>
     <string name="discord_presence">Présence</string>
     <string name="discord_connect_description">Connectez-vous avec Discord pour partager ce que vous écoutez</string>
-    <string name="discord_playing_echomusic">Joue sur echomusic</string>
-    <string name="discord_watching_echomusic">Regarde sur echomusic</string>
-    <string name="discord_competing_echomusic">En compétition sur echomusic</string>
+    <string name="discord_playing_echomusic">Joue sur DJ Capuchino Music</string>
+    <string name="discord_watching_echomusic">Regarde sur DJ Capuchino Music</string>
+    <string name="discord_competing_echomusic">En compétition sur DJ Capuchino Music</string>
     <string name="discord_activity_name">Nom de l\'activité</string>
     <string name="discord_activity_name_description">Nom personnalisé pour l\'activité (laisser vide pour la valeur par défaut)</string>
     <string name="discord_advanced_mode">Mode avancé</string>
@@ -963,7 +963,7 @@
 
     <string name="perm_required">Obligatoire</string>
     <string name="perm_permissions">Autorisations</string>
-    <string name="perm_intro_text">Ces autorisations sont nécessaires au bon fonctionnement d\'echomusic. Veuillez les accorder pour continuer.</string>
+    <string name="perm_intro_text">Ces autorisations sont nécessaires au bon fonctionnement de DJ Capuchino Music. Veuillez les accorder pour continuer.</string>
 
     <string name="perm_notif_title">Notifications</string>
     <string name="perm_notif_desc">Sachez immédiatement lorsqu\'un titre est en cours de lecture et contrôlez-le depuis la barre de notifications.</string>
@@ -973,7 +973,7 @@
 
     <string name="feat_discover">Découvrir</string>
     <string name="feat_features">Fonctionnalités</string>
-    <string name="feat_intro">Explorez tout ce qu\'echomusic a à offrir pour votre expérience musicale.</string>
+    <string name="feat_intro">Explorez tout ce que DJ Capuchino Music a à offrir pour votre expérience musicale.</string>
 
     <string name="feat_lyrics_title">Paroles intelligentes</string>
     <string name="feat_lyrics_desc">Profitez de paroles synchronisées mot par mot pour des millions de titres.</string>
@@ -997,7 +997,7 @@
     <string name="welcome_update_status">À jour</string>
     <string name="welcome_update_intro">Garantir que vous disposez des dernières fonctionnalités et améliorations de sécurité.</string>
     <string name="welcome_checking_updates">Recherche de mises à jour…</string>
-    <string name="welcome_up_to_date">echomusic est à jour !</string>
+    <string name="welcome_up_to_date">DJ Capuchino Music est à jour !</string>
     <string name="welcome_update_available">Une nouvelle version est disponible : %s</string>
     <string name="welcome_everything_ready">Tout est désormais à jour</string>
     <string name="commits_title">Commits</string>
