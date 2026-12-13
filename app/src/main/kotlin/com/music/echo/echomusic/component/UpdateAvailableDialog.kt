@@ -1,11 +1,8 @@
 package echo.music.iad1tya.echomusic.component
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -13,9 +10,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import echo.music.iad1tya.R
-import echo.music.iad1tya.echomusic.updater.ChangelogSection
-import echo.music.iad1tya.ui.utils.parseMarkdownToSections
-import echo.music.iad1tya.ui.utils.parseSimpleMarkdown
 import racra.compose.smooth_corner_rect_library.AbsoluteSmoothCornerShape
 
 /**
@@ -29,8 +23,8 @@ import racra.compose.smooth_corner_rect_library.AbsoluteSmoothCornerShape
  * Back press and outside taps behave like [onStay].
  *
  * @param version The latest version tag or display string.
- * @param changelog Pre-parsed structured changelog sections, if available.
- * @param description Raw release description or fallback Markdown text.
+ * No novedades/changelog section is shown (removed 2026-12-13): only the
+ * question and the Actualizar/Quedarme buttons.
  * @param onUpdate Invoked when the user taps "Actualizar".
  * @param onStay Invoked when the user taps "Quedarme" or dismisses the dialog.
  */
@@ -38,8 +32,6 @@ import racra.compose.smooth_corner_rect_library.AbsoluteSmoothCornerShape
 @Composable
 fun UpdateAvailableDialog(
   version: String,
-  changelog: List<ChangelogSection>,
-  description: String?,
   onUpdate: () -> Unit,
   onStay: () -> Unit,
 ) {
@@ -115,80 +107,6 @@ fun UpdateAvailableDialog(
               text = "¿Quieres actualizarte o te quedas con la vieja versión?",
               style = MaterialTheme.typography.bodyLarge,
             )
-          }
-        }
-
-        if (changelog.isNotEmpty() || !description.isNullOrEmpty()) {
-          Surface(
-            modifier = Modifier.weight(1f, fill = false),
-            shape = blockShape,
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
-          ) {
-            Column(
-              modifier =
-                Modifier.fillMaxWidth().padding(14.dp).verticalScroll(rememberScrollState()),
-              verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-              Text(
-                text = stringResource(R.string.changelog),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
-              )
-
-              val (effectiveDescription, effectiveSections) =
-                remember(changelog, description) {
-                  if (changelog.isNotEmpty()) {
-                    Pair(description?.takeIf { it.isNotBlank() }, changelog)
-                  } else if (!description.isNullOrBlank()) {
-                    parseMarkdownToSections(description)
-                  } else {
-                    Pair(null, emptyList())
-                  }
-                }
-
-              if (!effectiveDescription.isNullOrBlank()) {
-                Text(
-                  text =
-                    parseSimpleMarkdown(effectiveDescription, MaterialTheme.colorScheme.primary),
-                  style = MaterialTheme.typography.bodyMedium,
-                  color = MaterialTheme.colorScheme.onSurfaceVariant,
-                  modifier = Modifier.padding(bottom = 4.dp),
-                )
-              }
-
-              if (effectiveSections.isNotEmpty()) {
-                effectiveSections.forEach { section ->
-                  if (section.title.isNotBlank()) {
-                    Text(
-                      text = section.title,
-                      style = MaterialTheme.typography.titleSmall,
-                      fontWeight = FontWeight.Bold,
-                      color = MaterialTheme.colorScheme.primary,
-                      modifier = Modifier.padding(top = 6.dp),
-                    )
-                  }
-                  section.items.forEach { item ->
-                    Row(
-                      modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
-                      horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                      Text(
-                        text = "•",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Bold,
-                      )
-                      Text(
-                        text = parseSimpleMarkdown(item.trim(), MaterialTheme.colorScheme.primary),
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.weight(1f),
-                      )
-                    }
-                  }
-                }
-              }
-            }
           }
         }
 

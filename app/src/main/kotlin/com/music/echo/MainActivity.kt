@@ -627,12 +627,6 @@ class MainActivity : ComponentActivity() {
           downloadRequest,
         )
     }
-    var whatsNewInfo by remember {
-      androidx.compose.runtime.mutableStateOf<echo.music.iad1tya.echomusic.updater.WhatsNewInfo?>(
-        null,
-      )
-    }
-
     LaunchedEffect(Unit) {
       val currentVersion = BuildConfig.VERSION_NAME
       val lastSeenVersion =
@@ -646,15 +640,11 @@ class MainActivity : ComponentActivity() {
         }
       }
 
-      if (lastSeenVersion.isEmpty()) {
-        // Fresh install, not an update — nothing "new" to show, so mark this
-        // version seen right away rather than waiting on a dialog dismissal.
+      // DJ Capuchino: no "novedades" announcement on launch or after an
+      // update (ordered 2026-12-13). Just mark this version as seen; the
+      // update announcement with three opportunities is separate and stays.
+      if (lastSeenVersion != currentVersion) {
         echo.music.iad1tya.echomusic.updater.saveLastSeenChangelogVersion(context, currentVersion)
-      } else if (lastSeenVersion != currentVersion) {
-        // Only mark the version seen once its changelog is actually shown (see
-        // onDismiss below) — if the fetch fails here, retry on the next launch
-        // instead of losing that version's release notes forever.
-        whatsNewInfo = echo.music.iad1tya.echomusic.updater.fetchChangelogForVersion(currentVersion)
       }
     }
 
@@ -870,28 +860,12 @@ class MainActivity : ComponentActivity() {
       if (showUpdateDialog) {
         echo.music.iad1tya.echomusic.component.UpdateAvailableDialog(
           version = availableUpdateVersion,
-          changelog = availableUpdateChangelog,
-          description = availableUpdateDescription,
           onUpdate = {
             showUpdateDialog = false
             startUpdateDownloadFromPrompt()
           },
           onStay = { showUpdateDialog = false },
         )
-      } else {
-        whatsNewInfo?.let { info ->
-          echo.music.iad1tya.echomusic.updater.WhatsNewDialog(
-            version = BuildConfig.VERSION_NAME,
-            info = info,
-            onDismiss = {
-              echo.music.iad1tya.echomusic.updater.saveLastSeenChangelogVersion(
-                context,
-                BuildConfig.VERSION_NAME,
-              )
-              whatsNewInfo = null
-            },
-          )
-        }
       }
       BoxWithConstraints(
         modifier =
