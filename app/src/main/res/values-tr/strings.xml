@@ -866,7 +866,7 @@
     <string name="tap_sync_to_library_to_import_all_available_songs">Tüm mevcut şarkıları içe aktarmak için «Kitaplığa senkronize et» seçeneğine dokun</string>
     <string name="tap_sync_to_library_to_import_audio_from_your_server">Sunucudan ses içe aktarmak için «Kitaplığa senkronize et» seçeneğine dokun</string>
     <string name="unlock_wrapped_story_progress">Şimdiye kadar %1$d şarkı dinledin. Kişisel DJ Capuchino Wrapped hikâyeni açmak için en az %2$d parça daha dinle.</string>
-    <string name="visit_github_for_setup_guide">Kurulum kılavuzu için github.com/Jershonben-pixel/Echo-Music adresini ziyaret edin</string>
+    <string name="visit_github_for_setup_guide">Kurulum kılavuzu için DJ Capuchino Music adresini ziyaret edin</string>
     <string name="whats_new_heading">Yenilikler</string>
     <string name="you_couldn_t_be_fenced_in">Seni\nhapsedemezlerdi.</string>
 </resources>
