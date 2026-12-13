@@ -1141,6 +1141,27 @@ fun HomeScreen(
                 Text("Música guardada")
             }
         }
+        item(key = "dj_capuchino_youtube") {
+            // YouTube logo button below Música guardada. Opens the exact
+            // mobile YouTube URL in the phone's default external browser.
+            Button(
+                onClick = { uriHandler.openUri("https://m.youtube.com/") },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color.White,
+                    contentColor = Color.Black,
+                ),
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.youtube_logo),
+                    contentDescription = "YouTube",
+                    tint = Color.Unspecified,
+                    modifier = Modifier.size(width = 42.dp, height = 30.dp),
+                )
+            }
+        }
         item(key = "dj_capuchino_chat") {
             // Chat DJ Capuchino: blue button below DJ Capuchino TV. Opens a submenu
             // with the in-app Listen Together chat ("listen_together" route) so users
