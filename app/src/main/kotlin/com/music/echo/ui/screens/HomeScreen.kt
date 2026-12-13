@@ -583,6 +583,9 @@ fun HomeScreen(
 
   // When an update download finishes, install it right away without asking.
   LaunchedEffect(Unit) {
+    // A stale tap-to-install notification must never survive a launch
+    // where no newer update is pending.
+    echo.music.iad1tya.echomusic.updater.cancelUpdateNotifications(context)
     if (
       echo.music.iad1tya.echomusic.updater.isUpdateAlreadyInstalled(
         echo.music.iad1tya.echomusic.updater.savedUpdateTargetVersion(context)

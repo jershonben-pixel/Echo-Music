@@ -9,6 +9,8 @@ import androidx.work.CoroutineWorker
 import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
+import echo.music.iad1tya.BuildConfig
+import echo.music.iad1tya.echomusic.updater.isNewerVersion
 import echo.music.iad1tya.R
 import java.io.File
 import java.io.FileOutputStream
@@ -69,7 +71,13 @@ class UpdateDownloadWorker(private val context: Context, workerParams: WorkerPar
               sharedPreferences.edit().putInt("last_installed_nightly_run", runNumber).apply()
             }
           }
-          DownloadNotificationManager.showDownloadComplete(version, finalFile.absolutePath)
+          // Never post a tap-to-install notification for a version that
+          // is not newer than the installed one (stale/replayed job).
+          if (isNewerVersion(version, BuildConfig.VERSION_NAME)) {
+            DownloadNotificationManager.showDownloadComplete(version, finalFile.absolutePath)
+          } else {
+            DownloadNotificationManager.cancelNotification()
+          }
           return@withContext Result.success(
             workDataOf("file_path" to finalFile.absolutePath, "version" to version)
           )

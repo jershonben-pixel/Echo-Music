@@ -681,6 +681,7 @@ fun isUpdateAlreadyInstalled(targetVersion: String?): Boolean {
  */
 fun discardInstalledUpdate(context: Context, filePath: String? = null) {
   clearUpdateWork(context)
+  cancelUpdateNotifications(context)
   try {
     val workManager = WorkManager.getInstance(context)
     workManager.cancelUniqueWork("update_download")
@@ -703,6 +704,19 @@ fun discardInstalledUpdate(context: Context, filePath: String? = null) {
   }
 }
 
+/** Cancels stale update notifications whose tap would open the installer. */
+fun cancelUpdateNotifications(context: Context) {
+  try {
+    val nm =
+      context.getSystemService(Context.NOTIFICATION_SERVICE)
+        as android.app.NotificationManager
+    nm.cancel(DownloadNotificationManager.NOTIFICATION_ID)
+    nm.cancel(1001) // UpdateNotificationHelper
+  } catch (e: Exception) {
+    Log.e("UpdateCheck", "Could not cancel update notifications: ${e.message}", e)
+  }
+}
+
 fun isCurrentUpdateWork(context: Context, workId: java.util.UUID): Boolean {
   val saved =
     context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getString(KEY_UPDATE_WORK_ID, null)
@@ -713,6 +727,9 @@ fun savedUpdateApkUrl(context: Context): String? =
   context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getString(KEY_UPDATE_WORK_URL, null)
 
 fun clearUpdateWork(context: Context) {
+  // Forget the session job too: otherwise every later Home recreation
+  // re-observes the same SUCCEEDED job and reopens the installer.
+  sessionUpdateWorkId = null
   context
     .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
     .edit()
