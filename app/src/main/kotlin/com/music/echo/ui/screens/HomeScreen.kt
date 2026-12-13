@@ -587,6 +587,13 @@ fun HomeScreen(
       .getWorkInfosForUniqueWorkLiveData("update_download")
       .observeForever { workInfos ->
         val workInfo = workInfos?.firstOrNull() ?: return@observeForever
+        // Ignore stale states from an earlier download attempt: only the
+        // job this phone most recently enqueued may toast or install.
+        if (
+          !echo.music.iad1tya.echomusic.updater.isCurrentUpdateWork(context, workInfo.id)
+        ) {
+          return@observeForever
+        }
         when (workInfo.state) {
           WorkInfo.State.RUNNING -> {
             isUpdateDownloading = true
@@ -594,20 +601,32 @@ fun HomeScreen(
           }
           WorkInfo.State.SUCCEEDED -> {
             isUpdateDownloading = false
+            echo.music.iad1tya.echomusic.updater.clearUpdateWork(context)
             val filePath = workInfo.outputData.getString("file_path")
             if (filePath != null) {
               installUpdateApk(File(filePath))
             }
           }
-          WorkInfo.State.FAILED,
-          WorkInfo.State.CANCELLED -> {
+          WorkInfo.State.FAILED -> {
             isUpdateDownloading = false
             updateDownloadProgress = 0f
+            val fallbackUrl =
+              workInfo.outputData.getString("apk_url")
+                ?: echo.music.iad1tya.echomusic.updater.savedUpdateApkUrl(context)
+            echo.music.iad1tya.echomusic.updater.clearUpdateWork(context)
             Toast.makeText(
               context,
               context.getString(R.string.download_failed),
               Toast.LENGTH_SHORT,
             ).show()
+            // DJ Capuchino: if the in-app download fails, open the direct
+            // APK link in the browser so the update can still be installed.
+            echo.music.iad1tya.echomusic.updater.openUpdateInBrowser(context, fallbackUrl)
+          }
+          WorkInfo.State.CANCELLED -> {
+            isUpdateDownloading = false
+            updateDownloadProgress = 0f
+            echo.music.iad1tya.echomusic.updater.clearUpdateWork(context)
           }
           else -> {}
         }
@@ -1466,6 +1485,11 @@ fun HomeScreen(
                             )
                             .addTag("update_download")
                             .build()
+                    echo.music.iad1tya.echomusic.updater.rememberUpdateWork(
+                        context,
+                        downloadRequest.id,
+                        apkUrl,
+                    )
                     WorkManager.getInstance(context)
                         .enqueueUniqueWork(
                             "update_download",

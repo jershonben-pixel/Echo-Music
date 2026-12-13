@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.Environment
+import android.util.Log
 import androidx.work.CoroutineWorker
 import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
@@ -16,6 +17,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.zip.ZipInputStream
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 class UpdateDownloadWorker(private val context: Context, workerParams: WorkerParameters) :
@@ -47,151 +49,186 @@ class UpdateDownloadWorker(private val context: Context, workerParams: WorkerPar
         setForeground(foregroundInfo)
       } catch (e: Exception) {}
 
-      try {
-        val url = URL(apkUrl)
-        val connection = url.openConnection() as HttpURLConnection
-        connection.requestMethod = "GET"
-        connection.connectTimeout = 15000
-        // 60s read timeout: the APK is ~165-195 MB, and a 15s stall on a
-        // slow connection used to kill the whole download.
-        connection.readTimeout = 60000
-        connection.connect()
-
-        if (connection.responseCode != HttpURLConnection.HTTP_OK) {
-          DownloadNotificationManager.showDownloadFailed(
-            version,
-            context.getString(R.string.server_error, connection.responseCode),
-          )
-          if (connection.responseCode >= 500) {
-            return@withContext Result.retry()
-          }
-          return@withContext Result.failure()
-        }
-
-        val fileLength = connection.contentLength
-        val inputStream = connection.inputStream
-
-        val downloadDir =
-          File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "dj_capuchino_updates")
-        if (!downloadDir.exists()) {
-          downloadDir.mkdirs()
-        }
-
-        val isZip = apkUrl.contains("nightly.link") || apkUrl.endsWith(".zip")
-        val downloadFile =
-          if (isZip) File(downloadDir, "dj_capuchino_temp.zip") else File(downloadDir, "DJ-Capuchino-Music.apk")
-        val outputStream = FileOutputStream(downloadFile)
-
-        val buffer = ByteArray(8192)
-        var bytesRead: Int
-        var totalBytesRead: Long = 0
-        var lastProgress = -1
-        var lastNotificationTime = 0L
-
-        while (inputStream.read(buffer).also { bytesRead = it } != -1) {
-          if (isStopped) {
-            outputStream.close()
-            inputStream.close()
-            connection.disconnect()
-            if (downloadFile.exists()) {
-              downloadFile.delete()
-            }
-            return@withContext Result.retry()
-          }
-
-          outputStream.write(buffer, 0, bytesRead)
-          totalBytesRead += bytesRead
-
-          if (fileLength > 0) {
-            val progress = (totalBytesRead.toFloat() / fileLength.toFloat() * 100).toInt()
-            val currentTime = System.currentTimeMillis()
-
-            if (progress > lastProgress && currentTime - lastNotificationTime >= 1000) {
-              lastProgress = progress
-              lastNotificationTime = currentTime
-
-              val progressNotification =
-                DownloadNotificationManager.getDownloadProgressNotification(progress, version)
-              val notificationManager =
-                context.getSystemService(Context.NOTIFICATION_SERVICE)
-                  as android.app.NotificationManager
-              notificationManager.notify(
-                DownloadNotificationManager.NOTIFICATION_ID,
-                progressNotification,
-              )
-
-              setProgress(workDataOf("progress" to progress.toFloat() / 100f))
+      // DJ Capuchino: robust download. GitHub answers the asset URL with a
+      // 302 to a short-lived signed URL on release-assets.githubusercontent.com;
+      // follow redirects by hand with a browser-like User-Agent (some
+      // networks/edges reject the default Java agent), retry transient
+      // failures a few times inside the job, and verify the byte count.
+      // On final failure the apk_url goes back in the output data so the
+      // UI can open the direct link in the browser as a fallback.
+      var lastError: String? = null
+      for (attempt in 1..MAX_ATTEMPTS) {
+        try {
+          val finalFile = downloadOnce(apkUrl, version)
+          if (version.startsWith("nightly-r")) {
+            val runNumberString = version.removePrefix("nightly-r")
+            val runNumber = runNumberString.toIntOrNull()
+            if (runNumber != null) {
+              val sharedPreferences =
+                context.getSharedPreferences("update_settings", Context.MODE_PRIVATE)
+              sharedPreferences.edit().putInt("last_installed_nightly_run", runNumber).apply()
             }
           }
+          DownloadNotificationManager.showDownloadComplete(version, finalFile.absolutePath)
+          return@withContext Result.success(workDataOf("file_path" to finalFile.absolutePath))
+        } catch (e: RetryableDownloadException) {
+          lastError = e.message
+          Log.w(TAG, "Update download attempt $attempt failed: ${e.message}")
+          if (isStopped) break
+          if (attempt < MAX_ATTEMPTS) delay(attempt * 3_000L)
+        } catch (e: Exception) {
+          lastError = e.message
+          Log.e(TAG, "Update download failed: ${e.message}", e)
+          break
         }
+      }
 
-        outputStream.flush()
-        outputStream.close()
-        inputStream.close()
-        connection.disconnect()
+      DownloadNotificationManager.showDownloadFailed(
+        version,
+        lastError ?: context.getString(R.string.download_failed),
+      )
+      Result.failure(workDataOf("apk_url" to apkUrl))
+    }
 
-        val finalFile =
-          if (isZip) {
-            val targetApkFile = File(downloadDir, "DJ-Capuchino-Music.apk")
-            var extracted = false
-            try {
-              ZipInputStream(downloadFile.inputStream()).use { zis ->
-                var entry = zis.nextEntry
-                while (entry != null) {
-                  if (!entry.isDirectory && entry.name.endsWith(".apk")) {
-                    FileOutputStream(targetApkFile).use { fos -> zis.copyTo(fos) }
-                    extracted = true
-                    break
-                  }
-                  entry = zis.nextEntry
-                }
-              }
-            } catch (e: Exception) {
+  private class RetryableDownloadException(message: String) : IOException(message)
+
+  private suspend fun downloadOnce(apkUrl: String, version: String): File {
+    val connection = openFollowingRedirects(apkUrl)
+    try {
+      val responseCode = connection.responseCode
+      if (responseCode != HttpURLConnection.HTTP_OK) {
+        throw RetryableDownloadException(
+          context.getString(R.string.server_error, responseCode)
+        )
+      }
+
+      val fileLength = connection.contentLengthLong
+      val downloadDir =
+        File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "dj_capuchino_updates")
+      if (!downloadDir.exists()) {
+        downloadDir.mkdirs()
+      }
+
+      val isZip = apkUrl.contains("nightly.link") || apkUrl.endsWith(".zip")
+      val downloadFile =
+        if (isZip) File(downloadDir, "dj_capuchino_temp.zip")
+        else File(downloadDir, "DJ-Capuchino-Music.apk")
+
+      var totalBytesRead: Long = 0
+      connection.inputStream.use { inputStream ->
+        FileOutputStream(downloadFile).use { outputStream ->
+          val buffer = ByteArray(64 * 1024)
+          var bytesRead: Int
+          var lastProgress = -1
+          var lastNotificationTime = 0L
+          while (inputStream.read(buffer).also { bytesRead = it } != -1) {
+            if (isStopped) {
               if (downloadFile.exists()) downloadFile.delete()
-              DownloadNotificationManager.showDownloadFailed(
-                version,
-                e.message ?: "Failed to extract zip file",
-              )
-              return@withContext Result.failure()
-            } finally {
-              if (downloadFile.exists()) {
-                downloadFile.delete()
+              throw RetryableDownloadException("Download stopped")
+            }
+            outputStream.write(buffer, 0, bytesRead)
+            totalBytesRead += bytesRead
+
+            if (fileLength > 0) {
+              val progress = (totalBytesRead.toFloat() / fileLength.toFloat() * 100).toInt()
+              val currentTime = System.currentTimeMillis()
+              if (progress > lastProgress && currentTime - lastNotificationTime >= 1000) {
+                lastProgress = progress
+                lastNotificationTime = currentTime
+                val progressNotification =
+                  DownloadNotificationManager.getDownloadProgressNotification(progress, version)
+                val notificationManager =
+                  context.getSystemService(Context.NOTIFICATION_SERVICE)
+                    as android.app.NotificationManager
+                notificationManager.notify(
+                  DownloadNotificationManager.NOTIFICATION_ID,
+                  progressNotification,
+                )
+                setProgress(workDataOf("progress" to progress.toFloat() / 100f))
               }
             }
-            if (!extracted) {
-              DownloadNotificationManager.showDownloadFailed(version, "Could not find APK in zip")
-              return@withContext Result.failure()
-            }
-            targetApkFile
-          } else {
-            downloadFile
           }
+          outputStream.flush()
+        }
+      }
 
-        if (version.startsWith("nightly-r")) {
-          val runNumberString = version.removePrefix("nightly-r")
-          val runNumber = runNumberString.toIntOrNull()
-          if (runNumber != null) {
-            val sharedPreferences =
-              context.getSharedPreferences("update_settings", Context.MODE_PRIVATE)
-            sharedPreferences.edit().putInt("last_installed_nightly_run", runNumber).apply()
+      if (fileLength > 0 && totalBytesRead != fileLength) {
+        if (downloadFile.exists()) downloadFile.delete()
+        throw RetryableDownloadException(
+          "Incomplete download: $totalBytesRead of $fileLength bytes"
+        )
+      }
+      if (totalBytesRead == 0L) {
+        if (downloadFile.exists()) downloadFile.delete()
+        throw RetryableDownloadException("Empty download")
+      }
+
+      if (!isZip) return downloadFile
+
+      val targetApkFile = File(downloadDir, "DJ-Capuchino-Music.apk")
+      var extracted = false
+      try {
+        ZipInputStream(downloadFile.inputStream()).use { zis ->
+          var entry = zis.nextEntry
+          while (entry != null) {
+            if (!entry.isDirectory && entry.name.endsWith(".apk")) {
+              FileOutputStream(targetApkFile).use { fos -> zis.copyTo(fos) }
+              extracted = true
+              break
+            }
+            entry = zis.nextEntry
           }
         }
+      } finally {
+        if (downloadFile.exists()) downloadFile.delete()
+      }
+      if (!extracted) throw IOException("Could not find APK in zip")
+      return targetApkFile
+    } finally {
+      connection.disconnect()
+    }
+  }
 
-        DownloadNotificationManager.showDownloadComplete(version, finalFile.absolutePath)
-
-        Result.success(workDataOf("file_path" to finalFile.absolutePath))
-      } catch (e: IOException) {
-        DownloadNotificationManager.showDownloadFailed(
-          version,
-          e.message ?: context.getString(R.string.download_failed),
-        )
-        return@withContext Result.retry()
-      } catch (e: Exception) {
-        DownloadNotificationManager.showDownloadFailed(
-          version,
-          e.message ?: context.getString(R.string.download_failed),
-        )
-        Result.failure()
+  private fun openFollowingRedirects(startUrl: String): HttpURLConnection {
+    var currentUrl = startUrl
+    repeat(MAX_REDIRECTS) {
+      val connection = URL(currentUrl).openConnection() as HttpURLConnection
+      connection.requestMethod = "GET"
+      connection.instanceFollowRedirects = false
+      connection.connectTimeout = 20_000
+      // 60s read timeout: the APK is ~195 MB, and a short stall on a
+      // slow connection used to kill the whole download.
+      connection.readTimeout = 60_000
+      connection.setRequestProperty(
+        "User-Agent",
+        "Mozilla/5.0 (Linux; Android) DJCapuchinoMusic-Update",
+      )
+      connection.setRequestProperty("Accept", "*/*")
+      connection.connect()
+      val code = connection.responseCode
+      if (
+        code == HttpURLConnection.HTTP_MOVED_PERM ||
+          code == HttpURLConnection.HTTP_MOVED_TEMP ||
+          code == HttpURLConnection.HTTP_SEE_OTHER ||
+          code == 307 ||
+          code == 308
+      ) {
+        val location = connection.getHeaderField("Location")
+        connection.disconnect()
+        if (location.isNullOrBlank()) {
+          throw RetryableDownloadException("Redirect without Location")
+        }
+        currentUrl = URL(URL(currentUrl), location).toString()
+      } else {
+        return connection
       }
     }
+    throw RetryableDownloadException("Too many redirects")
+  }
+
+  companion object {
+    private const val TAG = "UpdateDownload"
+    private const val MAX_ATTEMPTS = 3
+    private const val MAX_REDIRECTS = 6
+  }
 }

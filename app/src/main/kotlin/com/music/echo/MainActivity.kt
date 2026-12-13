@@ -620,6 +620,7 @@ class MainActivity : ComponentActivity() {
           )
           .addTag("update_download")
           .build()
+      echo.music.iad1tya.echomusic.updater.rememberUpdateWork(context, downloadRequest.id, apkUrl)
       androidx.work.WorkManager.getInstance(context)
         .enqueueUniqueWork(
           "update_download",

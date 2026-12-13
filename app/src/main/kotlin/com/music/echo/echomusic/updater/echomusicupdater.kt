@@ -148,6 +148,7 @@ fun UpdateScreen(navController: NavHostController) {
       .getWorkInfosForUniqueWorkLiveData("update_download")
       .observeForever { workInfos ->
         val workInfo = workInfos?.firstOrNull() ?: return@observeForever
+        if (!isCurrentUpdateWork(context, workInfo.id)) return@observeForever
 
         when (workInfo.state) {
           WorkInfo.State.RUNNING -> {
@@ -156,6 +157,7 @@ fun UpdateScreen(navController: NavHostController) {
           }
           WorkInfo.State.SUCCEEDED -> {
             isDownloading = false
+            clearUpdateWork(context)
             isDownloadComplete = true
             val filePath = workInfo.outputData.getString("file_path")
             if (filePath != null) {
@@ -164,12 +166,16 @@ fun UpdateScreen(navController: NavHostController) {
           }
           WorkInfo.State.FAILED -> {
             isDownloading = false
+            val fallbackUrl = workInfo.outputData.getString("apk_url") ?: savedUpdateApkUrl(context)
+            clearUpdateWork(context)
             scope.launch {
               snackbarHostState.showSnackbar(context.getString(R.string.download_failed))
             }
+            openUpdateInBrowser(context, fallbackUrl)
           }
           WorkInfo.State.CANCELLED -> {
             isDownloading = false
+            clearUpdateWork(context)
             downloadProgress = 0f
           }
           else -> {}
@@ -366,6 +372,7 @@ fun UpdateScreen(navController: NavHostController) {
                           )
                           .addTag("update_download")
                           .build()
+                      rememberUpdateWork(context, downloadRequest.id, urlToDownload)
                       WorkManager.getInstance(context)
                         .enqueueUniqueWork(
                           "update_download",
@@ -593,6 +600,55 @@ const val KEY_UPDATE_PROMPT_VERSION = "update_prompt_version"
 const val KEY_UPDATE_PROMPT_COUNT = "update_prompt_count"
 const val MAX_UPDATE_PROMPT_SHOWS = 3
 
+// DJ Capuchino: remember which WorkManager job is the current update
+// download, so observers ignore stale FAILED/CANCELLED/SUCCEEDED states
+// left over from an earlier attempt (those used to pop the
+// "Error en la descarga" toast on opening Home even before tapping
+// Actualizar). The direct APK link is kept too, so a failed in-app
+// download can fall back to opening it in the browser.
+const val KEY_UPDATE_WORK_ID = "update_work_id"
+const val KEY_UPDATE_WORK_URL = "update_work_url"
+
+fun rememberUpdateWork(context: Context, workId: java.util.UUID, apkUrl: String) {
+  context
+    .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    .edit()
+    .putString(KEY_UPDATE_WORK_ID, workId.toString())
+    .putString(KEY_UPDATE_WORK_URL, apkUrl)
+    .apply()
+}
+
+fun isCurrentUpdateWork(context: Context, workId: java.util.UUID): Boolean {
+  val saved =
+    context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getString(KEY_UPDATE_WORK_ID, null)
+  return saved != null && saved == workId.toString()
+}
+
+fun savedUpdateApkUrl(context: Context): String? =
+  context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getString(KEY_UPDATE_WORK_URL, null)
+
+fun clearUpdateWork(context: Context) {
+  context
+    .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    .edit()
+    .remove(KEY_UPDATE_WORK_ID)
+    .remove(KEY_UPDATE_WORK_URL)
+    .apply()
+}
+
+fun openUpdateInBrowser(context: Context, apkUrl: String?) {
+  if (apkUrl.isNullOrBlank()) return
+  try {
+    val intent =
+      Intent(Intent.ACTION_VIEW, Uri.parse(apkUrl)).apply {
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+      }
+    context.startActivity(intent)
+  } catch (e: Exception) {
+    Log.e("UpdateCheck", "Could not open update link in browser: ${e.message}", e)
+  }
+}
+
 fun shouldShowUpdatePrompt(context: Context, targetVersion: String): Boolean {
   val sharedPrefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
   val promptedVersion = sharedPrefs.getString(KEY_UPDATE_PROMPT_VERSION, "") ?: ""
@@ -722,8 +778,10 @@ suspend fun checkForUpdate(
 ) {
   withContext(Dispatchers.IO) {
     try {
-      val url = URL("https://api.github.com/repos/Jershonben-pixel/Echo-Music/releases/latest")
-      val json = url.openStream().bufferedReader().use { it.readText() }
+      val json =
+        openTimedStream("https://api.github.com/repos/Jershonben-pixel/Echo-Music/releases/latest")
+          .bufferedReader()
+          .use { it.readText() }
       val targetRelease = JSONObject(json)
 
       val currentVersion = BuildConfig.VERSION_NAME
@@ -746,7 +804,8 @@ suspend fun checkForUpdate(
             URL(
               "https://github.com/Jershonben-pixel/Echo-Music/releases/download/$tagWithPrefix/changelog.json"
             )
-          val changelogJson = changelogUrl.openStream().bufferedReader().use { it.readText() }
+          val changelogJson =
+            openTimedStream(changelogUrl.toString()).bufferedReader().use { it.readText() }
           val changelogData = JSONObject(changelogJson)
 
           description = changelogData.optString("description").takeIf { it.isNotEmpty() }
@@ -857,6 +916,8 @@ private fun openTimedStream(url: String): java.io.InputStream =
     .apply {
       connectTimeout = 15_000
       readTimeout = 15_000
+      setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) DJCapuchinoMusic-Update")
+      setRequestProperty("Accept", "application/vnd.github+json")
     }
     .getInputStream()
 
