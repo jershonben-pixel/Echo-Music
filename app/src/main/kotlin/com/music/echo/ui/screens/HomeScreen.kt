@@ -1447,46 +1447,28 @@ fun HomeScreen(
                                 onClick = {
                                     showChatMenu = false
                                     // DJ Capuchino: "Compartir app" sends ONLY the
-                                    // direct APK download link, so whoever gets the
-                                    // message can tap it and install immediately,
-                                    // without ever seeing a GitHub page. The link
-                                    // is the newest release's APK from GitHub; if
-                                    // this phone already has the newest version
-                                    // (or the check fails), share this installed
-                                    // version's direct link instead.
-                                    val shareDirectLink: (String) -> Unit = { directLink ->
-                                        val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                                            type = "text/plain"
-                                            putExtra(Intent.EXTRA_TEXT, directLink)
-                                            setPackage("com.whatsapp")
-                                        }
-                                        if (
-                                            shareIntent.resolveActivity(
-                                                context.packageManager,
-                                            ) != null
-                                        ) {
-                                            context.startActivity(shareIntent)
-                                        } else {
-                                            Toast.makeText(
-                                                context,
-                                                context.getString(R.string.whatsapp_not_installed),
-                                                Toast.LENGTH_SHORT,
-                                            ).show()
-                                        }
-                                    }
-                                    val installedDirectLink =
-                                        "https://github.com/Jershonben-pixel/Echo-Music/releases/download/v${BuildConfig.VERSION_NAME}/DJ-Capuchino-Music-${BuildConfig.VERSION_NAME}.apk"
-                                    scope.launch {
-                                        checkForUpdate(
-                                            context = context,
-                                            onSuccess = { _, _, _, _, _, _, _, apkUrl ->
-                                                shareDirectLink(
-                                                    apkUrl?.takeIf { it.isNotBlank() }
-                                                        ?: installedDirectLink,
-                                                )
-                                            },
-                                            onError = { shareDirectLink(installedDirectLink) },
+                                    // current direct APK link (1.4.11.4), never an
+                                    // older version or a saved/dynamic old link.
+                                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                        type = "text/plain"
+                                        putExtra(
+                                            Intent.EXTRA_TEXT,
+                                            "https://github.com/Jershonben-pixel/Echo-Music/releases/download/v1.4.11.4/DJ-Capuchino-Music-1.4.11.4.apk",
                                         )
+                                        setPackage("com.whatsapp")
+                                    }
+                                    if (
+                                        shareIntent.resolveActivity(
+                                            context.packageManager,
+                                        ) != null
+                                    ) {
+                                        context.startActivity(shareIntent)
+                                    } else {
+                                        Toast.makeText(
+                                            context,
+                                            context.getString(R.string.whatsapp_not_installed),
+                                            Toast.LENGTH_SHORT,
+                                        ).show()
                                     }
                                 },
                             ) {
