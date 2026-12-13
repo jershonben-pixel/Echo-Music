@@ -1129,12 +1129,21 @@ fun HomeScreen(
                           )
                           .apply {
                             setPackage("com.brave.browser")
-                            // Open Brave clean on YouTube: a fresh task
-                            // avoids resurfacing stale pending-download
-                            // dialogs from an earlier Brave session.
+                            // Open YouTube directly in Brave as a clean
+                            // custom tab: no install/download prompt from
+                            // this app, and a fresh task avoids resurfacing
+                            // stale pending-download dialogs from an
+                            // earlier Brave session.
+                            addCategory(Intent.CATEGORY_DEFAULT)
+                            addCategory(Intent.CATEGORY_BROWSABLE)
+                            putExtra(
+                                "android.support.customtabs.extra.SESSION",
+                                null as android.os.IBinder?,
+                            )
                             addFlags(
                                 Intent.FLAG_ACTIVITY_NEW_TASK or
-                                    Intent.FLAG_ACTIVITY_CLEAR_TASK
+                                    Intent.FLAG_ACTIVITY_CLEAR_TASK or
+                                    Intent.FLAG_ACTIVITY_CLEAR_TOP
                             )
                           }
                       try {
