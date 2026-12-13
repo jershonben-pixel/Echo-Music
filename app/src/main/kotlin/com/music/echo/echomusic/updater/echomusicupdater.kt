@@ -144,6 +144,9 @@ fun UpdateScreen(navController: NavHostController) {
   LaunchedEffect(Unit) { DownloadNotificationManager.initialize(context) }
 
   LaunchedEffect(Unit) {
+    if (isUpdateAlreadyInstalled(savedUpdateTargetVersion(context))) {
+      discardInstalledUpdate(context)
+    }
     WorkManager.getInstance(context)
       .getWorkInfosForUniqueWorkLiveData("update_download")
       .observeForever { workInfos ->
@@ -157,11 +160,21 @@ fun UpdateScreen(navController: NavHostController) {
           }
           WorkInfo.State.SUCCEEDED -> {
             isDownloading = false
-            clearUpdateWork(context)
-            isDownloadComplete = true
             val filePath = workInfo.outputData.getString("file_path")
-            if (filePath != null) {
-              downloadedFile = File(filePath)
+            val targetVersion =
+              workInfo.outputData.getString("version") ?: savedUpdateTargetVersion(context)
+            if (isUpdateAlreadyInstalled(targetVersion)) {
+              // Already on this version: never offer/install it again.
+              discardInstalledUpdate(context, filePath)
+              isDownloadComplete = false
+              downloadedFile = null
+              downloadProgress = 0f
+            } else {
+              clearUpdateWork(context)
+              isDownloadComplete = true
+              if (filePath != null) {
+                downloadedFile = File(filePath)
+              }
             }
           }
           WorkInfo.State.FAILED -> {
@@ -372,7 +385,7 @@ fun UpdateScreen(navController: NavHostController) {
                           )
                           .addTag("update_download")
                           .build()
-                      rememberUpdateWork(context, downloadRequest.id, urlToDownload)
+                      rememberUpdateWork(context, downloadRequest.id, urlToDownload, currentStatus.version)
                       WorkManager.getInstance(context)
                         .enqueueUniqueWork(
                           "update_download",
@@ -608,14 +621,65 @@ const val MAX_UPDATE_PROMPT_SHOWS = 3
 // download can fall back to opening it in the browser.
 const val KEY_UPDATE_WORK_ID = "update_work_id"
 const val KEY_UPDATE_WORK_URL = "update_work_url"
+const val KEY_UPDATE_WORK_VERSION = "update_work_version"
 
-fun rememberUpdateWork(context: Context, workId: java.util.UUID, apkUrl: String) {
+fun rememberUpdateWork(
+  context: Context,
+  workId: java.util.UUID,
+  apkUrl: String,
+  targetVersion: String = "",
+) {
   context
     .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
     .edit()
     .putString(KEY_UPDATE_WORK_ID, workId.toString())
     .putString(KEY_UPDATE_WORK_URL, apkUrl)
+    .putString(KEY_UPDATE_WORK_VERSION, targetVersion)
     .apply()
+}
+
+fun savedUpdateTargetVersion(context: Context): String? =
+  context
+    .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    .getString(KEY_UPDATE_WORK_VERSION, null)
+
+/**
+ * True when the downloaded update is not newer than what is already
+ * installed, so opening the installer would only ask to "update" to the
+ * same version again and again.
+ */
+fun isUpdateAlreadyInstalled(targetVersion: String?): Boolean {
+  if (targetVersion.isNullOrBlank()) return true
+  return !isNewerVersion(targetVersion, BuildConfig.VERSION_NAME)
+}
+
+/**
+ * Discards a finished/pending update download that is already installed:
+ * cancels and prunes the WorkManager job, deletes the internal APK and
+ * forgets the saved job, so the installer never reopens on launch.
+ */
+fun discardInstalledUpdate(context: Context, filePath: String? = null) {
+  clearUpdateWork(context)
+  try {
+    val workManager = WorkManager.getInstance(context)
+    workManager.cancelUniqueWork("update_download")
+    workManager.pruneWork()
+  } catch (e: Exception) {
+    Log.e("UpdateCheck", "Could not prune update work: ${e.message}", e)
+  }
+  try {
+    if (!filePath.isNullOrBlank()) {
+      java.io.File(filePath).delete()
+    }
+    val dir =
+      java.io.File(
+        context.getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS),
+        "echo_updates",
+      )
+    dir.listFiles()?.forEach { it.delete() }
+  } catch (e: Exception) {
+    Log.e("UpdateCheck", "Could not delete update APK: ${e.message}", e)
+  }
 }
 
 fun isCurrentUpdateWork(context: Context, workId: java.util.UUID): Boolean {
@@ -633,6 +697,7 @@ fun clearUpdateWork(context: Context) {
     .edit()
     .remove(KEY_UPDATE_WORK_ID)
     .remove(KEY_UPDATE_WORK_URL)
+    .remove(KEY_UPDATE_WORK_VERSION)
     .apply()
 }
 

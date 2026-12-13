@@ -70,7 +70,9 @@ class UpdateDownloadWorker(private val context: Context, workerParams: WorkerPar
             }
           }
           DownloadNotificationManager.showDownloadComplete(version, finalFile.absolutePath)
-          return@withContext Result.success(workDataOf("file_path" to finalFile.absolutePath))
+          return@withContext Result.success(
+            workDataOf("file_path" to finalFile.absolutePath, "version" to version)
+          )
         } catch (e: RetryableDownloadException) {
           lastError = e.message
           Log.w(TAG, "Update download attempt $attempt failed: ${e.message}")

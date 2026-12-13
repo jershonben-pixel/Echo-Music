@@ -583,6 +583,13 @@ fun HomeScreen(
 
   // When an update download finishes, install it right away without asking.
   LaunchedEffect(Unit) {
+    if (
+      echo.music.iad1tya.echomusic.updater.isUpdateAlreadyInstalled(
+        echo.music.iad1tya.echomusic.updater.savedUpdateTargetVersion(context)
+      )
+    ) {
+      echo.music.iad1tya.echomusic.updater.discardInstalledUpdate(context)
+    }
     WorkManager.getInstance(context)
       .getWorkInfosForUniqueWorkLiveData("update_download")
       .observeForever { workInfos ->
@@ -601,10 +608,23 @@ fun HomeScreen(
           }
           WorkInfo.State.SUCCEEDED -> {
             isUpdateDownloading = false
-            echo.music.iad1tya.echomusic.updater.clearUpdateWork(context)
+            updateDownloadProgress = 0f
             val filePath = workInfo.outputData.getString("file_path")
-            if (filePath != null) {
-              installUpdateApk(File(filePath))
+            val targetVersion =
+              workInfo.outputData.getString("version")
+                ?: echo.music.iad1tya.echomusic.updater.savedUpdateTargetVersion(context)
+            if (
+              echo.music.iad1tya.echomusic.updater.isUpdateAlreadyInstalled(targetVersion)
+            ) {
+              // This version is already installed: discard the download
+              // instead of reopening the installer on every launch.
+              echo.music.iad1tya.echomusic.updater.discardInstalledUpdate(context, filePath)
+            } else {
+              // Clear first so this installer opens only once per download.
+              echo.music.iad1tya.echomusic.updater.clearUpdateWork(context)
+              if (filePath != null) {
+                installUpdateApk(File(filePath))
+              }
             }
           }
           WorkInfo.State.FAILED -> {
@@ -1094,7 +1114,16 @@ fun HomeScreen(
                             Intent.ACTION_VIEW,
                             Uri.parse("https://m.youtube.com/"),
                           )
-                          .apply { setPackage("com.brave.browser") }
+                          .apply {
+                            setPackage("com.brave.browser")
+                            // Open Brave clean on YouTube: a fresh task
+                            // avoids resurfacing stale pending-download
+                            // dialogs from an earlier Brave session.
+                            addFlags(
+                                Intent.FLAG_ACTIVITY_NEW_TASK or
+                                    Intent.FLAG_ACTIVITY_CLEAR_TASK
+                            )
+                          }
                       try {
                         context.startActivity(braveIntent)
                       } catch (e: ActivityNotFoundException) {
@@ -1489,6 +1518,7 @@ fun HomeScreen(
                         context,
                         downloadRequest.id,
                         apkUrl,
+                        tag,
                     )
                     WorkManager.getInstance(context)
                         .enqueueUniqueWork(
