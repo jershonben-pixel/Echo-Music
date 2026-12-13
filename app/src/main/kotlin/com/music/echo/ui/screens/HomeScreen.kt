@@ -1027,48 +1027,233 @@ fun HomeScreen(
         }
         // No greeting header: Home opens on its filters, as YouTube Music does, with "Surprise me"
         // as the first of them.
-        item(key = "radio_garden") {
-            // Radio DJ Capuchino: blinking green button, still opening Radio Garden.
+        item(key = "dj_capuchino_saved_youtube") {
+            // Compact futuristic row: wide gray Música guardada button for
+            // downloaded songs (offline) plus a separate square YouTube
+            // logo button opening the exact mobile YouTube URL externally.
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Button(
+                    onClick = { navController.navigate("auto_playlist/downloaded") },
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(56.dp),
+                    shape = RoundedCornerShape(
+                        topStart = 16.dp,
+                        topEnd = 4.dp,
+                        bottomStart = 4.dp,
+                        bottomEnd = 16.dp,
+                    ),
+                    border = BorderStroke(1.5.dp, Color(0xFFBDBDBD)),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF616161),
+                        contentColor = Color.White,
+                    ),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.download),
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = "Música guardada",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                    )
+                }
+                Button(
+                    onClick = { uriHandler.openUri("https://m.youtube.com/") },
+                    modifier = Modifier.size(56.dp),
+                    shape = RoundedCornerShape(
+                        topStart = 16.dp,
+                        topEnd = 4.dp,
+                        bottomStart = 4.dp,
+                        bottomEnd = 16.dp,
+                    ),
+                    border = BorderStroke(1.5.dp, Color(0xFFFF1744)),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color.White,
+                        contentColor = Color.Black,
+                    ),
+                    contentPadding = PaddingValues(0.dp),
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.youtube_logo),
+                        contentDescription = "YouTube",
+                        tint = Color.Unspecified,
+                        modifier = Modifier.size(width = 38.dp, height = 27.dp),
+                    )
+                }
+            }
+        }
+        item(key = "dj_capuchino_main_grid") {
+            // Compact futuristic glass chips with clipped corners and neon
+            // borders, in two columns, preserving the existing actions.
+            val futuristicShape = RoundedCornerShape(
+                topStart = 16.dp,
+                topEnd = 4.dp,
+                bottomStart = 4.dp,
+                bottomEnd = 16.dp,
+            )
+            val glassColor = Color(0xE61A1F2B)
             val radioBlink = rememberInfiniteTransition(label = "radio_dj_capuchino_blink")
             val radioBlinkAlpha by radioBlink.animateFloat(
                 initialValue = 1f,
-                targetValue = 0.35f,
+                targetValue = 0.55f,
                 animationSpec = infiniteRepeatable(
                     animation = tween(durationMillis = 700),
                     repeatMode = RepeatMode.Reverse,
                 ),
                 label = "radio_dj_capuchino_alpha",
             )
-            Button(
-                onClick = { uriHandler.openUri("https://radio.garden/") },
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
-                    .alpha(radioBlinkAlpha),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF1DB954),
-                    contentColor = Color.White,
-                ),
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Text("Radio DJ Capuchino")
-            }
-        }
-        item(key = "dj_capuchino_tv") {
-            // DJ Capuchino TV: orange button below Radio DJ Capuchino. Opens a
-            // submenu with Plex and Pluto: each opens its app if installed,
-            // otherwise its website (Plex: https://www.plex.tv/,
-            // Pluto TV: https://pluto.tv/).
-            Button(
-                onClick = { showTvMenu = true },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFFFF6D00),
-                    contentColor = Color.White,
-                ),
-            ) {
-                Text("DJ CAPUCHINO TV")
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Button(
+                        onClick = { uriHandler.openUri("https://radio.garden/") },
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(56.dp)
+                            .alpha(radioBlinkAlpha),
+                        shape = futuristicShape,
+                        border = BorderStroke(1.5.dp, Color(0xFF00E676)),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = glassColor,
+                            contentColor = Color(0xFF69F0AE),
+                        ),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.radio),
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = "Radio DJ Capuchino",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center,
+                            maxLines = 2,
+                        )
+                    }
+                    Button(
+                        onClick = { showTvMenu = true },
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(56.dp),
+                        shape = futuristicShape,
+                        border = BorderStroke(1.5.dp, Color(0xFFFF9100)),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = glassColor,
+                            contentColor = Color(0xFFFFB74D),
+                        ),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.cast_tv),
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = "DJ Capuchino TV",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center,
+                            maxLines = 2,
+                        )
+                    }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Button(
+                        onClick = { showChatMenu = true },
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(56.dp),
+                        shape = futuristicShape,
+                        border = BorderStroke(1.5.dp, Color(0xFF00E5FF)),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = glassColor,
+                            contentColor = Color(0xFF84FFFF),
+                        ),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.chat_msg),
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = stringResource(R.string.dj_capuchino_chat),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center,
+                            maxLines = 2,
+                        )
+                    }
+                    Button(
+                        onClick = {
+                            val mapsIntent =
+                                context.packageManager.getLaunchIntentForPackage(
+                                    "com.google.android.apps.maps",
+                                )
+                            if (mapsIntent != null) {
+                                context.startActivity(mapsIntent)
+                            } else {
+                                val mapsWebIntent =
+                                    Intent(
+                                        Intent.ACTION_VIEW,
+                                        Uri.parse("https://maps.google.com/"),
+                                    )
+                                context.startActivity(mapsWebIntent)
+                            }
+                        },
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(56.dp),
+                        shape = futuristicShape,
+                        border = BorderStroke(1.5.dp, Color(0xFFD500F9)),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = glassColor,
+                            contentColor = Color(0xFFEA80FC),
+                        ),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.location_on),
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = "Google Maps",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center,
+                            maxLines = 2,
+                        )
+                    }
+                }
             }
             if (showTvMenu) {
                 AlertDialog(
@@ -1117,69 +1302,6 @@ fun HomeScreen(
                         }
                     },
                 )
-            }
-        }
-        item(key = "dj_capuchino_saved_music") {
-            // Música guardada: gray button below DJ Capuchino TV. Opens the
-            // existing downloaded-songs playlist so saved music plays offline.
-            Button(
-                onClick = { navController.navigate("auto_playlist/downloaded") },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF616161),
-                    contentColor = Color.White,
-                ),
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.download),
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp),
-                )
-                Spacer(Modifier.width(8.dp))
-                Text("Música guardada")
-            }
-        }
-        item(key = "dj_capuchino_youtube") {
-            // YouTube logo button below Música guardada. Opens the exact
-            // mobile YouTube URL in the phone's default external browser.
-            Button(
-                onClick = { uriHandler.openUri("https://m.youtube.com/") },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color.White,
-                    contentColor = Color.Black,
-                ),
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.youtube_logo),
-                    contentDescription = "YouTube",
-                    tint = Color.Unspecified,
-                    modifier = Modifier.size(width = 42.dp, height = 30.dp),
-                )
-            }
-        }
-        item(key = "dj_capuchino_chat") {
-            // Chat DJ Capuchino: blue button below DJ Capuchino TV. Opens a submenu
-            // with the in-app Listen Together chat ("listen_together" route) so users
-            // can message each other while listening, plus WhatsApp, Signal and
-            // Google Maps, and a "Compartir app" option that sends ONLY the direct
-            // APK download link via WhatsApp, so whoever receives it can install
-            // immediately without opening any GitHub page.
-            Button(
-                onClick = { showChatMenu = true },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF1E88E5),
-                    contentColor = Color.White,
-                ),
-            ) {
-                Text(stringResource(R.string.dj_capuchino_chat))
             }
             if (showChatMenu) {
                 AlertDialog(
