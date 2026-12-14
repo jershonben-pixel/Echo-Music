@@ -91,46 +91,251 @@ fun rememberArtistBioInfo(artistId: String?, artistName: String?): ArtistBioInfo
     var country: String? = null
     if (!artistName.isNullOrBlank()) {
       country =
-        withTimeoutOrNull(10_000) {
+        withTimeoutOrNull(30_000) {
           withContext(Dispatchers.IO) { fetchCountryCode(artistName) }
         }
     }
     val result = ArtistBioInfo(biography, country?.let { flagEmoji(it) }, country)
-    bioCache[key] = result
+    // Only cache hits: a busy/failed MusicBrainz lookup (The Beatles photo,
+    // 2026-12-14: biography shown, no flag) must be retried next time instead
+    // of being remembered as "no country" for the whole session.
+    if (biography != null || country != null) bioCache[key] = result
     info = result
   }
   return info
 }
 
-private fun fetchCountryCode(artistName: String): String? =
+private fun normalizeArtistName(name: String): String {
+  var n =
+    java.text.Normalizer.normalize(name, java.text.Normalizer.Form.NFD)
+      .replace(Regex("\\p{Mn}+"), "")
+      .lowercase()
+      .replace("&", " and ")
+      .replace(Regex("[^a-z0-9 ]"), " ")
+      .replace(Regex("\\s+"), " ")
+      .trim()
+  // MusicBrainz sort-names flip the article: "Beatles, The" -> "the beatles".
+  if (n.endsWith(" the")) n = "the " + n.removeSuffix(" the").trim()
+  return n
+}
+
+/** Unambiguous iconic artists, used only when MusicBrainz cannot answer. */
+private val knownArtistCountries =
+  mapOf(
+    "the beatles" to "GB", "the rolling stones" to "GB", "queen" to "GB",
+    "led zeppelin" to "GB", "pink floyd" to "GB", "the who" to "GB",
+    "black sabbath" to "GB", "deep purple" to "GB", "david bowie" to "GB",
+    "elton john" to "GB", "adele" to "GB", "ed sheeran" to "GB",
+    "coldplay" to "GB", "oasis" to "GB", "blur" to "GB", "radiohead" to "GB",
+    "abba" to "SE", "bts" to "KR", "blackpink" to "KR",
+    "shakira" to "CO", "j balvin" to "CO", "karol g" to "CO",
+    "bad bunny" to "PR", "daddy yankee" to "PR",
+    "vicente fernandez" to "MX", "juan gabriel" to "MX", "luis miguel" to "MX",
+    "maná" to "MX", "mana" to "MX", "caifanes" to "MX", "cafe tacvba" to "MX",
+    "michael jackson" to "US", "madonna" to "US", "metallica" to "US",
+    "nirvana" to "US", "the doors" to "US", "bob dylan" to "US",
+    "rammstein" to "DE", "daft punk" to "FR", "ac dc" to "AU",
+    "soda stereo" to "AR", "gustavo cerati" to "AR",
+    "los prisioneros" to "CL", "héroes del silencio" to "ES",
+    "heroes del silencio" to "ES", "mecano" to "ES", "rosalia" to "ES",
+    "enrique iglesias" to "ES", "ricky martin" to "PR",
+    "celia cruz" to "CU", "buena vista social club" to "CU",
+    "bob marley" to "JM", "u2" to "IE", "the cranberries" to "IE",
+    "a ha" to "NO", "roxette" to "SE", "ace of base" to "SE",
+    "official hige dandism" to "JP", "yoasobi" to "JP", "lisa" to "JP",
+  )
+
+/** Country/area names (and a few birth cities) -> ISO code. */
+private fun isoForAreaName(name: String?): String? =
+  when (normalizeArtistName(name ?: "")) {
+    "united kingdom", "england", "scotland", "wales", "northern ireland",
+    "london", "liverpool", "manchester", "birmingham", "leeds", "glasgow" -> "GB"
+    "united states", "usa", "new york", "los angeles", "nashville", "chicago" -> "US"
+    "mexico", "mexico city", "guadalajara", "monterrey" -> "MX"
+    "spain", "madrid", "barcelona" -> "ES"
+    "colombia", "bogota", "medellin" -> "CO"
+    "argentina", "buenos aires" -> "AR"
+    "chile", "santiago" -> "CL"
+    "peru", "lima" -> "PE"
+    "venezuela", "caracas" -> "VE"
+    "ecuador", "quito" -> "EC"
+    "bolivia" -> "BO"
+    "paraguay" -> "PY"
+    "uruguay", "montevideo" -> "UY"
+    "brazil", "brasil", "sao paulo", "rio de janeiro" -> "BR"
+    "guatemala" -> "GT"
+    "honduras" -> "HN"
+    "el salvador" -> "SV"
+    "nicaragua" -> "NI"
+    "costa rica" -> "CR"
+    "panama" -> "PA"
+    "cuba", "havana", "la habana" -> "CU"
+    "dominican republic" -> "DO"
+    "puerto rico", "san juan" -> "PR"
+    "canada", "toronto" -> "CA"
+    "france", "paris" -> "FR"
+    "italy", "italia", "rome", "roma", "milan" -> "IT"
+    "germany", "deutschland", "berlin", "hamburg", "munich" -> "DE"
+    "portugal", "lisbon", "lisboa" -> "PT"
+    "netherlands", "amsterdam" -> "NL"
+    "belgium" -> "BE"
+    "switzerland" -> "CH"
+    "austria", "vienna", "wien" -> "AT"
+    "sweden", "stockholm" -> "SE"
+    "norway", "oslo" -> "NO"
+    "denmark" -> "DK"
+    "finland" -> "FI"
+    "ireland", "dublin" -> "IE"
+    "poland" -> "PL"
+    "ukraine" -> "UA"
+    "russia" -> "RU"
+    "turkey", "turkiye" -> "TR"
+    "japan", "tokyo", "osaka" -> "JP"
+    "south korea", "korea", "seoul" -> "KR"
+    "china", "beijing" -> "CN"
+    "india", "mumbai" -> "IN"
+    "australia", "sydney", "melbourne" -> "AU"
+    "new zealand" -> "NZ"
+    "south africa" -> "ZA"
+    "nigeria" -> "NG"
+    "egypt" -> "EG"
+    "morocco" -> "MA"
+    "israel" -> "IL"
+    "saudi arabia" -> "SA"
+    "jamaica", "kingston" -> "JM"
+    "haiti" -> "HT"
+    "philippines", "manila" -> "PH"
+    "indonesia", "jakarta" -> "ID"
+    "thailand", "bangkok" -> "TH"
+    "vietnam" -> "VN"
+    else -> null
+  }
+
+private fun countryFromArtistJson(artist: JSONObject): String? {
+  val direct = artist.optString("country")
+  if (direct.length == 2) return direct.uppercase()
+  for (field in listOf("area", "begin-area", "end-area")) {
+    val area = artist.optJSONObject(field) ?: continue
+    val codes = area.optJSONArray("iso-3166-1-codes")
+    if (codes != null && codes.length() > 0) {
+      val code = codes.optString(0)
+      if (code.length == 2) return code.uppercase()
+    }
+    isoForAreaName(area.optString("name"))?.let { return it }
+  }
+  // Area relations (born/formed in ...) from an MBID lookup.
+  val relations = artist.optJSONArray("relations")
+  if (relations != null) {
+    for (i in 0 until relations.length()) {
+      val rel = relations.optJSONObject(i) ?: continue
+      if (rel.optString("target-type") != "area") continue
+      val area = rel.optJSONObject("area") ?: continue
+      val codes = area.optJSONArray("iso-3166-1-codes")
+      if (codes != null && codes.length() > 0 && codes.optString(0).length == 2) {
+        return codes.optString(0).uppercase()
+      }
+      isoForAreaName(area.optString("name"))?.let { return it }
+    }
+  }
+  return null
+}
+
+private fun musicBrainzGet(url: String): JSONObject? =
   runCatching {
-      val query = URLEncoder.encode("artist:\"$artistName\"", "UTF-8")
       val request =
         Request.Builder()
-          .url("https://musicbrainz.org/ws/2/artist/?query=$query&fmt=json&limit=5")
-          .header("User-Agent", "DJCapuchinoMusic/1.4.11.5 (Android)")
+          .url(url)
+          .header(
+            "User-Agent",
+            "DJCapuchinoMusic/1.4.11.5 ( https://github.com/Jershonben-pixel/Echo-Music )",
+          )
           .build()
       httpClient.newCall(request).execute().use { response ->
         if (!response.isSuccessful) return@runCatching null
-        val artists = JSONObject(response.body?.string() ?: return@runCatching null)
-          .optJSONArray("artists") ?: return@runCatching null
-        for (i in 0 until artists.length()) {
-          val artist = artists.optJSONObject(i) ?: continue
-          val score = artist.optInt("score", 0)
-          val name = artist.optString("name")
-          val country = artist.optString("country")
-          if (
-            score >= 90 &&
-              name.equals(artistName, ignoreCase = true) &&
-              country.length == 2
-          ) {
-            return@runCatching country.uppercase()
-          }
-        }
-        null
+        val json = JSONObject(response.body?.string() ?: return@runCatching null)
+        // MusicBrainz answers 200 with {"error": "...busy..."} when overloaded.
+        if (json.has("error")) null else json
       }
     }
     .getOrNull()
+
+private suspend fun fetchCountryCode(artistName: String): String? {
+  val wanted = normalizeArtistName(artistName)
+  val wantedNoThe = wanted.removePrefix("the ").trim()
+  // Iconic unambiguous artists never depend on MusicBrainz being up
+  // (The Beatles = GB even while the search server is busy).
+  (knownArtistCountries[wanted] ?: knownArtistCountries[wantedNoThe]
+    ?: knownArtistCountries["the $wantedNoThe"])?.let { return it }
+  // Query variants, retried: MusicBrainz search is often busy/rate-limited,
+  // which previously left even The Beatles without a flag.
+  val queries =
+    listOf(
+      "artist:\"$artistName\"",
+      "artist:$artistName",
+      artistName,
+      "alias:\"$artistName\"",
+    )
+  var bestCountry: String? = null
+  var bestScore = -1
+  var ambiguous = false
+  for ((attempt, rawQuery) in queries.withIndex()) {
+    if (attempt > 0) delay(1_200)
+    val query = URLEncoder.encode(rawQuery, "UTF-8")
+    val json =
+      musicBrainzGet(
+        "https://musicbrainz.org/ws/2/artist/?query=$query&fmt=json&limit=10"
+      ) ?: continue
+    val artists = json.optJSONArray("artists") ?: continue
+    for (i in 0 until artists.length()) {
+      val artist = artists.optJSONObject(i) ?: continue
+      val score = artist.optInt("score", 0)
+      val names = mutableListOf(artist.optString("name"), artist.optString("sort-name"))
+      val aliases = artist.optJSONArray("aliases")
+      if (aliases != null) {
+        for (j in 0 until aliases.length()) {
+          val alias = aliases.optJSONObject(j) ?: continue
+          names += alias.optString("name")
+          names += alias.optString("sort-name")
+        }
+      }
+      val exact =
+        names.any {
+          val n = normalizeArtistName(it)
+          n == wanted || n.removePrefix("the ").trim() == wantedNoThe
+        }
+      // Exact name/alias match is safe well below the old score>=90 bar;
+      // non-exact matches still need a very high score.
+      if (!exact && score < 95) continue
+      if (exact && score < 50) continue
+      var country = countryFromArtistJson(artist)
+      if (country == null && exact) {
+        // Search rows can lack area data: look the artist up by MBID with
+        // aliases and area relations (begin-area Liverpool -> GB, etc.).
+        val mbid = artist.optString("id")
+        if (mbid.isNotBlank()) {
+          delay(600)
+          musicBrainzGet(
+            "https://musicbrainz.org/ws/2/artist/$mbid?inc=aliases+area-rels&fmt=json"
+          )?.let { country = countryFromArtistJson(it) }
+        }
+      }
+      if (country == null) continue
+      when {
+        score > bestScore -> {
+          bestScore = score
+          bestCountry = country
+          ambiguous = false
+        }
+        score == bestScore && country != bestCountry -> ambiguous = true
+      }
+    }
+    if (bestCountry != null && bestScore >= 90) break
+  }
+  if (bestCountry != null && !ambiguous) return bestCountry
+  // Last resort for iconic, unambiguous artists when MusicBrainz is busy.
+  return knownArtistCountries[wanted] ?: knownArtistCountries[wantedNoThe]
+    ?: knownArtistCountries["the $wantedNoThe"]
+}
 
 private fun flagEmoji(countryCode: String): String {
   val code = countryCode.uppercase()

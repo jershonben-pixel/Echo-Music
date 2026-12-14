@@ -202,6 +202,9 @@ val CrossfadeDurationKey = floatPreferencesKey("crossfadeDuration")
 val CrossfadeGaplessKey = booleanPreferencesKey("crossfadeGapless")
 val AutomixCrossfadeKey = booleanPreferencesKey("automixCrossfade")
 val AutomixDebugOverlayKey = booleanPreferencesKey("automixDebugOverlay")
+// One-time 1.4.11.5 migration: original songs must play as tapped, without
+// Automix/crossfade mixing the next track over the shown cover.
+val OriginalSongNoMixMigrationKey = booleanPreferencesKey("originalSongNoMixMigration14115")
 val CrossmixStyleKey = stringPreferencesKey("crossmixStyle")
 val CrossmixLengthKey = stringPreferencesKey("crossmixLength")
 val CrossmixStuntsKey = booleanPreferencesKey("crossmixStunts")

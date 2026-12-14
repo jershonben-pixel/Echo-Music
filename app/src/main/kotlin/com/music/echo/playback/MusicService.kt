@@ -91,6 +91,7 @@ import echo.music.iad1tya.constants.AutoDownloadLimitKey
 import echo.music.iad1tya.constants.AutoLoadMoreKey
 import echo.music.iad1tya.constants.AutoSkipNextOnErrorKey
 import echo.music.iad1tya.constants.AutomixCrossfadeKey
+import echo.music.iad1tya.constants.AutomixDebugOverlayKey
 import echo.music.iad1tya.constants.CrossfadeDurationKey
 import echo.music.iad1tya.constants.CrossfadeEnabledKey
 import echo.music.iad1tya.constants.CrossfadeGaplessKey
@@ -124,6 +125,7 @@ import echo.music.iad1tya.constants.MediaSessionConstants.CommandToggleLike
 import echo.music.iad1tya.constants.MediaSessionConstants.CommandToggleRepeatMode
 import echo.music.iad1tya.constants.MediaSessionConstants.CommandToggleShuffle
 import echo.music.iad1tya.constants.MediaSessionConstants.CommandToggleStartRadio
+import echo.music.iad1tya.constants.OriginalSongNoMixMigrationKey
 import echo.music.iad1tya.constants.PauseListenHistoryKey
 import echo.music.iad1tya.constants.PauseOnMute
 import echo.music.iad1tya.constants.PersistentQueueKey
@@ -1443,6 +1445,23 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
       .distinctUntilChanged()
       .collect(scope) { YTPlayerUtils.forceOpusEnabled = it }
 
+    // 1.4.11.5: Jershon reported the cover of the original artist showing while
+    // Automix/crossfade already mixed in another track. Turn mixing (and its
+    // debug overlay) off once so the tapped original song plays start to end;
+    // it can be re-enabled manually in settings afterwards.
+    scope.launch {
+      runCatching {
+        dataStore.edit { prefs ->
+          if (prefs[OriginalSongNoMixMigrationKey] != true) {
+            prefs[CrossfadeEnabledKey] = false
+            prefs[AutomixCrossfadeKey] = false
+            prefs[AutomixDebugOverlayKey] = false
+            prefs[OriginalSongNoMixMigrationKey] = true
+          }
+        }
+      }
+    }
+
     dataStore.data
       .map {
         (try {
@@ -2555,8 +2574,14 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
     originalQueueSize = initialStatus.items.size
     pendingStatusGeneration = -1L
     if (queue.preloadItem != null) {
+      // The tapped song is already playing as the preload item: splice the
+      // queue around ITS position in the loaded list (matched by mediaId),
+      // not around the raw index, so the queue cannot shift to another song.
+      val preloadIndex =
+        initialStatus.items.indexOfFirst { it.mediaId == queue.preloadItem!!.id }
       val safeIndex =
-        initialStatus.mediaItemIndex.coerceIn(0, (initialStatus.items.size - 1).coerceAtLeast(0))
+        (if (preloadIndex >= 0) preloadIndex else initialStatus.mediaItemIndex)
+          .coerceIn(0, (initialStatus.items.size - 1).coerceAtLeast(0))
       player.addMediaItems(0, initialStatus.items.subList(0, safeIndex))
       player.addMediaItems(
         initialStatus.items.subList(
