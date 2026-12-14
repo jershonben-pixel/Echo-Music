@@ -1221,6 +1221,8 @@ fun BottomSheetPlayer(
         mediaMetadata?.thumbnailUrl
           ?: playerConnection.player.currentMediaItem?.mediaMetadata?.artworkUri?.toString()
       Box(modifier = Modifier.fillMaxSize().background(bottomSheetBackgroundColor)) {
+        // DJ Capuchino: black / deep-space blue background with soft stars.
+        SpaceBackground(modifier = Modifier.fillMaxSize())
         when (playerBackground) {
           PlayerBackgroundStyle.BLUR -> {
             AnimatedContent(
@@ -3172,7 +3174,7 @@ fun BottomSheetPlayer(
             }
             // DJ Capuchino: small space-neon brick graph below the play button.
             Spacer(Modifier.height(6.dp))
-            SpaceBrickGraph(isPlaying = effectiveIsPlaying)
+            SpaceBrickGraph(isPlaying = effectiveIsPlaying, positionMs = effectivePosition)
           } else {
             Row(
               verticalAlignment = Alignment.CenterVertically,
@@ -3254,7 +3256,7 @@ fun BottomSheetPlayer(
 
             // DJ Capuchino: small space-neon brick graph below the play button.
             Spacer(Modifier.height(6.dp))
-            SpaceBrickGraph(isPlaying = effectiveIsPlaying)
+            SpaceBrickGraph(isPlaying = effectiveIsPlaying, positionMs = effectivePosition)
 
             if (!hidePlayerSlider) {
               Spacer(modifier = Modifier.height(8.dp))

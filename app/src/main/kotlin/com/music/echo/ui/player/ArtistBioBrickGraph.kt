@@ -1,16 +1,12 @@
 package echo.music.iad1tya.ui.player
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.withFrameMillis
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import com.music.innertube.YouTube
 import java.net.URLEncoder
 import kotlin.math.abs
+import kotlin.math.exp
 import kotlin.math.sin
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -112,24 +109,98 @@ private fun flagEmoji(countryCode: String): String {
 }
 
 /**
- * Small brick-style graph (stacked blocks like a brick equalizer) in space neon
- * colors, shown below the play button. It animates while music is playing and
- * rests low when paused. Purely decorative; it never touches playback.
+ * DJ Capuchino space background: near-black deep-space blue gradient with soft
+ * deterministic stars. Decorative only.
  */
 @Composable
-fun SpaceBrickGraph(isPlaying: Boolean, modifier: Modifier = Modifier) {
-  val transition = rememberInfiniteTransition(label = "spaceBricks")
-  val phase by
-    transition.animateFloat(
-      initialValue = 0f,
-      targetValue = (2 * Math.PI).toFloat(),
-      animationSpec =
-        infiniteRepeatable(
-          animation = tween(durationMillis = 1400, easing = LinearEasing),
-          repeatMode = RepeatMode.Restart,
-        ),
-      label = "spaceBricksPhase",
+fun SpaceBackground(modifier: Modifier = Modifier) {
+  Canvas(modifier = modifier) {
+    drawRect(
+      brush =
+        Brush.verticalGradient(
+          listOf(Color(0xFF02030A), Color(0xFF04102E), Color(0xFF071A3D), Color(0xFF02030A))
+        )
     )
+    drawSpaceStars(seed = 7)
+  }
+}
+
+/** Soft stars drawn inside the current canvas (used over the logo's yellow zone). */
+fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSpaceStars(seed: Int, count: Int = 90) {
+  var state = seed * 1103515245 + 12345
+  fun next(): Float {
+    state = state * 1103515245 + 12345
+    return ((state ushr 16) and 0x7FFF) / 32767f
+  }
+  repeat(count) {
+    val x = next() * size.width
+    val y = next() * size.height
+    val r = 0.6f + next() * 1.7f
+    val a = 0.25f + next() * 0.65f
+    drawCircle(color = Color.White.copy(alpha = a), radius = r, center = Offset(x, y))
+  }
+}
+
+/**
+ * Small brick-style graph (stacked blocks like a brick equalizer) in space neon
+ * colors, shown below the play button.
+ *
+ * It is coupled to playback: the beat pulse and the per-column pattern are
+ * derived from the real playback position, so seeking moves the pattern and
+ * pausing lets the bricks decay to rest. Real audio levels would need the
+ * Visualizer API (RECORD_AUDIO runtime grant + MODIFY_AUDIO_SETTINGS), which
+ * the app does not request, so no new permission is asked for here. Purely
+ * decorative; it never touches playback.
+ */
+@Composable
+fun SpaceBrickGraph(isPlaying: Boolean, positionMs: Long = 0L, modifier: Modifier = Modifier) {
+  val columns = 28
+  val rows = 5
+  var phase by remember { mutableFloatStateOf(0f) }
+  val levels = remember { FloatArray(columns) { 0.2f } }
+  // Latest position without restarting the frame loop on every tick.
+  val latestPosition = remember { mutableStateOf(positionMs) }
+  latestPosition.value = positionMs
+
+  LaunchedEffect(isPlaying) {
+    var lastFrame = -1L
+    while (true) {
+      withFrameMillis { frame ->
+        val dt = if (lastFrame < 0L) 16f else (frame - lastFrame).coerceIn(1L, 64L).toFloat()
+        lastFrame = frame
+        if (isPlaying) {
+          // ~126 BPM beat derived from the real playback position.
+          val beatMs = 476f
+          val pos = latestPosition.value.toFloat()
+          val beatIndex = (pos / beatMs).toInt()
+          val beatPhase = (pos % beatMs) / beatMs
+          val pulse = exp(-3.2f * beatPhase) // strong on the beat, decays after
+          phase += dt * 0.006f * (0.75f + 0.6f * pulse)
+          for (col in 0 until columns) {
+            // Deterministic pseudo-random target per column and beat.
+            var h = (beatIndex * 374761393 + col * 668265263)
+            h = (h xor (h ushr 13)) * 1274126177
+            val rnd = ((h ushr 16) and 0x7FFF) / 32767f
+            val wave = abs(sin(phase + col * 0.55f)) * 0.55f +
+              abs(sin(phase * 1.7f + col * 0.23f)) * 0.30f
+            val bassBoost = if (col < columns / 3) pulse * 0.45f else pulse * 0.18f
+            val target = (0.18f + wave * 0.55f + rnd * 0.22f * pulse + bassBoost)
+              .coerceIn(0.12f, 1f)
+            // Fast attack, slower decay: musical, not jittery.
+            val rate = if (target > levels[col]) 0.55f else 0.16f
+            levels[col] += (target - levels[col]) * rate * (dt / 16f).coerceAtMost(2.5f)
+          }
+        } else {
+          for (col in 0 until columns) {
+            levels[col] += (0.2f - levels[col]) * 0.08f * (dt / 16f).coerceAtMost(2.5f)
+          }
+        }
+      }
+      // Stop the loop once paused and settled to save battery.
+      if (!isPlaying && levels.all { abs(it - 0.2f) < 0.01f }) break
+    }
+  }
+
   val spaceColors =
     listOf(
       Color(0xFF00E5FF), // cyan espacial
@@ -137,30 +208,23 @@ fun SpaceBrickGraph(isPlaying: Boolean, modifier: Modifier = Modifier) {
       Color(0xFFFF40A0), // rosa neón
       Color(0xFF00FFA3), // verde neón
     )
+  // Read phase so the canvas redraws every frame while playing.
+  val redrawTick = phase
   Canvas(
     modifier = modifier.fillMaxWidth().height(34.dp).padding(horizontal = 24.dp, vertical = 2.dp)
   ) {
-    val columns = 28
-    val rows = 5
     val gap = 3.dp.toPx()
     val brickW = (size.width - gap * (columns - 1)) / columns
     val brickH = (size.height - gap * (rows - 1)) / rows
     for (col in 0 until columns) {
-      val wave =
-        if (isPlaying) {
-          val a = abs(sin(phase + col * 0.55f))
-          val b = abs(sin(phase * 1.7f + col * 0.23f))
-          (0.25f + 0.75f * (a * 0.65f + b * 0.35f))
-        } else {
-          0.2f
-        }
-      val litRows = (wave * rows).toInt().coerceIn(1, rows)
+      val litRows = (levels[col] * rows + 0.35f).toInt().coerceIn(1, rows)
       for (row in 0 until rows) {
         val fromBottom = rows - 1 - row
         val lit = fromBottom < litRows
         val base = spaceColors[(col + fromBottom) % spaceColors.size]
-        val color = if (lit) base.copy(alpha = 0.55f + 0.45f * (fromBottom + 1) / rows)
-        else base.copy(alpha = 0.10f)
+        val color =
+          if (lit) base.copy(alpha = 0.55f + 0.45f * (fromBottom + 1) / rows)
+          else base.copy(alpha = 0.10f)
         drawRoundRect(
           brush = Brush.verticalGradient(listOf(color, color.copy(alpha = color.alpha * 0.6f))),
           topLeft = Offset(col * (brickW + gap), row * (brickH + gap)),
@@ -169,5 +233,6 @@ fun SpaceBrickGraph(isPlaying: Boolean, modifier: Modifier = Modifier) {
         )
       }
     }
+    if (redrawTick == Float.NaN) drawCircle(Color.Transparent, 0f)
   }
 }

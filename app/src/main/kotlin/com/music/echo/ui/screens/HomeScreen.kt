@@ -9,6 +9,7 @@ import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -83,6 +84,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -128,6 +130,7 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.music.echo.utils.hapticScrollEdge
 import com.music.innertube.YouTube
+import echo.music.iad1tya.ui.player.drawSpaceStars
 import com.music.innertube.models.AlbumItem
 import com.music.innertube.models.ArtistItem
 import com.music.innertube.models.PlaylistItem
@@ -1000,7 +1003,20 @@ fun HomeScreen(
 
       LazyColumn(
         state = lazylistState,
-        modifier = Modifier.hapticScrollEdge(lazylistState),
+        modifier =
+          Modifier.hapticScrollEdge(lazylistState)
+            // DJ Capuchino: black / deep-space blue background with soft stars.
+            .background(
+              Brush.verticalGradient(
+                listOf(
+                  Color(0xFF02030A),
+                  Color(0xFF04102E),
+                  Color(0xFF071A3D),
+                  Color(0xFF02030A),
+                )
+              )
+            )
+            .drawBehind { drawSpaceStars(seed = 11, count = 140) },
         contentPadding = LocalPlayerAwareWindowInsets.current.asPaddingValues(),
       ) {
         // DJ Capuchino header: small turntable logo plus the app name, as on
@@ -1042,6 +1058,38 @@ fun HomeScreen(
                             .clip(CircleShape),
                         contentScale = ContentScale.Crop,
                     )
+                    // The logo's yellow zone is masked with deep-space blue and
+                    // stars; the dog inside the turntable stays untouched.
+                    Canvas(
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .size(76.dp)
+                            .clip(CircleShape)
+                    ) {
+                        val top = size.height * 0.66f
+                        drawRect(
+                            brush = Brush.verticalGradient(
+                                listOf(Color(0xFF04102E), Color(0xFF02030A)),
+                                startY = top,
+                                endY = size.height,
+                            ),
+                            topLeft = androidx.compose.ui.geometry.Offset(0f, top),
+                            size = androidx.compose.ui.geometry.Size(size.width, size.height - top),
+                        )
+                        // Stars only in the masked band.
+                        var state = 424243
+                        repeat(26) {
+                            state = state * 1103515245 + 12345
+                            val x = ((state ushr 16) and 0x7FFF) / 32767f * size.width
+                            state = state * 1103515245 + 12345
+                            val y = top + ((state ushr 16) and 0x7FFF) / 32767f * (size.height - top)
+                            drawCircle(
+                                color = Color.White.copy(alpha = 0.75f),
+                                radius = 1.4f,
+                                center = androidx.compose.ui.geometry.Offset(x, y),
+                            )
+                        }
+                    }
                 }
                 Spacer(Modifier.width(14.dp))
                 Column {
