@@ -1913,7 +1913,10 @@ fun BottomSheetPlayer(
                   pop()
                   if (index != mediaMetadata.artists.lastIndex) append(", ")
                 }
-                artistBioInfo.flagEmoji?.takeIf { it.isNotBlank() }?.let { append("  $it") }
+                artistBioInfo.flagEmoji?.takeIf { it.isNotBlank() }?.let {
+                  append("  ")
+                  withStyle(SpanStyle(fontSize = 20.sp)) { append(it) }
+                }
               }
 
               Box(
@@ -3174,7 +3177,7 @@ fun BottomSheetPlayer(
             }
             // DJ Capuchino: small space-neon brick graph below the play button.
             Spacer(Modifier.height(6.dp))
-            SpaceBrickGraph(isPlaying = effectiveIsPlaying, positionMs = effectivePosition)
+            SpaceBrickGraph(isPlaying = effectiveIsPlaying, positionMs = effectivePosition, countryCode = artistBioInfo.countryCode, flagEmoji = artistBioInfo.flagEmoji)
           } else {
             Row(
               verticalAlignment = Alignment.CenterVertically,
@@ -3256,7 +3259,7 @@ fun BottomSheetPlayer(
 
             // DJ Capuchino: small space-neon brick graph below the play button.
             Spacer(Modifier.height(6.dp))
-            SpaceBrickGraph(isPlaying = effectiveIsPlaying, positionMs = effectivePosition)
+            SpaceBrickGraph(isPlaying = effectiveIsPlaying, positionMs = effectivePosition, countryCode = artistBioInfo.countryCode, flagEmoji = artistBioInfo.flagEmoji)
 
             if (!hidePlayerSlider) {
               Spacer(modifier = Modifier.height(8.dp))

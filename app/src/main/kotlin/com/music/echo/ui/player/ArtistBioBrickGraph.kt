@@ -1,6 +1,11 @@
 package echo.music.iad1tya.ui.player
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -31,7 +36,7 @@ import okhttp3.Request
 import org.json.JSONObject
 
 /** Small artist biography plus nationality flag for the song (player) screen. */
-data class ArtistBioInfo(val biography: String?, val flagEmoji: String?)
+data class ArtistBioInfo(val biography: String?, val flagEmoji: String?, val countryCode: String? = null)
 
 private val bioCache = mutableMapOf<String, ArtistBioInfo>()
 private val httpClient = OkHttpClient()
@@ -39,7 +44,7 @@ private val httpClient = OkHttpClient()
 @Composable
 fun rememberArtistBioInfo(artistId: String?, artistName: String?): ArtistBioInfo {
   var info by remember(artistId, artistName) {
-    mutableStateOf(bioCache[artistId ?: artistName] ?: ArtistBioInfo(null, null))
+    mutableStateOf(bioCache[artistId ?: artistName] ?: ArtistBioInfo(null, null, null))
   }
   LaunchedEffect(artistId, artistName) {
     val key = artistId ?: artistName ?: return@LaunchedEffect
@@ -61,18 +66,18 @@ fun rememberArtistBioInfo(artistId: String?, artistName: String?): ArtistBioInfo
     }
     // Nationality flag: real country from MusicBrainz for an exact, high-score
     // artist match. If there is no reliable match, no flag is shown.
-    var flag: String? = null
+    var country: String? = null
     if (!artistName.isNullOrBlank()) {
-      flag = withContext(Dispatchers.IO) { fetchFlagEmoji(artistName) }
+      country = withContext(Dispatchers.IO) { fetchCountryCode(artistName) }
     }
-    val result = ArtistBioInfo(biography, flag)
+    val result = ArtistBioInfo(biography, country?.let { flagEmoji(it) }, country)
     bioCache[key] = result
     info = result
   }
   return info
 }
 
-private fun fetchFlagEmoji(artistName: String): String? =
+private fun fetchCountryCode(artistName: String): String? =
   runCatching {
       val query = URLEncoder.encode("artist:\"$artistName\"", "UTF-8")
       val request =
@@ -94,7 +99,7 @@ private fun fetchFlagEmoji(artistName: String): String? =
               name.equals(artistName, ignoreCase = true) &&
               country.length == 2
           ) {
-            return@runCatching flagEmoji(country)
+            return@runCatching country.uppercase()
           }
         }
         null
@@ -153,7 +158,7 @@ fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSpaceStars(seed: Int, c
  * decorative; it never touches playback.
  */
 @Composable
-fun SpaceBrickGraph(isPlaying: Boolean, positionMs: Long = 0L, modifier: Modifier = Modifier) {
+fun SpaceBrickGraph(isPlaying: Boolean, positionMs: Long = 0L, modifier: Modifier = Modifier, countryCode: String? = null, flagEmoji: String? = null) {
   val columns = 28
   val rows = 6
   var phase by remember { mutableFloatStateOf(0f) }
@@ -201,22 +206,25 @@ fun SpaceBrickGraph(isPlaying: Boolean, positionMs: Long = 0L, modifier: Modifie
     }
   }
 
-  // Level gradient by row (bottom -> top): cyan, blue, green, yellow,
-  // orange, red. No purple/pink in the graph.
-  val levelColors =
-    listOf(
-      Color(0xFF00E5FF), // cian
-      Color(0xFF2979FF), // azul
-      Color(0xFF00E676), // verde
-      Color(0xFFFFEA00), // amarillo
-      Color(0xFFFF9100), // naranja
-      Color(0xFFFF1744), // rojo
-    )
+  // Brick colors = colors of the artist country's flag (same country as the
+  // flag next to the name). Fallback: level gradient cyan..red.
+  val fallbackColors = listOf(
+    Color(0xFF00E5FF), Color(0xFF2979FF), Color(0xFF00E676),
+    Color(0xFFFFEA00), Color(0xFFFF9100), Color(0xFFFF1744),
+  )
+  val palette = flagPalette(countryCode)
+  val levelColors = if (palette == null) fallbackColors
+    else List(rows) { i -> palette[i * palette.size / rows] }
   // Read phase so the canvas redraws every frame while playing.
   val redrawTick = phase
-  Canvas(
-    modifier = modifier.fillMaxWidth().height(38.dp).padding(horizontal = 24.dp, vertical = 2.dp)
-  ) {
+  Box(modifier = modifier.fillMaxWidth().height(38.dp).padding(horizontal = 24.dp, vertical = 2.dp),
+      contentAlignment = Alignment.Center) {
+    // Complete flag (with coat of arms when the flag carries one) as a soft,
+    // undistorted backdrop behind the bricks. Symbols are never altered.
+    flagEmoji?.takeIf { it.isNotBlank() }?.let {
+      Text(text = it, fontSize = 44.sp, modifier = Modifier.graphicsLayer(alpha = 0.38f))
+    }
+  Canvas(modifier = Modifier.fillMaxWidth().height(38.dp)) {
     val gap = 3.dp.toPx()
     val brickW = (size.width - gap * (columns - 1)) / columns
     val brickH = (size.height - gap * (rows - 1)) / rows
@@ -238,5 +246,76 @@ fun SpaceBrickGraph(isPlaying: Boolean, positionMs: Long = 0L, modifier: Modifie
       }
     }
     if (redrawTick == Float.NaN) drawCircle(Color.Transparent, 0f)
+  }
+  }
+}
+
+/** Flag colors by ISO country code (common countries). Null = fallback. */
+private fun flagPalette(code: String?): List<Color>? {
+  val w = Color(0xFFFFFFFF); val r = Color(0xFFD32F2F); val g = Color(0xFF1B8A4B)
+  val b = Color(0xFF1565C0); val y = Color(0xFFFFD600); val k = Color(0xFF212121)
+  val sky = Color(0xFF4FC3F7); val o = Color(0xFFF57C00)
+  return when (code?.uppercase()) {
+    "MX" -> listOf(g, w, r)
+    "US" -> listOf(r, w, b)
+    "ES" -> listOf(r, y, r)
+    "CO" -> listOf(y, b, r)
+    "AR" -> listOf(sky, w, sky)
+    "CL" -> listOf(b, w, r)
+    "PE" -> listOf(r, w, r)
+    "VE" -> listOf(y, b, r)
+    "EC" -> listOf(y, b, r)
+    "BO" -> listOf(r, y, g)
+    "PY" -> listOf(r, w, b)
+    "UY" -> listOf(w, b, y)
+    "BR" -> listOf(g, y, b)
+    "GT" -> listOf(sky, w, sky)
+    "HN" -> listOf(sky, w, sky)
+    "SV" -> listOf(b, w, b)
+    "NI" -> listOf(b, w, b)
+    "CR" -> listOf(b, w, r)
+    "PA" -> listOf(w, r, b)
+    "CU" -> listOf(b, w, r)
+    "DO" -> listOf(b, w, r)
+    "PR" -> listOf(r, w, b)
+    "CA" -> listOf(r, w, r)
+    "GB" -> listOf(b, w, r)
+    "FR" -> listOf(b, w, r)
+    "IT" -> listOf(g, w, r)
+    "DE" -> listOf(k, r, y)
+    "PT" -> listOf(g, r, y)
+    "NL" -> listOf(r, w, b)
+    "BE" -> listOf(k, y, r)
+    "CH" -> listOf(r, w)
+    "AT" -> listOf(r, w, r)
+    "SE" -> listOf(b, y)
+    "NO" -> listOf(r, w, b)
+    "DK" -> listOf(r, w)
+    "FI" -> listOf(w, b)
+    "IE" -> listOf(g, w, o)
+    "PL" -> listOf(w, r)
+    "UA" -> listOf(b, y)
+    "RU" -> listOf(w, b, r)
+    "TR" -> listOf(r, w)
+    "JP" -> listOf(w, r)
+    "KR" -> listOf(w, r, b, k)
+    "CN" -> listOf(r, y)
+    "IN" -> listOf(o, w, g, b)
+    "AU" -> listOf(b, w, r)
+    "NZ" -> listOf(b, w, r)
+    "ZA" -> listOf(g, y, k, b, r, w)
+    "NG" -> listOf(g, w, g)
+    "EG" -> listOf(r, w, k)
+    "MA" -> listOf(r, g)
+    "IL" -> listOf(b, w, b)
+    "SA" -> listOf(g, w)
+    "AE" -> listOf(g, w, k, r)
+    "JM" -> listOf(g, y, k)
+    "HT" -> listOf(b, r, w)
+    "PH" -> listOf(b, r, w, y)
+    "ID" -> listOf(r, w)
+    "TH" -> listOf(r, w, b)
+    "VN" -> listOf(r, y)
+    else -> null
   }
 }
