@@ -4915,8 +4915,13 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
         dataStore.get(echo.music.iad1tya.constants.DataSaverEnabledKey, false)
       }
         .getOrDefault(false)
+      // 1.4.11.5: tema y caratula siempre coinciden (base biblioteca 1.4.11).
+      // Los addons buscan por titulo/artista y pueden devolver instrumental u
+      // otro artista con la misma portada (p. ej. El Pastor). Solo se usan
+      // para pistas propias del addon; el resto suena del video exacto.
       val canUseAddon =
-        !isDataSaver &&
+        mediaId.startsWith("addon_") &&
+          !isDataSaver &&
           (preferExtensionAudio || lockedQuality.permitsAddons()) &&
           addonAllowedFor(mediaId) &&
           losslessFitsNetwork(lockedQuality)
@@ -4949,6 +4954,19 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
         songUrlCache["${mediaId}_${lockedQuality.name}"]?.takeIf {
           it.expiresAtMs > System.currentTimeMillis()
         }
+
+      // Bytes de addon guardados bajo un id de YouTube pueden ser otra
+      // grabacion: se descartan para que suene el tema de la caratula.
+      if (!mediaId.startsWith("addon_")) {
+        runCatching {
+          val src =
+            playerCache.getContentMetadata(mediaId).get(CACHE_SOURCE_KEY, null as String?)
+          if (src == CACHE_SOURCE_ADDON) playerCache.removeResource(mediaId)
+          val dsrc =
+            downloadCache.getContentMetadata(mediaId).get(CACHE_SOURCE_KEY, null as String?)
+          if (dsrc == CACHE_SOURCE_ADDON) downloadCache.removeResource(mediaId)
+        }
+      }
 
       if (!shouldBypassCache) {
         if (isFullyDownloaded) {
@@ -5868,7 +5886,10 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
           dataStore.get(echo.music.iad1tya.constants.DataSaverEnabledKey, false)
         }
           .getOrDefault(false)
-        val canUseAddon = !isDataSaver && (preferExtensionAudio || audioQuality.permitsAddons())
+        val canUseAddon =
+          mediaId.startsWith("addon_") &&
+            !isDataSaver &&
+            (preferExtensionAudio || audioQuality.permitsAddons())
 
         val monoEnabled = dataStore.get(MonochromeSourceEnabledKey, false)
         val saavnEnabled = dataStore.get(JioSaavnSourceEnabledKey, false)
@@ -7044,7 +7065,8 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
               }
                 .getOrDefault(false)
               val canUseAddon =
-                !isDataSaver &&
+                mediaId.startsWith("addon_") &&
+                  !isDataSaver &&
                   (preferExtensionAudio || effectivePreloadQuality.permitsAddons()) &&
                   addonAllowedFor(mediaId) &&
                   losslessFitsNetwork(effectivePreloadQuality)
