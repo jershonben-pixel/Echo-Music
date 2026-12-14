@@ -11,6 +11,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.focusable
@@ -101,11 +102,13 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -1003,48 +1006,83 @@ fun HomeScreen(
         // DJ Capuchino header: small turntable logo plus the app name, as on
         // the splash screen when the app starts.
         item(key = "dj_capuchino_header") {
+            // Promo style: turntable logo in a neon ring, script name,
+            // gradient "Music" and the "TU MÚSICA, TU VIBRA" tagline.
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Image(
-                    painter = painterResource(R.drawable.ic_launcher_foreground),
-                    contentDescription = null,
+                Box(
                     modifier = Modifier
-                        .size(64.dp)
-                        .clip(RoundedCornerShape(12.dp)),
-                    contentScale = ContentScale.Crop,
-                )
-                Spacer(Modifier.width(12.dp))
+                        .size(84.dp)
+                        .clip(CircleShape)
+                        .border(
+                            3.dp,
+                            Brush.sweepGradient(
+                                listOf(
+                                    Color(0xFF00E5FF),
+                                    Color(0xFF7C4DFF),
+                                    Color(0xFFFF40A0),
+                                    Color(0xFF00E5FF),
+                                ),
+                            ),
+                            CircleShape,
+                        )
+                        .background(Color(0xFF0B0E1A), CircleShape)
+                        .padding(4.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.ic_launcher_foreground),
+                        contentDescription = null,
+                        modifier = Modifier
+                            .size(76.dp)
+                            .clip(CircleShape),
+                        contentScale = ContentScale.Crop,
+                    )
+                }
+                Spacer(Modifier.width(14.dp))
                 Column {
                     Text(
-                        text = buildAnnotatedString {
-                            withStyle(
-                                SpanStyle(
-                                    color = Color(0xFFE53935),
-                                    fontWeight = FontWeight.Bold,
-                                ),
-                            ) {
-                                append("DJ ")
-                            }
-                            withStyle(
-                                SpanStyle(
-                                    color = Color(0xFFFFA726),
-                                    fontWeight = FontWeight.Bold,
-                                ),
-                            ) {
-                                append("Capuchino")
-                            }
-                        },
-                        style = MaterialTheme.typography.headlineSmall,
+                        text = "DJ Capuchino",
+                        fontFamily = FontFamily.Cursive,
+                        fontSize = 34.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White,
+                        maxLines = 1,
                     )
                     Text(
                         text = "Music",
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = Color.White,
+                        fontFamily = FontFamily.Cursive,
+                        fontSize = 34.sp,
                         fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.headlineMedium.copy(
+                            brush = Brush.horizontalGradient(
+                                listOf(Color(0xFF00E5FF), Color(0xFF7C4DFF), Color(0xFFFF40A0)),
+                            ),
+                        ),
+                        maxLines = 1,
+                    )
+                    Text(
+                        text = "TU MÚSICA, TU VIBRA",
+                        fontSize = 11.sp,
+                        letterSpacing = 2.sp,
+                        color = Color.White.copy(alpha = 0.85f),
+                        maxLines = 1,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Box(
+                        modifier = Modifier
+                            .width(150.dp)
+                            .height(2.dp)
+                            .background(
+                                Brush.horizontalGradient(
+                                    listOf(Color(0xFF00E5FF), Color(0xFFFF40A0)),
+                                ),
+                                RoundedCornerShape(1.dp),
+                            ),
                     )
                 }
             }
@@ -1097,10 +1135,10 @@ fun HomeScreen(
                     modifier = Modifier
                         .weight(1f)
                         .height(56.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    border = BorderStroke(1.5.dp, Color(0xFFBDBDBD)),
+                    shape = RoundedCornerShape(20.dp),
+                    border = BorderStroke(1.dp, Color(0xFF3A4152)),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF616161),
+                        containerColor = Color(0xFF2A2F3D),
                         contentColor = Color.White,
                     ),
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
@@ -1181,7 +1219,7 @@ fun HomeScreen(
         item(key = "dj_capuchino_main_grid") {
             // Orbital round glass buttons with neon rings and short labels,
             // preserving the existing actions.
-            val glassColor = Color(0xE61A1F2B)
+            val glassColor = Color(0xE61A1F2B) // promo filled neon below
             val radioBlink = rememberInfiniteTransition(label = "radio_dj_capuchino_blink")
             val radioBlinkAlpha by radioBlink.animateFloat(
                 initialValue = 1f,
@@ -1211,8 +1249,8 @@ fun HomeScreen(
                         shape = CircleShape,
                         border = BorderStroke(2.dp, Color(0xFF00E676)),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = glassColor,
-                            contentColor = Color(0xFF69F0AE),
+                            containerColor = Color(0xFF00C853),
+                            contentColor = Color.White,
                         ),
                         contentPadding = PaddingValues(0.dp),
                     ) {
@@ -1241,8 +1279,8 @@ fun HomeScreen(
                         shape = CircleShape,
                         border = BorderStroke(2.dp, Color(0xFFFF9100)),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = glassColor,
-                            contentColor = Color(0xFFFFB74D),
+                            containerColor = Color(0xFFFF9100),
+                            contentColor = Color.White,
                         ),
                         contentPadding = PaddingValues(0.dp),
                     ) {
@@ -1271,8 +1309,8 @@ fun HomeScreen(
                         shape = CircleShape,
                         border = BorderStroke(2.dp, Color(0xFF00E5FF)),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = glassColor,
-                            contentColor = Color(0xFF84FFFF),
+                            containerColor = Color(0xFF00B8D4),
+                            contentColor = Color.White,
                         ),
                         contentPadding = PaddingValues(0.dp),
                     ) {
@@ -1316,8 +1354,8 @@ fun HomeScreen(
                         shape = CircleShape,
                         border = BorderStroke(2.dp, Color(0xFFD500F9)),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = glassColor,
-                            contentColor = Color(0xFFEA80FC),
+                            containerColor = Color(0xFFAA00FF),
+                            contentColor = Color.White,
                         ),
                         contentPadding = PaddingValues(0.dp),
                     ) {
@@ -1578,9 +1616,11 @@ fun HomeScreen(
                 enabled = !isUpdateDownloading,
                 modifier = Modifier
                     .fillMaxWidth()
+                    .height(56.dp)
                     .padding(horizontal = 16.dp, vertical = 8.dp),
+                shape = RoundedCornerShape(20.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFFD32F2F),
+                    containerColor = Color(0xFFE53935),
                     contentColor = Color.White,
                 ),
             ) {

@@ -1689,6 +1689,12 @@ fun BottomSheetPlayer(
         val artist = mediaMetadata.artists.firstOrNull()?.name.orEmpty()
         val thumb = mediaMetadata.thumbnailUrl.orEmpty()
         val entry = "$id||$title||$artist||$thumb"
+        // DJ Capuchino: small artist biography + nationality flag on the song screen.
+        val artistBioInfo =
+          rememberArtistBioInfo(
+            artistId = mediaMetadata.artists.firstOrNull()?.id,
+            artistName = mediaMetadata.artists.firstOrNull()?.name,
+          )
 
         coroutineScope.launch {
           val current = context.dataStore.data.first()[DislikedSongsKey] ?: emptySet()
@@ -1905,6 +1911,7 @@ fun BottomSheetPlayer(
                   pop()
                   if (index != mediaMetadata.artists.lastIndex) append(", ")
                 }
+                artistBioInfo.flagEmoji?.takeIf { it.isNotBlank() }?.let { append("  $it") }
               }
 
               Box(
@@ -1972,6 +1979,17 @@ fun BottomSheetPlayer(
                 )
               }
             }
+          }
+          artistBioInfo.biography?.takeIf { it.isNotBlank() }?.let { bio ->
+            Spacer(Modifier.height(4.dp))
+            Text(
+              text = bio,
+              style = MaterialTheme.typography.bodySmall,
+              color = TextBackgroundColor.copy(alpha = 0.75f),
+              maxLines = 3,
+              overflow = TextOverflow.Ellipsis,
+              modifier = Modifier.padding(end = 12.dp),
+            )
           }
         }
 
@@ -3152,6 +3170,9 @@ fun BottomSheetPlayer(
                 )
               }
             }
+            // DJ Capuchino: small space-neon brick graph below the play button.
+            Spacer(Modifier.height(6.dp))
+            SpaceBrickGraph(isPlaying = effectiveIsPlaying)
           } else {
             Row(
               verticalAlignment = Alignment.CenterVertically,
@@ -3230,6 +3251,10 @@ fun BottomSheetPlayer(
                 )
               }
             }
+
+            // DJ Capuchino: small space-neon brick graph below the play button.
+            Spacer(Modifier.height(6.dp))
+            SpaceBrickGraph(isPlaying = effectiveIsPlaying)
 
             if (!hidePlayerSlider) {
               Spacer(modifier = Modifier.height(8.dp))
