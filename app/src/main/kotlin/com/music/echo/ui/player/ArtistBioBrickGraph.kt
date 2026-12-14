@@ -155,7 +155,7 @@ fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSpaceStars(seed: Int, c
 @Composable
 fun SpaceBrickGraph(isPlaying: Boolean, positionMs: Long = 0L, modifier: Modifier = Modifier) {
   val columns = 28
-  val rows = 5
+  val rows = 6
   var phase by remember { mutableFloatStateOf(0f) }
   val levels = remember { FloatArray(columns) { 0.2f } }
   // Latest position without restarting the frame loop on every tick.
@@ -201,17 +201,21 @@ fun SpaceBrickGraph(isPlaying: Boolean, positionMs: Long = 0L, modifier: Modifie
     }
   }
 
-  val spaceColors =
+  // Level gradient by row (bottom -> top): cyan, blue, green, yellow,
+  // orange, red. No purple/pink in the graph.
+  val levelColors =
     listOf(
-      Color(0xFF00E5FF), // cyan espacial
-      Color(0xFF7C4DFF), // morado espacial
-      Color(0xFFFF40A0), // rosa neón
-      Color(0xFF00FFA3), // verde neón
+      Color(0xFF00E5FF), // cian
+      Color(0xFF2979FF), // azul
+      Color(0xFF00E676), // verde
+      Color(0xFFFFEA00), // amarillo
+      Color(0xFFFF9100), // naranja
+      Color(0xFFFF1744), // rojo
     )
   // Read phase so the canvas redraws every frame while playing.
   val redrawTick = phase
   Canvas(
-    modifier = modifier.fillMaxWidth().height(34.dp).padding(horizontal = 24.dp, vertical = 2.dp)
+    modifier = modifier.fillMaxWidth().height(38.dp).padding(horizontal = 24.dp, vertical = 2.dp)
   ) {
     val gap = 3.dp.toPx()
     val brickW = (size.width - gap * (columns - 1)) / columns
@@ -221,7 +225,7 @@ fun SpaceBrickGraph(isPlaying: Boolean, positionMs: Long = 0L, modifier: Modifie
       for (row in 0 until rows) {
         val fromBottom = rows - 1 - row
         val lit = fromBottom < litRows
-        val base = spaceColors[(col + fromBottom) % spaceColors.size]
+        val base = levelColors[fromBottom.coerceIn(0, levelColors.lastIndex)]
         val color =
           if (lit) base.copy(alpha = 0.55f + 0.45f * (fromBottom + 1) / rows)
           else base.copy(alpha = 0.10f)
