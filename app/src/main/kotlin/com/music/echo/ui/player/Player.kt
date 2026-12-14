@@ -1683,19 +1683,19 @@ fun BottomSheetPlayer(
         remember(dislikedSongs, mediaMetadata.id) {
           dislikedSongs.any { it.substringBefore("||") == mediaMetadata.id }
         }
+    // DJ Capuchino: small artist biography + nationality flag on the song screen.
+    val artistBioInfo =
+      rememberArtistBioInfo(
+        artistId = mediaMetadata.artists.firstOrNull()?.id,
+        artistName = mediaMetadata.artists.firstOrNull()?.name,
+      )
+
       val onToggleDislike: () -> Unit = {
         val id = mediaMetadata.id
         val title = mediaMetadata.title
         val artist = mediaMetadata.artists.firstOrNull()?.name.orEmpty()
         val thumb = mediaMetadata.thumbnailUrl.orEmpty()
         val entry = "$id||$title||$artist||$thumb"
-        // DJ Capuchino: small artist biography + nationality flag on the song screen.
-        val artistBioInfo =
-          rememberArtistBioInfo(
-            artistId = mediaMetadata.artists.firstOrNull()?.id,
-            artistName = mediaMetadata.artists.firstOrNull()?.name,
-          )
-
         coroutineScope.launch {
           val current = context.dataStore.data.first()[DislikedSongsKey] ?: emptySet()
           val isCurrentlyDisliked = current.any { it.substringBefore("||") == id }
