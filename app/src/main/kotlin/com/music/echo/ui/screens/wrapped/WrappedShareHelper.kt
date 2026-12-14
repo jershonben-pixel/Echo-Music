@@ -15,6 +15,7 @@ import androidx.core.content.FileProvider
 import echo.music.iad1tya.db.entities.Song
 import java.io.File
 import java.io.FileOutputStream
+import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -109,6 +110,8 @@ object WrappedShareHelper {
         "Failed to encode Wrapped image"
       }
     }
+    val file = File(dir, "${name}_${UUID.randomUUID()}.png")
+    FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     return FileProvider.getUriForFile(context, "${context.packageName}.FileProvider", file)
   }
 
@@ -172,8 +175,25 @@ object WrappedShareHelper {
     }
   }
 
-  fun shareImage(context: Context, bitmap: Bitmap, data: WrappedData) {
-    val uri = cacheUri(context, bitmap, "wrapped_${System.currentTimeMillis()}")
+  suspend fun shareImage(context: Context, bitmap: Bitmap, data: WrappedData) {
+    shareImage(
+      context = context,
+      bitmap = bitmap,
+      fileName = "echo_wrapped_${data.yearLabel}",
+      caption =
+        "My ${data.yearLabel} Wrapped on DJ Capuchino Music\n" +
+          "Top song: ${data.topSong?.title ?: "-"}\n" +
+          "Top artist: ${data.topArtist?.title ?: "-"}",
+    )
+  }
+
+  suspend fun shareImage(
+    context: Context,
+    bitmap: Bitmap,
+    fileName: String,
+    caption: String,
+  ) {
+    val uri = withContext(Dispatchers.IO) { cacheUri(context, bitmap, fileName) }
     val intent =
       Intent(Intent.ACTION_SEND).apply {
         type = "image/png"

@@ -526,6 +526,12 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
       "settings/player",
     ),
     SearchableSetting(
+      stringResource(R.string.crossfade_manual_skip),
+      stringResource(R.string.crossfade_manual_skip_desc),
+      "Player and audio",
+      "settings/player",
+    ),
+    SearchableSetting(
       stringResource(R.string.dark_theme_follow_system),
       stringResource(R.string.dark_theme_follow_system_desc),
       stringResource(R.string.liquid_glass_appearance),
@@ -1976,6 +1982,12 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
       stringResource(R.string.liquid_glass_appearance),
       "settings/appearance/app_icon",
     ),
+    SearchableSetting(
+      stringResource(R.string.custom_icon_title),
+      stringResource(R.string.custom_icon_desc),
+      "Appearance",
+      "settings/appearance/app_icon",
+    ),
 
     // About Screen - Social & Support Links
     SearchableSetting("Instagram", "Follow Jershon Zablov on Instagram", stringResource(R.string.about), "settings/about"),
@@ -2367,6 +2379,18 @@ fun getAllSearchableSettings(): List<SearchableSetting> {
           stringResource(R.string.theme_mode_monochrome),
           "Monochrome black and white styling",
           stringResource(R.string.liquid_glass_appearance),
+          "settings/appearance/theme",
+        ),
+        SearchableSetting(
+          stringResource(R.string.theme_mode_nothing),
+          stringResource(R.string.theme_mode_nothing_desc),
+          "Appearance",
+          "settings/appearance/theme",
+        ),
+        SearchableSetting(
+          stringResource(R.string.theme_mode_nothing_light),
+          stringResource(R.string.theme_mode_nothing_desc),
+          "Appearance",
           "settings/appearance/theme",
         ),
         SearchableSetting(

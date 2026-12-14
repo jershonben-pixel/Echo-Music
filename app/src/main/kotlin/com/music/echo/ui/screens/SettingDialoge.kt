@@ -8,6 +8,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -20,7 +21,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -43,8 +43,14 @@ import echo.music.iad1tya.constants.DismissDesktopReleaseBannerKey
 import echo.music.iad1tya.constants.InnerTubeCookieKey
 import echo.music.iad1tya.constants.UseLoginForBrowse
 import echo.music.iad1tya.constants.YtmSyncKey
+import echo.music.iad1tya.ui.component.EchoSwitch
 import echo.music.iad1tya.ui.component.Material3SettingsGroup
 import echo.music.iad1tya.ui.component.Material3SettingsItem
+import echo.music.iad1tya.ui.component.NothingSectionHeader
+import echo.music.iad1tya.ui.component.NothingStatusPill
+import echo.music.iad1tya.ui.theme.NothingRed
+import echo.music.iad1tya.ui.theme.isNothingTheme
+import echo.music.iad1tya.ui.theme.nothing
 import echo.music.iad1tya.utils.rememberEnumPreference
 import echo.music.iad1tya.utils.rememberPreference
 import echo.music.iad1tya.viewmodels.HomeViewModel
@@ -75,14 +81,33 @@ fun SettingDialoge(
 
   val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
+  val isNothing = MaterialTheme.isNothingTheme
+  val tokens = MaterialTheme.nothing
+
   ModalBottomSheet(
     onDismissRequest = onDismissRequest,
     sheetState = sheetState,
-    dragHandle = { BottomSheetDefaults.DragHandle() },
-    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+    shape =
+      if (isNothing) RoundedCornerShape(topStart = tokens.sheetRadius, topEnd = tokens.sheetRadius)
+      else BottomSheetDefaults.ExpandedShape,
+    dragHandle = {
+      if (isNothing) {
+        Box(
+          modifier =
+            Modifier.padding(vertical = 12.dp)
+              .size(width = 40.dp, height = 4.dp)
+              .clip(CircleShape)
+              .background(tokens.textMuted),
+        )
+      } else {
+        BottomSheetDefaults.DragHandle()
+      }
+    },
+    containerColor = if (isNothing) tokens.surface1 else MaterialTheme.colorScheme.surfaceContainer,
   ) {
-    val primaryColor = MaterialTheme.colorScheme.onSurface
-    val onSecondaryColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val primaryColor = if (isNothing) tokens.textPrimary else MaterialTheme.colorScheme.onSurface
+    val onSecondaryColor =
+      if (isNothing) tokens.textSecondary else MaterialTheme.colorScheme.onSurfaceVariant
 
     Column(
       modifier =
@@ -202,20 +227,12 @@ fun SettingDialoge(
                 title = { Text(stringResource(R.string.use_account_for_browsing)) },
                 icon = painterResource(R.drawable.add_circle),
                 trailingContent = {
-                  Switch(
+                  EchoSwitch(
                     checked = useLoginForBrowse,
                     onCheckedChange = {
                       com.music.innertube.YouTube.useLoginForBrowse = it
                       onUseLoginForBrowseChange(it)
                     },
-                    modifier = Modifier.scale(0.8f),
-                    colors =
-                      SwitchDefaults.colors(
-                        checkedThumbColor = MaterialTheme.colorScheme.surface,
-                        checkedTrackColor = MaterialTheme.colorScheme.onSurface,
-                        uncheckedThumbColor = MaterialTheme.colorScheme.outline,
-                        uncheckedTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                      ),
                   )
                 },
                 onClick = {
@@ -228,17 +245,9 @@ fun SettingDialoge(
                 title = { Text("capuchicaja musical Music Sync") },
                 icon = painterResource(R.drawable.cached),
                 trailingContent = {
-                  Switch(
+                  EchoSwitch(
                     checked = ytmSync,
                     onCheckedChange = onYtmSyncChange,
-                    modifier = Modifier.scale(0.8f),
-                    colors =
-                      SwitchDefaults.colors(
-                        checkedThumbColor = MaterialTheme.colorScheme.surface,
-                        checkedTrackColor = MaterialTheme.colorScheme.onSurface,
-                        uncheckedThumbColor = MaterialTheme.colorScheme.outline,
-                        uncheckedTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                      ),
                   )
                 },
                 onClick = { onYtmSyncChange(!ytmSync) },
@@ -328,38 +337,52 @@ private fun DesktopReleaseBannerCard(
       label = "borderAlpha",
     )
 
+  val isNothing = MaterialTheme.isNothingTheme
+  val tokens = MaterialTheme.nothing
   val primary = MaterialTheme.colorScheme.primary
-  val containerBg = MaterialTheme.colorScheme.surfaceContainerHigh
+  val containerBg =
+    if (isNothing) tokens.surface2 else MaterialTheme.colorScheme.surfaceContainerHigh
 
   Surface(
     shape = RoundedCornerShape(20.dp),
     color = containerBg,
-    border = BorderStroke(1.dp, primary.copy(alpha = borderAlpha)),
+    border =
+      BorderStroke(
+        1.dp,
+        if (isNothing) tokens.border else primary.copy(alpha = borderAlpha),
+      ),
     modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).clickable(onClick = onClick),
   ) {
     Box(
       modifier =
-        Modifier.fillMaxWidth().drawWithContent {
-          drawContent()
-          val w = size.width
-          val h = size.height
-          val startX = w * shineProgress
-          drawRect(
-            brush =
-              Brush.linearGradient(
-                colors =
-                  listOf(
-                    Color.Transparent,
-                    primary.copy(alpha = 0.14f),
-                    Color.White.copy(alpha = 0.14f),
-                    primary.copy(alpha = 0.14f),
-                    Color.Transparent,
-                  ),
-                start = Offset(startX - w * 0.35f, 0f),
-                end = Offset(startX + w * 0.35f, h),
-              ),
-          )
-        },
+        Modifier.fillMaxWidth()
+          .then(
+            if (isNothing) {
+              Modifier
+            } else {
+              Modifier.drawWithContent {
+                drawContent()
+                val w = size.width
+                val h = size.height
+                val startX = w * shineProgress
+                drawRect(
+                  brush =
+                    Brush.linearGradient(
+                      colors =
+                        listOf(
+                          Color.Transparent,
+                          primary.copy(alpha = 0.14f),
+                          Color.White.copy(alpha = 0.14f),
+                          primary.copy(alpha = 0.14f),
+                          Color.Transparent,
+                        ),
+                      start = Offset(startX - w * 0.35f, 0f),
+                      end = Offset(startX + w * 0.35f, h),
+                    ),
+                )
+              }
+            },
+          ),
     ) {
       Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
@@ -369,13 +392,19 @@ private fun DesktopReleaseBannerCard(
           modifier =
             Modifier.size(40.dp)
               .clip(CircleShape)
-              .background(MaterialTheme.colorScheme.primaryContainer),
+              .background(
+                if (isNothing) tokens.surface1 else MaterialTheme.colorScheme.primaryContainer,
+              )
+              .then(
+                if (isNothing) Modifier.border(1.dp, tokens.border, CircleShape) else Modifier,
+              ),
           contentAlignment = Alignment.Center,
         ) {
           Icon(
             painter = painterResource(R.drawable.new_release),
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+            tint =
+              if (isNothing) tokens.textPrimary else MaterialTheme.colorScheme.onPrimaryContainer,
             modifier = Modifier.size(22.dp),
           )
         }
@@ -403,6 +432,22 @@ private fun DesktopReleaseBannerCard(
                   ),
                 color = MaterialTheme.colorScheme.onPrimary,
               )
+            } else {
+              Surface(
+                color = MaterialTheme.colorScheme.primary,
+                shape = RoundedCornerShape(6.dp),
+              ) {
+                Text(
+                  text = "NEW",
+                  modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                  style =
+                    MaterialTheme.typography.labelSmall.copy(
+                      fontWeight = FontWeight.Bold,
+                      fontSize = 10.sp,
+                    ),
+                  color = MaterialTheme.colorScheme.onPrimary,
+                )
+              }
             }
           }
           Spacer(Modifier.height(2.dp))
