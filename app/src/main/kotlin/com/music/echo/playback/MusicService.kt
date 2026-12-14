@@ -1417,7 +1417,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
         },
         listenTogetherManager.roomState,
       ) { (enabled, duration, gapless), roomState ->
-        Triple(enabled && roomState == null, duration, gapless)
+        Triple(false, duration, gapless) // 1.4.11.5: crossfade off, originals como en 1.4.11.2
       }
       .distinctUntilChanged()
       .collect(scope) { (enabled, duration, gapless) ->
@@ -1452,12 +1452,10 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
     scope.launch {
       runCatching {
         dataStore.edit { prefs ->
-          if (prefs[OriginalSongNoMixMigrationKey] != true) {
-            prefs[CrossfadeEnabledKey] = false
-            prefs[AutomixCrossfadeKey] = false
-            prefs[AutomixDebugOverlayKey] = false
-            prefs[OriginalSongNoMixMigrationKey] = true
-          }
+          prefs[CrossfadeEnabledKey] = false
+          prefs[AutomixCrossfadeKey] = false
+          prefs[AutomixDebugOverlayKey] = false
+          prefs[OriginalSongNoMixMigrationKey] = true
         }
       }
     }
@@ -1472,17 +1470,12 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
       }
       .distinctUntilChanged()
       .collect(scope) {
-        automixEnabled = it
-        if (it) {
-          prepareAutomixForCurrentPair()
-          scheduleCrossfade()
-        } else {
-          crossfadeTriggerJob?.cancel()
-          crossfadeTriggerJob = null
-          activeAutomixPlan = null
-          automixDebugInfo.value = null
-          scheduleCrossfade()
-        }
+        // 1.4.11.5: Automix off siempre; la portada original suena original.
+        automixEnabled = false
+        crossfadeTriggerJob?.cancel()
+        crossfadeTriggerJob = null
+        activeAutomixPlan = null
+        automixDebugInfo.value = null
       }
 
     // Keep cached preferences in sync so Player.Listener callbacks can read
