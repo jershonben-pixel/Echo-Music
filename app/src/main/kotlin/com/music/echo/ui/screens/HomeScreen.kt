@@ -1137,10 +1137,6 @@ fun HomeScreen(
                             // earlier Brave session.
                             addCategory(Intent.CATEGORY_DEFAULT)
                             addCategory(Intent.CATEGORY_BROWSABLE)
-                            putExtra(
-                                "android.support.customtabs.extra.SESSION",
-                                null as android.os.IBinder?,
-                            )
                             addFlags(
                                 Intent.FLAG_ACTIVITY_NEW_TASK or
                                     Intent.FLAG_ACTIVITY_CLEAR_TASK or
