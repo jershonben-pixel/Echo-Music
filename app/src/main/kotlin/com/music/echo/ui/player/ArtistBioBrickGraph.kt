@@ -26,11 +26,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.music.innertube.YouTube
 import java.net.URLEncoder
+import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.sin
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
@@ -39,7 +42,13 @@ import org.json.JSONObject
 data class ArtistBioInfo(val biography: String?, val flagEmoji: String?, val countryCode: String? = null)
 
 private val bioCache = mutableMapOf<String, ArtistBioInfo>()
-private val httpClient = OkHttpClient()
+// Short timeouts: the flag lookup must never hang around competing with playback.
+private val httpClient =
+  OkHttpClient.Builder()
+    .connectTimeout(5, TimeUnit.SECONDS)
+    .readTimeout(5, TimeUnit.SECONDS)
+    .callTimeout(8, TimeUnit.SECONDS)
+    .build()
 
 @Composable
 fun rememberArtistBioInfo(artistId: String?, artistName: String?): ArtistBioInfo {
@@ -52,23 +61,39 @@ fun rememberArtistBioInfo(artistId: String?, artistName: String?): ArtistBioInfo
       info = bioCache.getValue(key)
       return@LaunchedEffect
     }
+    // Playback first: original-artist tracks resolve their stream through the
+    // same InnerTube client right when the song starts, and firing the artist
+    // browse request at that exact moment competes with (and can crowd out /
+    // rate-limit) stream resolution, so those songs failed to start while
+    // covers/mixes played. Wait until playback is underway, then fetch the
+    // biography/flag off the main thread with a hard timeout. If the user
+    // skips before the delay ends, LaunchedEffect cancels and nothing is sent.
+    delay(6_000)
     // Biography: real description from the YouTube Music artist page, when present.
     var biography: String? = null
     if (!artistId.isNullOrBlank() && !artistId.startsWith("LOCAL_ARTIST_")) {
-      runCatching { YouTube.artist(artistId) }
-        .getOrNull()
-        ?.getOrNull()
-        ?.description
-        ?.replace(Regex("\\s+"), " ")
-        ?.trim()
-        ?.takeIf { it.isNotBlank() }
-        ?.let { biography = if (it.length > 300) it.take(300).trimEnd() + "…" else it }
+      biography =
+        withTimeoutOrNull(10_000) {
+          withContext(Dispatchers.IO) {
+            runCatching { YouTube.artist(artistId) }
+              .getOrNull()
+              ?.getOrNull()
+              ?.description
+              ?.replace(Regex("\\s+"), " ")
+              ?.trim()
+              ?.takeIf { it.isNotBlank() }
+              ?.let { if (it.length > 300) it.take(300).trimEnd() + "…" else it }
+          }
+        }
     }
     // Nationality flag: real country from MusicBrainz for an exact, high-score
     // artist match. If there is no reliable match, no flag is shown.
     var country: String? = null
     if (!artistName.isNullOrBlank()) {
-      country = withContext(Dispatchers.IO) { fetchCountryCode(artistName) }
+      country =
+        withTimeoutOrNull(10_000) {
+          withContext(Dispatchers.IO) { fetchCountryCode(artistName) }
+        }
     }
     val result = ArtistBioInfo(biography, country?.let { flagEmoji(it) }, country)
     bioCache[key] = result
@@ -164,8 +189,9 @@ fun SpaceBrickGraph(isPlaying: Boolean, positionMs: Long = 0L, modifier: Modifie
   var phase by remember { mutableFloatStateOf(0f) }
   val levels = remember { FloatArray(columns) { 0.2f } }
   // Latest position without restarting the frame loop on every tick.
+  // Written in SideEffect, never during composition.
   val latestPosition = remember { mutableStateOf(positionMs) }
-  latestPosition.value = positionMs
+  androidx.compose.runtime.SideEffect { latestPosition.value = positionMs }
 
   LaunchedEffect(isPlaying) {
     var lastFrame = -1L
@@ -196,6 +222,8 @@ fun SpaceBrickGraph(isPlaying: Boolean, positionMs: Long = 0L, modifier: Modifie
             levels[col] += (target - levels[col]) * rate * (dt / 16f).coerceAtMost(2.5f)
           }
         } else {
+          // Advance phase so the draw-phase read redraws the decay.
+          phase += dt * 0.001f
           for (col in 0 until columns) {
             levels[col] += (0.2f - levels[col]) * 0.08f * (dt / 16f).coerceAtMost(2.5f)
           }
@@ -215,8 +243,6 @@ fun SpaceBrickGraph(isPlaying: Boolean, positionMs: Long = 0L, modifier: Modifie
   val palette = flagPalette(countryCode)
   val levelColors = if (palette == null) fallbackColors
     else List(rows) { i -> palette[i * palette.size / rows] }
-  // Read phase so the canvas redraws every frame while playing.
-  val redrawTick = phase
   Box(modifier = modifier.fillMaxWidth().height(38.dp).padding(horizontal = 24.dp, vertical = 2.dp),
       contentAlignment = Alignment.Center) {
     // Complete flag (with coat of arms when the flag carries one) as a soft,
@@ -225,6 +251,9 @@ fun SpaceBrickGraph(isPlaying: Boolean, positionMs: Long = 0L, modifier: Modifie
       Text(text = it, fontSize = 44.sp, modifier = Modifier.graphicsLayer(alpha = 0.38f))
     }
   Canvas(modifier = Modifier.fillMaxWidth().height(38.dp)) {
+    // Read phase in the draw phase only, so each frame redraws the bricks
+    // without recomposing the player screen on the main thread.
+    val redrawTick = phase
     val gap = 3.dp.toPx()
     val brickW = (size.width - gap * (columns - 1)) / columns
     val brickH = (size.height - gap * (rows - 1)) / rows
