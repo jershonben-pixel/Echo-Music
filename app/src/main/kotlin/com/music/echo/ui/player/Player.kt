@@ -4277,12 +4277,12 @@ fun PlayerTopPill(
     )
 
   val tokens = MaterialTheme.nothing
-  val pillContainerColor = if (isNothing) tokens.surface1 else Color.Transparent
-  val pillBorderColor = if (isNothing) tokens.border else contentColor.copy(alpha = 0.28f)
-  val selectedBgColor = if (isNothing) tokens.surface2 else Color.Transparent
-  val effectiveContentColor = if (isNothing) tokens.textPrimary else contentColor
+  val pillContainerColor = if (MaterialTheme.isNothingTheme) tokens.surface1 else Color.Transparent
+  val pillBorderColor = if (MaterialTheme.isNothingTheme) tokens.border else contentColor.copy(alpha = 0.28f)
+  val selectedBgColor = if (MaterialTheme.isNothingTheme) tokens.surface2 else Color.Transparent
+  val effectiveContentColor = if (MaterialTheme.isNothingTheme) tokens.textPrimary else contentColor
   val unselectedContentColor =
-    if (isNothing) tokens.textSecondary else contentColor.copy(alpha = 0.65f)
+    if (MaterialTheme.isNothingTheme) tokens.textSecondary else contentColor.copy(alpha = 0.65f)
 
   Surface(
     shape = CircleShape,
@@ -4405,10 +4405,10 @@ private fun PillTabItem(
     )
     Spacer(Modifier.width(5.dp))
     Text(
-      text = if (isNothing) title.uppercase() else title,
+      text = if (MaterialTheme.isNothingTheme) title.uppercase() else title,
       maxLines = 1,
       style =
-        if (isNothing) {
+        if (MaterialTheme.isNothingTheme) {
           NothingTextStyles.monoBadge
         } else {
           MaterialTheme.typography.labelMedium.copy(
@@ -4452,9 +4452,9 @@ private fun BestPartPill(
   val database = LocalDatabase.current
   val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
   val tokens = MaterialTheme.nothing
-  val pillContainerColor = if (isNothing) tokens.surface1 else Color.Transparent
-  val pillBorderColor = if (isNothing) tokens.border else contentColor.copy(alpha = 0.28f)
-  val effectiveContentColor = if (isNothing) tokens.textPrimary else contentColor
+  val pillContainerColor = if (MaterialTheme.isNothingTheme) tokens.surface1 else Color.Transparent
+  val pillBorderColor = if (MaterialTheme.isNothingTheme) tokens.border else contentColor.copy(alpha = 0.28f)
+  val effectiveContentColor = if (MaterialTheme.isNothingTheme) tokens.textPrimary else contentColor
 
   var bestPartMs by remember(songId) { mutableStateOf<Long?>(null) }
   LaunchedEffect(songId, durationMs, isLocal) {
@@ -4541,10 +4541,10 @@ private fun BestPartPill(
           )
           Spacer(Modifier.width(5.dp))
           Text(
-            text = if (isNothing) label.uppercase() else label,
+            text = if (MaterialTheme.isNothingTheme) label.uppercase() else label,
             maxLines = 1,
             style =
-              if (isNothing) {
+              if (MaterialTheme.isNothingTheme) {
                 NothingTextStyles.monoBadge
               } else {
                 MaterialTheme.typography.labelMedium.copy(

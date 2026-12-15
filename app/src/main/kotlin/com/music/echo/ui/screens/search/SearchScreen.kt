@@ -29,7 +29,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -37,7 +36,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Button
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -64,7 +62,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -98,8 +95,6 @@ import echo.music.iad1tya.ui.theme.isNothingTheme
 import echo.music.iad1tya.ui.theme.nothing
 import echo.music.iad1tya.utils.rememberEnumPreference
 import echo.music.iad1tya.utils.rememberPreference
-import echo.music.iad1tya.viewmodels.CAPUCHINERAS_SEARCH_LABEL
-import echo.music.iad1tya.viewmodels.CAPUCHINERAS_SEARCH_TOKEN
 import echo.music.iad1tya.viewmodels.HomeViewModel
 import echo.music.iad1tya.viewmodels.MoodAndGenresViewModel
 import java.net.URLEncoder
@@ -107,234 +102,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-data class AppleMusicCategory(
-  val title: String,
-  val searchQuery: String,
-  val startColor: Color,
-  val endColor: Color,
-  val imageUrl: String,
-  val titleRes: Int? = null,
-)
-
-private val APPLE_MUSIC_CATEGORIES =
-  listOf(
-    AppleMusicCategory(
-      title = "DJ Capuchino Live",
-      searchQuery = "Live Concert Music",
-      startColor = Color(0xFF1E2124),
-      endColor = Color(0xFF0F1012),
-      imageUrl =
-        "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?w=450&auto=format&fit=crop&q=80",
-    ),
-    AppleMusicCategory(
-      title = "DJ Capuchino con flow",
-      searchQuery = "Top Hits",
-      startColor = Color(0xFFF59E0B),
-      endColor = Color(0xFFD97706),
-      imageUrl =
-        "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=450&auto=format&fit=crop&q=80",
-    ),
-    AppleMusicCategory(
-      title = "Alternative",
-      titleRes = R.string.alternative,
-      searchQuery = "Alternative Rock",
-      startColor = Color(0xFF84CC16),
-      endColor = Color(0xFF65A30D),
-      imageUrl =
-        "https://images.unsplash.com/photo-1465847899084-d164df4dedc6?w=450&auto=format&fit=crop&q=80",
-    ),
-    AppleMusicCategory(
-      title = "Pop",
-      titleRes = R.string.eq_preset_pop,
-      searchQuery = "Pop Hits",
-      startColor = Color(0xFFEC4899),
-      endColor = Color(0xFFDB2777),
-      imageUrl =
-        "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=450&auto=format&fit=crop&q=80",
-    ),
-    AppleMusicCategory(
-      title = "Hip-Hop",
-      searchQuery = "Hip Hop",
-      startColor = Color(0xFF3B82F6),
-      endColor = Color(0xFF1D4ED8),
-      imageUrl =
-        "https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?w=450&auto=format&fit=crop&q=80",
-    ),
-    AppleMusicCategory(
-      title = "Country",
-      titleRes = R.string.country,
-      searchQuery = "Country Music",
-      startColor = Color(0xFFD97706),
-      endColor = Color(0xFFB45309),
-      imageUrl =
-        "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=450&auto=format&fit=crop&q=80",
-    ),
-    AppleMusicCategory(
-      title = "Dance",
-      titleRes = R.string.dance,
-      searchQuery = "Dance Electronic",
-      startColor = Color(0xFF10B981),
-      endColor = Color(0xFF047857),
-      imageUrl =
-        "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=450&auto=format&fit=crop&q=80",
-    ),
-    AppleMusicCategory(
-      title = "Rock",
-      titleRes = R.string.eq_preset_rock,
-      searchQuery = "Classic Rock",
-      startColor = Color(0xFFEF4444),
-      endColor = Color(0xFFB91C1C),
-      imageUrl =
-        "https://images.unsplash.com/photo-1498038432885-c6f3f1b912ee?w=450&auto=format&fit=crop&q=80",
-    ),
-    AppleMusicCategory(
-      title = "Latin",
-      titleRes = R.string.latin,
-      searchQuery = "Latin Music",
-      startColor = Color(0xFFF43F5E),
-      endColor = Color(0xFFBE123C),
-      imageUrl =
-        "https://images.unsplash.com/photo-1518609878373-06d740f60d8b?w=450&auto=format&fit=crop&q=80",
-    ),
-    AppleMusicCategory(
-      title = "R&B",
-      searchQuery = "R&B Soul",
-      startColor = Color(0xFF8B5CF6),
-      endColor = Color(0xFF6D28D9),
-      imageUrl =
-        "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=450&auto=format&fit=crop&q=80",
-    ),
-    AppleMusicCategory(
-      title = "Indie",
-      titleRes = R.string.indie,
-      searchQuery = "Indie Pop Folk",
-      startColor = Color(0xFF06B6D4),
-      endColor = Color(0xFF0E7490),
-      imageUrl =
-        "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=450&auto=format&fit=crop&q=80",
-    ),
-    AppleMusicCategory(
-      title = "Workout",
-      titleRes = R.string.workout,
-      searchQuery = "Workout Motivation Music",
-      startColor = Color(0xFFF97316),
-      endColor = Color(0xFFC2410C),
-      imageUrl =
-        "https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=450&auto=format&fit=crop&q=80",
-    ),
-    AppleMusicCategory(
-      title = "Chill",
-      searchQuery = "Chill Vibes",
-      startColor = Color(0xFF6366F1),
-      endColor = Color(0xFF4338CA),
-      imageUrl =
-        "https://images.unsplash.com/photo-1518495973542-4542c06a5843?w=450&auto=format&fit=crop&q=80",
-    ),
-    AppleMusicCategory(
-      title = "Party",
-      titleRes = R.string.party,
-      searchQuery = "Party Hits",
-      startColor = Color(0xFFA855F7),
-      endColor = Color(0xFF7E22CE),
-      imageUrl =
-        "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=450&auto=format&fit=crop&q=80",
-    ),
-    AppleMusicCategory(
-      title = "Focus",
-      titleRes = R.string.focus,
-      searchQuery = "Deep Focus Study",
-      startColor = Color(0xFF14B8A6),
-      endColor = Color(0xFF0F766E),
-      imageUrl =
-        "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=450&auto=format&fit=crop&q=80",
-    ),
-    AppleMusicCategory(
-      title = "Electronic",
-      titleRes = R.string.eq_preset_electronic,
-      searchQuery = "Electronic EDM",
-      startColor = Color(0xFF0284C7),
-      endColor = Color(0xFF0369A1),
-      imageUrl =
-        "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=450&auto=format&fit=crop&q=80",
-    ),
-    AppleMusicCategory(
-      title = "Classical",
-      titleRes = R.string.classical,
-      searchQuery = "Classical Essentials",
-      startColor = Color(0xFFCA8A04),
-      endColor = Color(0xFFA16207),
-      imageUrl =
-        "https://images.unsplash.com/photo-1507838153414-b4b713384a76?w=450&auto=format&fit=crop&q=80",
-    ),
-    AppleMusicCategory(
-      title = "Jazz",
-      titleRes = R.string.eq_preset_jazz,
-      searchQuery = "Jazz Classics",
-      startColor = Color(0xFF4338CA),
-      endColor = Color(0xFF312E81),
-      imageUrl =
-        "https://images.unsplash.com/photo-1511192336575-5a79af67a629?w=450&auto=format&fit=crop&q=80",
-    ),
-    AppleMusicCategory(
-      title = "K-Pop",
-      searchQuery = "K-Pop Hits",
-      startColor = Color(0xFFD946EF),
-      endColor = Color(0xFFA21CAF),
-      imageUrl =
-        "https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=450&auto=format&fit=crop&q=80",
-    ),
-    AppleMusicCategory(
-      title = "Metal",
-      titleRes = R.string.metal,
-      searchQuery = "Heavy Metal",
-      startColor = Color(0xFF991B1B),
-      endColor = Color(0xFF7F1D1D),
-      imageUrl =
-        "https://images.unsplash.com/photo-1526478806334-5fd488fcaabc?w=450&auto=format&fit=crop&q=80",
-    ),
-    AppleMusicCategory(
-      title = "Soul",
-      titleRes = R.string.soul,
-      searchQuery = "Soul Classics",
-      startColor = Color(0xFFC2410C),
-      endColor = Color(0xFF9A3412),
-      imageUrl =
-        "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=450&auto=format&fit=crop&q=80",
-    ),
-    AppleMusicCategory(
-      title = "Bollywood",
-      searchQuery = "Bollywood Hits",
-      startColor = Color(0xFFF59E0B),
-      endColor = Color(0xFFB45309),
-      imageUrl =
-        "https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?w=450&auto=format&fit=crop&q=80",
-    ),
-    AppleMusicCategory(
-      title = "Sleep",
-      titleRes = R.string.sleep,
-      searchQuery = "Sleep Relaxing Music",
-      startColor = Color(0xFF334155),
-      endColor = Color(0xFF1E293B),
-      imageUrl =
-        "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=450&auto=format&fit=crop&q=80",
-    ),
-    AppleMusicCategory(
-      title = "Acoustic",
-      titleRes = R.string.eq_preset_acoustic,
-      searchQuery = "Acoustic Chill",
-      startColor = Color(0xFF78350F),
-      endColor = Color(0xFF451A03),
-      imageUrl =
-        "https://images.unsplash.com/photo-1510915361894-db8b60106cb1?w=450&auto=format&fit=crop&q=80",
-    ),
-    AppleMusicCategory(
-      title = CAPUCHINERAS_SEARCH_LABEL,
-      searchQuery = CAPUCHINERAS_SEARCH_TOKEN,
-      startColor = Color(0xFF7E22CE),
-      endColor = Color(0xFF312E81),
-      imageUrl = "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?w=450&auto=format&fit=crop&q=80",
-    ),
-  )
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -347,7 +114,6 @@ fun SearchScreen(
   val database = LocalDatabase.current
   val coroutineScope = rememberCoroutineScope()
   val focusManager = LocalFocusManager.current
-    val uriHandler = LocalUriHandler.current
   val focusRequester = remember { FocusRequester() }
   val keyboardController = LocalSoftwareKeyboardController.current
   val isPlayerExpanded = LocalIsPlayerExpanded.current
@@ -356,7 +122,6 @@ fun SearchScreen(
 
   val moodAndGenresList by moodAndGenresViewModel.moodAndGenres.collectAsState()
   val categoryArtwork by moodAndGenresViewModel.artwork.collectAsState()
-    val discoverSections = remember(moodAndGenresList) { buildDiscoverSections(moodAndGenresList) }
 
   var searchSource by rememberEnumPreference(SearchSourceKey, SearchSource.ONLINE)
   var query by
@@ -436,28 +201,7 @@ fun SearchScreen(
     }
   }
 
-  val onCategoryClick: (AppleMusicCategory) -> Unit = { category ->
-    if (category.title == CAPUCHINERAS_SEARCH_LABEL) {
-      navController.navigate("search/${URLEncoder.encode(CAPUCHINERAS_SEARCH_TOKEN, "UTF-8")}")
-    } else {
-      val matchingItem =
-        moodAndGenresList
-          ?.flatMap { it.items }
-          ?.firstOrNull { item ->
-            item.title.equals(category.title, ignoreCase = true) ||
-              item.title.contains(category.title, ignoreCase = true) ||
-              category.title.contains(item.title, ignoreCase = true)
-          }
-
-      if (matchingItem != null) {
-        navController.navigate(
-          "youtube_browse/${matchingItem.endpoint.browseId}?params=${matchingItem.endpoint.params}"
-        )
-      } else {
-        navController.navigate("search/${URLEncoder.encode(category.searchQuery, "UTF-8")}")
-      }
-    }
-  }
+  val discoverSections = remember(moodAndGenresList) { buildDiscoverSections(moodAndGenresList) }
 
   val isNothing = MaterialTheme.isNothingTheme
   val tokens = MaterialTheme.nothing
@@ -629,7 +373,7 @@ fun SearchScreen(
                 ) {
                   Icon(
                     painter = painterResource(R.drawable.close),
-                    contentDescription = stringResource(R.string.clear),
+                    contentDescription = "Clear",
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(20.dp),
                   )
@@ -655,7 +399,7 @@ fun SearchScreen(
                 ) {
                   Icon(
                     painter = painterResource(R.drawable.mic),
-                    contentDescription = stringResource(R.string.voice_search),
+                    contentDescription = "Voice Search",
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(21.dp),
                   )
@@ -745,22 +489,21 @@ fun SearchScreen(
           verticalArrangement = Arrangement.spacedBy(12.dp),
           modifier = Modifier.fillMaxSize(),
         ) {
-          item(span = { GridItemSpan(2) }) {
-            Button(
-                onClick = { uriHandler.openUri("https://radio.garden/") },
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text("Radio Garden")
-            }
-        }
-        items(items = APPLE_MUSIC_CATEGORIES, key = { it.title }) { category ->
-            AppleMusicCategoryCard(
-              category = category,
-              onClick = { onCategoryClick(category) },
-            )
           item(key = "charts", span = { GridItemSpan(maxLineSpan) }) {
             ChartsEntryCard(onClick = { navController.navigate("charts_screen") })
           }
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                DiscoverCategoryCard(
+                    category = DiscoverCategory(
+                        title = "Radio",
+                        searchQuery = "",
+                        startColor = Color(0xFF1DB954),
+                        endColor = Color(0xFF0D7377),
+                        imageUrl = null,
+                    ),
+                    onClick = { navController.navigate("radio") },
+                )
+            }
           discoverSections.forEachIndexed { index, section ->
             section.title?.let { title ->
               item(key = "section_$index", span = { GridItemSpan(maxLineSpan) }) {
@@ -952,7 +695,7 @@ fun DiscoverCategoryCard(
 
     // Category title at bottom left
     Text(
-      text = category.titleRes?.let { stringResource(it) } ?: category.title,
+      text = category.title,
       color = Color.White,
       fontSize = 17.sp,
       fontWeight = FontWeight.Bold,
@@ -963,5 +706,4 @@ fun DiscoverCategoryCard(
         Modifier.align(Alignment.BottomStart).padding(start = 14.dp, bottom = 12.dp, end = 24.dp),
     )
   }
-}
 }

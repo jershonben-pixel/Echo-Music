@@ -103,7 +103,8 @@ object WrappedShareHelper {
   private fun Color.hex(): String = String.format("#%06X", 0xFFFFFF and toArgb())
 
   private fun cacheUri(context: Context, bitmap: Bitmap, name: String): Uri {
-    val file = File(dir, "${name}_${UUID.randomUUID()}.png")
+    val dir = File(context.cacheDir, "wrapped").apply { mkdirs() }
+        val file = File(dir, "${name}_${UUID.randomUUID()}.png")
     FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     return FileProvider.getUriForFile(context, "${context.packageName}.FileProvider", file)
   }
