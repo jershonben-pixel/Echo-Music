@@ -743,6 +743,7 @@ private fun WrappedStory(
                 }
             }
         }
+        }
 
     val openCategory = activeReceiptCategory
     AnimatedVisibility(
