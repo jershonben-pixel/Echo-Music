@@ -1289,26 +1289,6 @@ fun BottomSheetPlayer(
               }
             }
           }
-          PlayerBackgroundStyle.GRADIENT -> {
-            AnimatedContent(
-              targetState = gradientColors,
-              transitionSpec = { fadeIn(tween(800)).togetherWith(fadeOut(tween(800))) },
-              label = "gradientBackground",
-            ) { colors ->
-              if (colors.isNotEmpty()) {
-                val gradientColorStops =
-                  if (colors.size >= 3) {
-                    arrayOf(0.0f to colors[0], 0.5f to colors[1], 1.0f to colors[2])
-                  } else {
-                    arrayOf(
-                      0.0f to colors[0],
-                      0.6f to colors[0].copy(alpha = 0.7f),
-                      1.0f to Color.Black,
-                    )
-                  }
-                }
-              }
-            }
             PlayerBackgroundStyle.GRADIENT -> {
               AnimatedContent(
                 targetState = gradientColors,
@@ -1496,7 +1476,6 @@ fun BottomSheetPlayer(
                 }
               }
             }
-            }
             PlayerBackgroundStyle.APPLE_MUSIC -> {
               AnimatedContent(
                 targetState = backgroundThumbnailUrl,
@@ -1596,7 +1575,6 @@ fun BottomSheetPlayer(
                 }
               }
             PlayerBackgroundStyle.LIVE_MESH,
-            }
             PlayerBackgroundStyle.LIQUID_GLASS -> {
               val infiniteTransition = rememberInfiniteTransition(label = "liveMeshRotation")
 
@@ -1726,11 +1704,9 @@ fun BottomSheetPlayer(
                 }
               }
             }
-            }
             PlayerBackgroundStyle.DEFAULT -> {}
           }
         }
-      }
     },
     onDismiss = {
       playerConnection.service.clearAutomix()
