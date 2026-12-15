@@ -1883,7 +1883,6 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
         activeAutomixPlan = null
         automixDebugInfo.value = null
       }
-    }
 
     // The mix follows the queue it was started with (see startMixSession).
     activeQueue.collect(scope) { queue ->
