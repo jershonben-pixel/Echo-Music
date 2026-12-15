@@ -356,6 +356,7 @@ fun SearchScreen(
 
   val moodAndGenresList by moodAndGenresViewModel.moodAndGenres.collectAsState()
   val categoryArtwork by moodAndGenresViewModel.artwork.collectAsState()
+    val discoverSections = remember(moodAndGenresList) { buildDiscoverSections(moodAndGenresList) }
 
   var searchSource by rememberEnumPreference(SearchSourceKey, SearchSource.ONLINE)
   var query by

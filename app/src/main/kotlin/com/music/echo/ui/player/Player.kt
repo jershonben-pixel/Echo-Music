@@ -363,16 +363,17 @@ fun BottomSheetPlayer(
       key = PlayerBackgroundStyleKey,
       defaultValue = PlayerBackgroundStyle.GRADIENT,
     )
-  val playerBackground = if (MaterialTheme.isNothingTheme) PlayerBackgroundStyle.DEFAULT else playerBackgroundPref
+    val isNothing = MaterialTheme.isNothingTheme
+  val playerBackground = if (isNothing) PlayerBackgroundStyle.DEFAULT else playerBackgroundPref
   val playerButtonsStyle by
     rememberEnumPreference(key = PlayerButtonsStyleKey, defaultValue = PlayerButtonsStyle.DEFAULT)
 
   val isSystemInDarkTheme = isSystemInDarkTheme()
   val darkTheme by rememberEnumPreference(DarkModeKey, defaultValue = DarkMode.AUTO)
   val useDarkTheme =
-    remember(darkTheme, isSystemInDarkTheme, MaterialTheme.isNothingTheme, nothingTokens.isDark) {
+    remember(darkTheme, isSystemInDarkTheme, isNothing, nothingTokens.isDark) {
       when {
-        MaterialTheme.isNothingTheme -> nothingTokens.isDark
+        isNothing -> nothingTokens.isDark
         darkTheme == DarkMode.AUTO -> isSystemInDarkTheme
         else -> darkTheme == DarkMode.ON
       }
@@ -384,8 +385,8 @@ fun BottomSheetPlayer(
   val enableCanvas = if (dataSaverEnabled || isEpisode || MaterialTheme.isNothingTheme) false else enableCanvasPref
 
   val shouldUseDarkButtonColors =
-    remember(playerBackground, useDarkTheme, MaterialTheme.isNothingTheme, nothingTokens.isDark) {
-      if (MaterialTheme.isNothingTheme) {
+    remember(playerBackground, useDarkTheme, isNothing, nothingTokens.isDark) {
+      if (isNothing) {
         nothingTokens.isDark
       } else {
         when (playerBackground) {
@@ -493,7 +494,7 @@ fun BottomSheetPlayer(
       val insetsController = WindowCompat.getInsetsController(window, window.decorView)
 
       val isLocal = mediaMetadata?.id?.isLocalMediaId() == true
-      if (MaterialTheme.isNothingTheme) {
+      if (isNothing) {
         insetsController.isAppearanceLightStatusBars = !nothingTokens.isDark
       } else if (
         isLocal ||
@@ -526,7 +527,7 @@ fun BottomSheetPlayer(
   }
   val onBackgroundColor =
     when {
-      MaterialTheme.isNothingTheme -> nothingTokens.textPrimary
+      isNothing -> nothingTokens.textPrimary
       playerBackground == PlayerBackgroundStyle.DEFAULT -> MaterialTheme.colorScheme.secondary
       else -> MaterialTheme.colorScheme.onSurface
     }
@@ -837,7 +838,7 @@ fun BottomSheetPlayer(
     animateColorAsState(
       targetValue =
         when {
-          MaterialTheme.isNothingTheme -> nothingTokens.textPrimary
+          isNothing -> nothingTokens.textPrimary
           isLocalMedia -> Color.White
           playerBackground == PlayerBackgroundStyle.DEFAULT ->
             MaterialTheme.colorScheme.onBackground
@@ -850,7 +851,7 @@ fun BottomSheetPlayer(
     animateColorAsState(
       targetValue =
         when {
-          MaterialTheme.isNothingTheme -> nothingTokens.canvas
+          isNothing -> nothingTokens.canvas
           isLocalMedia -> Color.Black
           playerBackground == PlayerBackgroundStyle.DEFAULT -> MaterialTheme.colorScheme.surface
           else -> Color.Black
@@ -982,7 +983,7 @@ fun BottomSheetPlayer(
 
   val (textButtonColor, iconButtonColor) =
     when {
-      MaterialTheme.isNothingTheme -> Pair(nothingTokens.textPrimary, nothingTokens.canvas)
+      isNothing -> Pair(nothingTokens.textPrimary, nothingTokens.canvas)
       isLocalMedia ||
         playerBackground == PlayerBackgroundStyle.BLUR ||
         playerBackground == PlayerBackgroundStyle.GRADIENT ||
@@ -1012,7 +1013,7 @@ fun BottomSheetPlayer(
 
   val (sideButtonContainerColor, sideButtonContentColor) =
     when {
-      MaterialTheme.isNothingTheme -> Pair(nothingTokens.surface1, nothingTokens.textPrimary)
+      isNothing -> Pair(nothingTokens.surface1, nothingTokens.textPrimary)
       playerButtonsStyle == PlayerButtonsStyle.DEFAULT ->
         Pair(Color.White.copy(alpha = 0.2f), Color.White)
       playerButtonsStyle == PlayerButtonsStyle.PRIMARY ->
@@ -1237,7 +1238,7 @@ fun BottomSheetPlayer(
 
   val bottomSheetBackgroundColor =
     when {
-      MaterialTheme.isNothingTheme -> nothingTokens.canvas
+      isNothing -> nothingTokens.canvas
       isLocalMedia -> Color.Black
       playerBackground in
         listOf(
@@ -1944,7 +1945,7 @@ fun BottomSheetPlayer(
             Text(
               text = title,
               style =
-                if (MaterialTheme.isNothingTheme) {
+                if (isNothing) {
                   NothingTextStyles.trackTitle.copy(
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold,
@@ -1955,7 +1956,7 @@ fun BottomSheetPlayer(
               fontWeight = FontWeight.Bold,
               maxLines = 1,
               overflow = TextOverflow.Ellipsis,
-              color = if (MaterialTheme.isNothingTheme) nothingTokens.textPrimary else TextBackgroundColor,
+              color = if (isNothing) nothingTokens.textPrimary else TextBackgroundColor,
               modifier =
                 Modifier.basicMarquee(iterations = 1, initialDelayMillis = 3000, velocity = 30.dp)
                   .combinedClickable(
@@ -2000,10 +2001,10 @@ fun BottomSheetPlayer(
               Text(
                 text = "Casting to $castDeviceName",
                 style =
-                  if (MaterialTheme.isNothingTheme) NothingTextStyles.monoBadge
+                  if (isNothing) NothingTextStyles.monoBadge
                   else MaterialTheme.typography.labelMedium,
                 color =
-                  if (MaterialTheme.isNothingTheme) nothingTokens.textSecondary
+                  if (isNothing) nothingTokens.textSecondary
                   else TextBackgroundColor.copy(alpha = 0.7f),
               )
             }
@@ -2018,7 +2019,7 @@ fun BottomSheetPlayer(
 
             if (mediaMetadata.artists.any { it.name.isNotBlank() }) {
               val artistTextColor =
-                if (MaterialTheme.isNothingTheme) nothingTokens.textSecondary else TextBackgroundColor
+                if (isNothing) nothingTokens.textSecondary else TextBackgroundColor
               val annotatedString = buildAnnotatedString {
                 mediaMetadata.artists.forEachIndexed { index, artist ->
                   val tag = "artist_${artist.id.orEmpty()}"
@@ -2026,8 +2027,8 @@ fun BottomSheetPlayer(
                   withStyle(
                     SpanStyle(
                       color = artistTextColor,
-                      fontSize = if (MaterialTheme.isNothingTheme) 15.sp else 16.sp,
-                      fontFamily = if (MaterialTheme.isNothingTheme) NothingFonts.Sans else null,
+                      fontSize = if (isNothing) 15.sp else 16.sp,
+                      fontFamily = if (isNothing) NothingFonts.Sans else null,
                     ),
                   ) {
                     append(artist.name)
@@ -2052,7 +2053,7 @@ fun BottomSheetPlayer(
                 Text(
                   text = annotatedString,
                   style =
-                    if (MaterialTheme.isNothingTheme) NothingTextStyles.body.copy(color = artistTextColor)
+                    if (isNothing) NothingTextStyles.body.copy(color = artistTextColor)
                     else MaterialTheme.typography.titleMedium.copy(color = artistTextColor),
                   maxLines = 1,
                   overflow = TextOverflow.Ellipsis,
@@ -2126,7 +2127,7 @@ fun BottomSheetPlayer(
 
         if (useNewPlayerDesign) {
           val shareShape =
-            if (MaterialTheme.isNothingTheme) {
+            if (isNothing) {
               CircleShape
             } else {
               RoundedCornerShape(
@@ -2138,7 +2139,7 @@ fun BottomSheetPlayer(
             }
 
           val favShape =
-            if (MaterialTheme.isNothingTheme) {
+            if (isNothing) {
               CircleShape
             } else {
               RoundedCornerShape(
@@ -2149,14 +2150,14 @@ fun BottomSheetPlayer(
               )
             }
 
-          val middleShape = if (MaterialTheme.isNothingTheme) CircleShape else RoundedCornerShape(3.dp)
-          val actionButtonBg = if (MaterialTheme.isNothingTheme) nothingTokens.surface1 else textButtonColor
-          val actionButtonFg = if (MaterialTheme.isNothingTheme) nothingTokens.textPrimary else iconButtonColor
+          val middleShape = if (isNothing) CircleShape else RoundedCornerShape(3.dp)
+          val actionButtonBg = if (isNothing) nothingTokens.surface1 else textButtonColor
+          val actionButtonFg = if (isNothing) nothingTokens.textPrimary else iconButtonColor
           val actionBorderModifier =
-            if (MaterialTheme.isNothingTheme) Modifier.border(1.dp, nothingTokens.border, CircleShape) else Modifier
+            if (isNothing) Modifier.border(1.dp, nothingTokens.border, CircleShape) else Modifier
 
           Row(
-            horizontalArrangement = Arrangement.spacedBy(if (MaterialTheme.isNothingTheme) 8.dp else 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(if (isNothing) 8.dp else 6.dp),
             verticalAlignment = Alignment.CenterVertically,
           ) {
             AnimatedContent(targetState = showInlineLyrics, label = "DownloadButton") { showLyrics
@@ -2283,7 +2284,7 @@ fun BottomSheetPlayer(
                 }
               } else {
                 Row(
-                  horizontalArrangement = Arrangement.spacedBy(if (MaterialTheme.isNothingTheme) 8.dp else 6.dp),
+                  horizontalArrangement = Arrangement.spacedBy(if (isNothing) 8.dp else 6.dp),
                   verticalAlignment = Alignment.CenterVertically,
                 ) {
                   FilledIconButton(
@@ -2293,18 +2294,18 @@ fun BottomSheetPlayer(
                       IconButtonDefaults.filledIconButtonColors(
                         containerColor =
                           if (isDisliked)
-                            if (MaterialTheme.isNothingTheme) nothingTokens.surface2
+                            if (isNothing) nothingTokens.surface2
                             else MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.85f)
                           else actionButtonBg,
                         contentColor =
                           if (isDisliked)
-                            if (MaterialTheme.isNothingTheme) NothingRed else MaterialTheme.colorScheme.error
+                            if (isNothing) NothingRed else MaterialTheme.colorScheme.error
                           else actionButtonFg,
                       ),
                     modifier =
                       Modifier.size(42.dp)
                         .then(
-                          if (MaterialTheme.isNothingTheme) {
+                          if (isNothing) {
                             Modifier.border(
                               1.dp,
                               if (isDisliked) NothingRed else nothingTokens.border,
@@ -2323,7 +2324,7 @@ fun BottomSheetPlayer(
                       contentDescription = stringResource(R.string.dislike),
                       tint =
                         if (isDisliked)
-                          if (MaterialTheme.isNothingTheme) NothingRed else MaterialTheme.colorScheme.error
+                          if (isNothing) NothingRed else MaterialTheme.colorScheme.error
                         else actionButtonFg,
                       modifier = Modifier.size(22.dp),
                     )
@@ -2340,7 +2341,7 @@ fun BottomSheetPlayer(
                     modifier =
                       Modifier.size(42.dp)
                         .then(
-                          if (MaterialTheme.isNothingTheme) {
+                          if (isNothing) {
                             Modifier.border(
                               1.dp,
                               if (currentSong?.song?.liked == true) NothingRed
@@ -2364,11 +2365,11 @@ fun BottomSheetPlayer(
           }
         } else {
           val legacyBg =
-            if (MaterialTheme.isNothingTheme) nothingTokens.surface1 else textButtonColor.copy(alpha = 0.2f)
-          val legacyFg = if (MaterialTheme.isNothingTheme) nothingTokens.textPrimary else textButtonColor
-          val legacyShape = if (MaterialTheme.isNothingTheme) CircleShape else RoundedCornerShape(24.dp)
+            if (isNothing) nothingTokens.surface1 else textButtonColor.copy(alpha = 0.2f)
+          val legacyFg = if (isNothing) nothingTokens.textPrimary else textButtonColor
+          val legacyShape = if (isNothing) CircleShape else RoundedCornerShape(24.dp)
           val legacyBorder =
-            if (MaterialTheme.isNothingTheme) Modifier.border(1.dp, nothingTokens.border, CircleShape) else Modifier
+            if (isNothing) Modifier.border(1.dp, nothingTokens.border, CircleShape) else Modifier
 
           AnimatedContent(targetState = showInlineLyrics, label = "DownloadButton") { showLyrics ->
             if (showLyrics) {
@@ -2433,12 +2434,12 @@ fun BottomSheetPlayer(
                   .clip(legacyShape)
                   .background(
                     if (isDisliked)
-                      if (MaterialTheme.isNothingTheme) nothingTokens.surface2
+                      if (isNothing) nothingTokens.surface2
                       else MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.6f)
                     else legacyBg,
                   )
                   .then(
-                    if (MaterialTheme.isNothingTheme) {
+                    if (isNothing) {
                       Modifier.border(
                         1.dp,
                         if (isDisliked) NothingRed else nothingTokens.border,
@@ -2457,7 +2458,7 @@ fun BottomSheetPlayer(
                   ),
                 contentDescription = stringResource(R.string.dislike),
                 tint =
-                  if (isDisliked) if (MaterialTheme.isNothingTheme) NothingRed else MaterialTheme.colorScheme.error
+                  if (isDisliked) if (isNothing) NothingRed else MaterialTheme.colorScheme.error
                   else legacyFg,
                 modifier = Modifier.align(Alignment.Center).size(22.dp),
               )
@@ -2505,7 +2506,7 @@ fun BottomSheetPlayer(
                     .clip(legacyShape)
                     .background(legacyBg)
                     .then(
-                      if (MaterialTheme.isNothingTheme) {
+                      if (isNothing) {
                         Modifier.border(
                           1.dp,
                           if (currentSong?.song?.liked == true) NothingRed
@@ -2545,7 +2546,7 @@ fun BottomSheetPlayer(
         modifier = Modifier.padding(horizontal = PlayerHorizontalPadding + 4.dp),
       )
 
-      if (MaterialTheme.isNothingTheme) {
+      if (isNothing) {
         NothingDottedSeekbar(
           value = (sliderPosition ?: effectivePosition).toFloat(),
           valueRange = 0f..(if (duration == C.TIME_UNSET) 0f else duration.toFloat()),
@@ -2750,8 +2751,8 @@ fun BottomSheetPlayer(
         Text(
           text = makeTimeString(sliderPosition ?: effectivePosition),
           style =
-            if (MaterialTheme.isNothingTheme) NothingTextStyles.monoTimer else MaterialTheme.typography.labelMedium,
-          color = if (MaterialTheme.isNothingTheme) nothingTokens.textPrimary else TextBackgroundColor,
+            if (isNothing) NothingTextStyles.monoTimer else MaterialTheme.typography.labelMedium,
+          color = if (isNothing) nothingTokens.textPrimary else TextBackgroundColor,
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,
           modifier = Modifier.weight(1f),
@@ -2891,18 +2892,18 @@ fun BottomSheetPlayer(
           )
 
           if (sleepTimerEnabled || shouldShowCodecBox) {
-            val badgeShape = if (MaterialTheme.isNothingTheme) CircleShape else RoundedCornerShape(4.dp)
+            val badgeShape = if (isNothing) CircleShape else RoundedCornerShape(4.dp)
             Box(
               modifier =
                 Modifier.clip(badgeShape)
                   .background(
-                    if (MaterialTheme.isNothingTheme) nothingTokens.surface1
+                    if (isNothing) nothingTokens.surface1
                     else TextBackgroundColor.copy(alpha = 0.08f),
                   )
                   .border(
-                    width = if (MaterialTheme.isNothingTheme) 1.dp else 0.5.dp,
+                    width = if (isNothing) 1.dp else 0.5.dp,
                     color =
-                      if (MaterialTheme.isNothingTheme) {
+                      if (isNothing) {
                         if (isCrossfading || mixCountdownActive) NothingRed.copy(alpha = 0.7f)
                         else nothingTokens.border
                       } else {
@@ -2912,8 +2913,8 @@ fun BottomSheetPlayer(
                   )
                   .clickable(enabled = sleepTimerEnabled) { showSleepTimerDialog = true }
                   .padding(
-                    horizontal = if (MaterialTheme.isNothingTheme) 10.dp else 6.dp,
-                    vertical = if (MaterialTheme.isNothingTheme) 3.dp else 2.dp,
+                    horizontal = if (isNothing) 10.dp else 6.dp,
+                    vertical = if (isNothing) 3.dp else 2.dp,
                   ),
             ) {
               val codecBoxState =
@@ -2933,7 +2934,7 @@ fun BottomSheetPlayer(
                 label = "QualityTimerSwitcher",
               ) { state ->
                 val codecTextStyle =
-                  if (MaterialTheme.isNothingTheme) NothingTextStyles.monoBadge
+                  if (isNothing) NothingTextStyles.monoBadge
                   else
                     MaterialTheme.typography.labelSmall.copy(
                       fontSize = 10.sp,
@@ -2941,7 +2942,7 @@ fun BottomSheetPlayer(
                       letterSpacing = 1.sp,
                     )
                 val codecTint =
-                  if (MaterialTheme.isNothingTheme) nothingTokens.textPrimary
+                  if (isNothing) nothingTokens.textPrimary
                   else TextBackgroundColor.copy(alpha = 0.8f)
                 when (state) {
                   0 -> {
@@ -2952,7 +2953,7 @@ fun BottomSheetPlayer(
                       Icon(
                         painter = painterResource(R.drawable.sleep_timer),
                         contentDescription = null,
-                        tint = if (MaterialTheme.isNothingTheme) NothingRed else codecTint,
+                        tint = if (isNothing) NothingRed else codecTint,
                         modifier = Modifier.size(12.dp),
                       )
                       Text(
@@ -2990,7 +2991,7 @@ fun BottomSheetPlayer(
                           ),
                         contentDescription = if (isAutomixing) "Automixing" else "Crossfading",
                         tint =
-                          (if (MaterialTheme.isNothingTheme) NothingRed else TextBackgroundColor).copy(alpha = alpha),
+                          (if (isNothing) NothingRed else TextBackgroundColor).copy(alpha = alpha),
                         modifier = Modifier.size(12.dp),
                       )
                       Text(
@@ -2998,7 +2999,7 @@ fun BottomSheetPlayer(
                           stringResource(
                               if (isAutomixing) R.string.automixing else R.string.crossfading,
                             )
-                            .let { if (MaterialTheme.isNothingTheme) it.uppercase() else it },
+                            .let { if (isNothing) it.uppercase() else it },
                         style = codecTextStyle,
                         color = codecTint.copy(alpha = alpha),
                         maxLines = 1,
@@ -3018,7 +3019,7 @@ fun BottomSheetPlayer(
                       Text(
                         text =
                           stringResource(R.string.loading).let {
-                            if (MaterialTheme.isNothingTheme) it.uppercase() else it
+                            if (isNothing) it.uppercase() else it
                           },
                         style = codecTextStyle,
                         color = codecTint,
@@ -3067,7 +3068,7 @@ fun BottomSheetPlayer(
                         painter = painterResource(R.drawable.graphic_eq),
                         contentDescription = null,
                         tint =
-                          (if (MaterialTheme.isNothingTheme) NothingRed else TextBackgroundColor).copy(
+                          (if (isNothing) NothingRed else TextBackgroundColor).copy(
                             alpha = beatAlpha,
                           ),
                         modifier = Modifier.size(12.dp),
@@ -3075,7 +3076,7 @@ fun BottomSheetPlayer(
                       Text(
                         text =
                           stringResource(R.string.automix_mix_in, mixBeatsLeft ?: 0).let {
-                            if (MaterialTheme.isNothingTheme) it.uppercase() else it
+                            if (isNothing) it.uppercase() else it
                           },
                         style = codecTextStyle,
                         color = codecTint.copy(alpha = beatAlpha),
@@ -3092,8 +3093,8 @@ fun BottomSheetPlayer(
         Text(
           text = if (duration != C.TIME_UNSET) makeTimeString(duration) else "",
           style =
-            if (MaterialTheme.isNothingTheme) NothingTextStyles.monoTimer else MaterialTheme.typography.labelMedium,
-          color = if (MaterialTheme.isNothingTheme) nothingTokens.textSecondary else TextBackgroundColor,
+            if (isNothing) NothingTextStyles.monoTimer else MaterialTheme.typography.labelMedium,
+          color = if (isNothing) nothingTokens.textSecondary else TextBackgroundColor,
           maxLines = 1,
           overflow = TextOverflow.Ellipsis,
           textAlign = TextAlign.End,
@@ -3242,22 +3243,22 @@ fun BottomSheetPlayer(
             val mainButtonSize =
               when {
                 MaterialTheme.isNothingTheme && showSeekButtons -> 56.dp
-                MaterialTheme.isNothingTheme -> 82.dp
+                isNothing -> 82.dp
                 showSeekButtons -> 58.dp
                 else -> 88.dp
               }
             val sideTransportSize =
               when {
                 MaterialTheme.isNothingTheme && showSeekButtons -> 50.dp
-                MaterialTheme.isNothingTheme -> 64.dp
+                isNothing -> 64.dp
                 else -> mainButtonSize
               }
             val mainButtonSquircle =
-              if (MaterialTheme.isNothingTheme) CircleShape
+              if (isNothing) CircleShape
               else RoundedCornerShape(if (showSeekButtons) 18.dp else 26.dp)
-            val seekButtonSquircle = if (MaterialTheme.isNothingTheme) CircleShape else RoundedCornerShape(15.dp)
+            val seekButtonSquircle = if (isNothing) CircleShape else RoundedCornerShape(15.dp)
             val nothingSideBorder =
-              if (MaterialTheme.isNothingTheme) Modifier.border(1.dp, nothingTokens.border, CircleShape) else Modifier
+              if (isNothing) Modifier.border(1.dp, nothingTokens.border, CircleShape) else Modifier
 
             Row(
               horizontalArrangement =
@@ -3317,7 +3318,7 @@ fun BottomSheetPlayer(
                   )
                 }
               } else {
-                Spacer(modifier = Modifier.width(if (MaterialTheme.isNothingTheme) 20.dp else 16.dp))
+                Spacer(modifier = Modifier.width(if (isNothing) 20.dp else 16.dp))
               }
 
               val cookieIndent by
@@ -3433,7 +3434,7 @@ fun BottomSheetPlayer(
                   )
                 }
               } else {
-                Spacer(modifier = Modifier.width(if (MaterialTheme.isNothingTheme) 20.dp else 16.dp))
+                Spacer(modifier = Modifier.width(if (isNothing) 20.dp else 16.dp))
               }
 
               FilledIconButton(
@@ -3463,7 +3464,7 @@ fun BottomSheetPlayer(
             Spacer(Modifier.height(6.dp))
             SpaceBrickGraph(isPlaying = effectiveIsPlaying, positionMs = effectivePosition, countryCode = artistBioInfo.countryCode, flagEmoji = artistBioInfo.flagEmoji)
           } else {
-            if (MaterialTheme.isNothingTheme) {
+            if (isNothing) {
               Row(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
@@ -3668,7 +3669,7 @@ fun BottomSheetPlayer(
 
                 Spacer(Modifier.width(12.dp))
 
-                if (MaterialTheme.isNothingTheme) {
+                if (isNothing) {
                   NothingDottedSeekbar(
                     value = volume,
                     valueRange = 0f..1f,
@@ -4276,12 +4277,12 @@ fun PlayerTopPill(
     )
 
   val tokens = MaterialTheme.nothing
-  val pillContainerColor = if (MaterialTheme.isNothingTheme) tokens.surface1 else Color.Transparent
-  val pillBorderColor = if (MaterialTheme.isNothingTheme) tokens.border else contentColor.copy(alpha = 0.28f)
-  val selectedBgColor = if (MaterialTheme.isNothingTheme) tokens.surface2 else Color.Transparent
-  val effectiveContentColor = if (MaterialTheme.isNothingTheme) tokens.textPrimary else contentColor
+  val pillContainerColor = if (isNothing) tokens.surface1 else Color.Transparent
+  val pillBorderColor = if (isNothing) tokens.border else contentColor.copy(alpha = 0.28f)
+  val selectedBgColor = if (isNothing) tokens.surface2 else Color.Transparent
+  val effectiveContentColor = if (isNothing) tokens.textPrimary else contentColor
   val unselectedContentColor =
-    if (MaterialTheme.isNothingTheme) tokens.textSecondary else contentColor.copy(alpha = 0.65f)
+    if (isNothing) tokens.textSecondary else contentColor.copy(alpha = 0.65f)
 
   Surface(
     shape = CircleShape,
@@ -4404,10 +4405,10 @@ private fun PillTabItem(
     )
     Spacer(Modifier.width(5.dp))
     Text(
-      text = if (MaterialTheme.isNothingTheme) title.uppercase() else title,
+      text = if (isNothing) title.uppercase() else title,
       maxLines = 1,
       style =
-        if (MaterialTheme.isNothingTheme) {
+        if (isNothing) {
           NothingTextStyles.monoBadge
         } else {
           MaterialTheme.typography.labelMedium.copy(
@@ -4451,9 +4452,9 @@ private fun BestPartPill(
   val database = LocalDatabase.current
   val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
   val tokens = MaterialTheme.nothing
-  val pillContainerColor = if (MaterialTheme.isNothingTheme) tokens.surface1 else Color.Transparent
-  val pillBorderColor = if (MaterialTheme.isNothingTheme) tokens.border else contentColor.copy(alpha = 0.28f)
-  val effectiveContentColor = if (MaterialTheme.isNothingTheme) tokens.textPrimary else contentColor
+  val pillContainerColor = if (isNothing) tokens.surface1 else Color.Transparent
+  val pillBorderColor = if (isNothing) tokens.border else contentColor.copy(alpha = 0.28f)
+  val effectiveContentColor = if (isNothing) tokens.textPrimary else contentColor
 
   var bestPartMs by remember(songId) { mutableStateOf<Long?>(null) }
   LaunchedEffect(songId, durationMs, isLocal) {
@@ -4540,10 +4541,10 @@ private fun BestPartPill(
           )
           Spacer(Modifier.width(5.dp))
           Text(
-            text = if (MaterialTheme.isNothingTheme) label.uppercase() else label,
+            text = if (isNothing) label.uppercase() else label,
             maxLines = 1,
             style =
-              if (MaterialTheme.isNothingTheme) {
+              if (isNothing) {
                 NothingTextStyles.monoBadge
               } else {
                 MaterialTheme.typography.labelMedium.copy(

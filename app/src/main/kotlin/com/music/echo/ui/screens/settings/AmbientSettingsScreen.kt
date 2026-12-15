@@ -28,6 +28,8 @@ fun AmbientSettingsContent(modifier: Modifier = Modifier) {
   var showArtist by rememberPreference(AmbientShowArtistKey, false)
   var showLyrics by rememberPreference(AmbientShowLyricsKey, true)
   var spacing by rememberPreference(AmbientSpacingKey, 32f)
+    var lyricsTextSize by rememberPreference(LyricsTextSizeKey, defaultValue = 28f)
+    var lyricsLineSpacing by rememberPreference(LyricsLineSpacingKey, defaultValue = 1.2f)
 
   var lyricsAnimationStyle by
     rememberEnumPreference(LyricsAnimationStyleKey, LyricsAnimationStyle.echomusic_1)
