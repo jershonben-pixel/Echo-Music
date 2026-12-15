@@ -576,195 +576,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
       const val VERDICT_BEAT_MATCH = 0
       const val VERDICT_SMOOTH = 1
       const val VERDICT_FALLBACK = 2
-    
-    /** Android Auto controllers (systemui is left out: on phones it is always connected). */
-    private val AUTOMOTIVE_PACKAGES =
-      setOf("com.google.android.projection.gearhead", "com.google.android.gms.car")
-
-    /** Songs left in a page-less queue at which related songs are appended. */
-    private const val QUEUE_EXTEND_THRESHOLD = 3
-    private const val SKIP_FADE_OUT_MS = 250L
-    private const val SKIP_FADE_IN_MS = 500L
-    private const val SKIP_FADE_STEPS = 10
-    private const val SKIP_FADE_MAX_WAIT_MS = 5_000L
-    /** Throughput from which an addon's lossless stream is used (FLAC averages ~1 Mbit/s). */
-    private const val LOSSLESS_MIN_BITRATE = 3_000_000L
-    /** Below this, "Auto" takes YouTube's low quality. */
-    private const val YOUTUBE_HIGH_MIN_BITRATE = 400_000L
-    /** How long lossless pauses after playback stalled on it. */
-    private const val ADDON_STALL_COOLDOWN_MS = 5 * 60_000L
-    /** How long a song whose addon stream failed plays from YouTube. */
-    private const val ADDON_FALLBACK_MS = 30 * 60_000L
-    /** 429/503 retries for one song before it counts as failed, and the base backoff. */
-    private const val MAX_RATE_LIMIT_RETRIES = 4
-    private const val RATE_LIMIT_BACKOFF_MS = 3_000L
-    /** While the host paces us, prefetching stays off and playback waits instead of re-fetching. */
-    private const val RATE_LIMIT_COOLDOWN_MS = 2 * 60_000L
-    /**
-     * How much of an upcoming lossless file is pulled ahead. A four-minute FLAC is ~40 MB, so
-     * caching whole files for several upcoming songs was what got the host to answer 429; 8 MB is
-     * roughly a minute of audio, enough for an instant start.
-     */
-    private const val ADDON_PREFETCH_MAX_BYTES = 8L * 1024L * 1024L
-    /** Waiting for data this soon after a seek or a track change is not a stall. */
-    private const val STALL_GRACE_MS = 3_000L
-    private const val CACHE_SOURCE_KEY = "echo-source"
-    /** The mix engine starts decoding the next song this long before the blend. */
-    /**
-   * How long before the blend the preparation starts: fetching the next song's first megabytes and
-   * decoding both songs' windows to line the beats up takes seconds (measured ~25 s on the phone).
-   * With 25 s of lead the blend was armed too late and skipped every time. The whole render (both
-   * decodes, Beat This! on both, up to five checked tries) took 20-67 s on the phone, and with 70 s
-   * two blends in an evening were still rendering when they came ("could not be rendered").
-   */
-  private const val MIX_DECODE_LEAD_MS = 150_000L
-  /** The render stops refining this long before the blend and keeps its best try. */
-  private const val MIX_RENDER_FINISH_MS = 6_000L
-  /**
-   * After the render the look-ahead may run again while the blend is further than this: one
-   * analysis takes 30-60 s on the phone, and none may still be running in the blend.
-   */
-  private const val MIX_QUIET_LEAD_MS = 75_000L
-  /** The fade when a mix could not be rendered: long, not the quick crossfade at the very end. */
-  private const val MIX_FALLBACK_FADE_MS = 16_000L
-  /** The fade at the end of a song that could not be planned: nothing is known about its voices. */
-  private const val MIX_UNPLANNED_FADE_MS = 8_000L
-  /** With less than this before the blend, lining the beats up is skipped (it takes seconds). */
-  private const val MIX_ALIGN_MIN_LEAD_MS = 3_000L
-
-  /** Without its beats lined up, a blend longer than this drifts: it is not run (a short one holds). */
-  private const val MIX_UNALIGNED_MAX_OVERLAP_MS = 16_000L
-    /** Beats after the blend over which the engine brings the next song back to its own tempo. */
-    private const val MIX_EASE_BEATS = 8
-    private const val ANALYSIS_QUEUE_MAX = 300
-    private const val ANALYSIS_IDLE_GRACE_MS = 60_000L
-    const val PERSISTENT_MIX_FILE = "persistent_mix.data"
-    /** A song whose analysis failed (no tempo stored) is tried again after this. */
-    private const val ANALYSIS_RETRY_FAILED_MS = 10 * 60_000L
-    /** Resolution of the stream the analysis reads: a resolution that hangs must not freeze it. */
-    private const val ANALYSIS_RESOLVE_TIMEOUT_MS = 20_000L
-    /** The head of the next song fetched for a blend the prefetcher had not reached yet. */
-    private const val MIX_PREFETCH_BYTES = 6L * 1024 * 1024
-    /** An armed render is planned again on a new analysis only this far from its blend (a render takes ~20 s). */
-    private const val MIX_REPLAN_ARMED_MS = 45_000L
-    /** The outgoing song fetched for its render: its blend is near its end, past what the player buffered. */
-    private const val MIX_OUTGOING_FETCH_BYTES = 24L * 1024 * 1024
-    /** How long a blend waits for those bytes before falling back to a plain transition. */
-    private const val MIX_PREPARE_TIMEOUT_MS = 20_000L
-    /** Decodes of a song for a render before the transition goes plain. */
-    private const val MIX_DECODE_TRIES = 3
-    /** How much of a song is fetched for its analysis when it is not downloaded (network). */
-    private const val MAX_FETCH_BYTES_FOR_ANALYSIS = 12L * 1024 * 1024
-    /** A downloaded song is read from the phone: its whole file, whatever its size. */
-    private const val MAX_LOCAL_ANALYSIS_BYTES = 512L * 1024 * 1024
-    /** How long a Mix press waits for its queue to start. */
-    private const val MIX_PENDING_MS = 10_000L
-    private const val ANALYSIS_LOW_BATTERY_PERCENT = 20
-    /** Blend progress from which the screen shows the next song. */
-    private const val MIX_SHOW_NEXT_AT = 0.5f
-    /** Room after the blend (the tempo ramp, the player taking over) before the outgoing song ends. */
-    /**
-   * Room the blend keeps before the outgoing stream ends. Enough for a stream that proves a little
-   * shorter than the length the player reports: with less, the song ended inside the blend, the
-   * player jumped to the next one from its start and the mixer gave up ("mix dropped").
-   */
-  private const val MIX_TAIL_ROOM_MS = 4_000L
-    /** Beat-matched blends between the two players (off: filtered blends only). */
-    private const val AUTOMIX_BEAT_SYNC = true
-    /** How many of the next songs "Pick the best next song" chooses from. */
-    /** How much of the queue "pick the best next song" looks at: all of a normal one, up to this. */
-    private const val BEST_NEXT_SCAN = 200
-    /** Times per song the next song may be chosen again as the analysis lands. */
-    private const val MAX_BEST_NEXT_RECHECKS = 4
-    /** A death this soon after a track call is taken for a crash inside Beat This!, not the system. */
-    private const val TRACKER_CRASH_WINDOW_MS = 60_000L
-    /** Deaths inside the model after which it is left off (it would kill the app every time). */
-    private const val MAX_TRACKER_CRASHES = 3
-    /**
-     * How far before the blend point the engine must still be to arm: less and the decoder's start
-     * lands past it, which left the engine no hand-over to ask for and started the next song at 0:00.
-     */
-    private const val MIX_ARM_MARGIN_MS = 1_500L
-    /** How long the song a mix showed may stay up while the player catches up with it. */
-    private const val MIX_DISPLAY_SETTLE_MS = 1_500L
-    private const val CACHE_SOURCE_ADDON = "addon"
-    private const val CACHE_SOURCE_YOUTUBE = "youtube"
-    private const val CACHE_QUALITY_KEY = "echo-quality"
-
-    /**
-     * Cached YouTube bytes are stale when they were stored at another quality tier. Bytes cached
-     * before the tier was recorded (null) are kept, as their quality is unknown.
-     */
-    internal fun isYoutubeCacheStale(recordedTier: String?, wantedTier: String): Boolean =
-      recordedTier != null && recordedTier != wantedTier
-    /** A saved episode position is applied only while the episode is still at its start. */
-    private const val RESUME_START_WINDOW_MS = 5_000L
-    private const val PODCAST_SAVE_INTERVAL_MS = 5_000L
-    private const val EPISODE_REPORT_INTERVAL_MS = 30_000L
-    private const val EPISODE_REPORT_RETRY_MS = 60_000L
-    private const val QUEUE_RESTORE_WAIT_MS = 8_000L
-    private const val ARTWORK_WARM_TIMEOUT_MS = 2_000L
-    private const val NEXT_EPISODE_MAX_PAGES = 20
-
-    private val YOUTUBE_VIDEO_ID = Regex("[A-Za-z0-9_-]{11}")
-
-    /** Upcoming queue items whose covers are kept ready for the car. */
-    private const val ARTWORK_PREFETCH_COUNT = 2
-    const val ROOT = "root"
-    const val SONG = "song"
-    const val ARTIST = "artist"
-    const val ALBUM = "album"
-    const val PLAYLIST = "playlist"
-    const val YOUTUBE_PLAYLIST = "youtube_playlist"
-    const val YOUTUBE_ARTIST = "youtube_artist"
-    const val HOME = "home"
-    const val HOME_SECTION = "home_section"
-    const val LIBRARY = "library"
-    const val HISTORY = "history"
-    const val PODCAST = "podcast"
-    const val SEARCH = "search"
-    const val SHUFFLE_ACTION = "__shuffle__"
-
-    const val CHANNEL_ID = "music_channel_01"
-    const val NOTIFICATION_ID = 888
-    const val ERROR_CODE_NO_STREAM = 1000001
-    const val CHUNK_LENGTH = 512 * 1024L
-    const val PERSISTENT_QUEUE_FILE = "persistent_queue.data"
-    const val PERSISTENT_AUTOMIX_FILE = "persistent_automix.data"
-    const val PERSISTENT_PLAYER_STATE_FILE = "persistent_player_state.data"
-    const val MAX_CONSECUTIVE_ERR = 5
-    const val MAX_RETRY_COUNT = 10
-
-    // Wide enough for AGGRESSIVE preset (+700mB) stacked on top of positive
-    // loudness-normalization gain, without letting the two combine into distortion.
-    private const val MAX_GAIN_MB = 1000
-    private const val MIN_GAIN_MB = -1500
-
-    /** Fixed side-channel boost applied when the spatial-audio toggle is on. */
-    private const val SPATIAL_AUDIO_WIDTH = 1.4f
-
-    private const val TAG = "MusicService"
-
-    @Volatile
-    var isRunning = false
-      private set
-
-    /** The running service, held weakly so the companion can't leak it. */
-    @Volatile private var instanceRef: java.lang.ref.WeakReference<MusicService>? = null
-
-    /**
-     * True when a media button can actually start playback: the service is running and has a
-     * queue. Otherwise Media3 would start the service in the foreground and wait for playback
-     * resumption, which Echo deliberately never provides outside Android Auto, so no notification
-     * appears and Android raises an ANR ("did not then call Service.startForeground()").
-     * Must be called on the main thread (the player is main-looper bound).
-     */
-    fun canHandleMediaButton(): Boolean {
-      if (!isRunning) return false
-      val service = instanceRef?.get() ?: return false
-      return runCatching { service.player.mediaItemCount > 0 }.getOrDefault(false)
     }
-  }
   }
 
   /** How the last transition went, kept across songs for the debug overlay. */
@@ -9284,4 +9096,193 @@ scope.launch { database.likedSongs(echo.music.iad1tya.constants.SongSortType.CRE
       updateListenBrainz(title, artistNames, releaseName, durationMs, isFinished = false)
     }
   }
+    companion object {
+    /** Android Auto controllers (systemui is left out: on phones it is always connected). */
+    private val AUTOMOTIVE_PACKAGES =
+      setOf("com.google.android.projection.gearhead", "com.google.android.gms.car")
+
+    /** Songs left in a page-less queue at which related songs are appended. */
+    private const val QUEUE_EXTEND_THRESHOLD = 3
+    private const val SKIP_FADE_OUT_MS = 250L
+    private const val SKIP_FADE_IN_MS = 500L
+    private const val SKIP_FADE_STEPS = 10
+    private const val SKIP_FADE_MAX_WAIT_MS = 5_000L
+    /** Throughput from which an addon's lossless stream is used (FLAC averages ~1 Mbit/s). */
+    private const val LOSSLESS_MIN_BITRATE = 3_000_000L
+    /** Below this, "Auto" takes YouTube's low quality. */
+    private const val YOUTUBE_HIGH_MIN_BITRATE = 400_000L
+    /** How long lossless pauses after playback stalled on it. */
+    private const val ADDON_STALL_COOLDOWN_MS = 5 * 60_000L
+    /** How long a song whose addon stream failed plays from YouTube. */
+    private const val ADDON_FALLBACK_MS = 30 * 60_000L
+    /** 429/503 retries for one song before it counts as failed, and the base backoff. */
+    private const val MAX_RATE_LIMIT_RETRIES = 4
+    private const val RATE_LIMIT_BACKOFF_MS = 3_000L
+    /** While the host paces us, prefetching stays off and playback waits instead of re-fetching. */
+    private const val RATE_LIMIT_COOLDOWN_MS = 2 * 60_000L
+    /**
+     * How much of an upcoming lossless file is pulled ahead. A four-minute FLAC is ~40 MB, so
+     * caching whole files for several upcoming songs was what got the host to answer 429; 8 MB is
+     * roughly a minute of audio, enough for an instant start.
+     */
+    private const val ADDON_PREFETCH_MAX_BYTES = 8L * 1024L * 1024L
+    /** Waiting for data this soon after a seek or a track change is not a stall. */
+    private const val STALL_GRACE_MS = 3_000L
+    private const val CACHE_SOURCE_KEY = "echo-source"
+    /** The mix engine starts decoding the next song this long before the blend. */
+    /**
+   * How long before the blend the preparation starts: fetching the next song's first megabytes and
+   * decoding both songs' windows to line the beats up takes seconds (measured ~25 s on the phone).
+   * With 25 s of lead the blend was armed too late and skipped every time. The whole render (both
+   * decodes, Beat This! on both, up to five checked tries) took 20-67 s on the phone, and with 70 s
+   * two blends in an evening were still rendering when they came ("could not be rendered").
+   */
+  private const val MIX_DECODE_LEAD_MS = 150_000L
+  /** The render stops refining this long before the blend and keeps its best try. */
+  private const val MIX_RENDER_FINISH_MS = 6_000L
+  /**
+   * After the render the look-ahead may run again while the blend is further than this: one
+   * analysis takes 30-60 s on the phone, and none may still be running in the blend.
+   */
+  private const val MIX_QUIET_LEAD_MS = 75_000L
+  /** The fade when a mix could not be rendered: long, not the quick crossfade at the very end. */
+  private const val MIX_FALLBACK_FADE_MS = 16_000L
+  /** The fade at the end of a song that could not be planned: nothing is known about its voices. */
+  private const val MIX_UNPLANNED_FADE_MS = 8_000L
+  /** With less than this before the blend, lining the beats up is skipped (it takes seconds). */
+  private const val MIX_ALIGN_MIN_LEAD_MS = 3_000L
+
+  /** Without its beats lined up, a blend longer than this drifts: it is not run (a short one holds). */
+  private const val MIX_UNALIGNED_MAX_OVERLAP_MS = 16_000L
+    /** Beats after the blend over which the engine brings the next song back to its own tempo. */
+    private const val MIX_EASE_BEATS = 8
+    private const val ANALYSIS_QUEUE_MAX = 300
+    private const val ANALYSIS_IDLE_GRACE_MS = 60_000L
+    const val PERSISTENT_MIX_FILE = "persistent_mix.data"
+    /** A song whose analysis failed (no tempo stored) is tried again after this. */
+    private const val ANALYSIS_RETRY_FAILED_MS = 10 * 60_000L
+    /** Resolution of the stream the analysis reads: a resolution that hangs must not freeze it. */
+    private const val ANALYSIS_RESOLVE_TIMEOUT_MS = 20_000L
+    /** The head of the next song fetched for a blend the prefetcher had not reached yet. */
+    private const val MIX_PREFETCH_BYTES = 6L * 1024 * 1024
+    /** An armed render is planned again on a new analysis only this far from its blend (a render takes ~20 s). */
+    private const val MIX_REPLAN_ARMED_MS = 45_000L
+    /** The outgoing song fetched for its render: its blend is near its end, past what the player buffered. */
+    private const val MIX_OUTGOING_FETCH_BYTES = 24L * 1024 * 1024
+    /** How long a blend waits for those bytes before falling back to a plain transition. */
+    private const val MIX_PREPARE_TIMEOUT_MS = 20_000L
+    /** Decodes of a song for a render before the transition goes plain. */
+    private const val MIX_DECODE_TRIES = 3
+    /** How much of a song is fetched for its analysis when it is not downloaded (network). */
+    private const val MAX_FETCH_BYTES_FOR_ANALYSIS = 12L * 1024 * 1024
+    /** A downloaded song is read from the phone: its whole file, whatever its size. */
+    private const val MAX_LOCAL_ANALYSIS_BYTES = 512L * 1024 * 1024
+    /** How long a Mix press waits for its queue to start. */
+    private const val MIX_PENDING_MS = 10_000L
+    private const val ANALYSIS_LOW_BATTERY_PERCENT = 20
+    /** Blend progress from which the screen shows the next song. */
+    private const val MIX_SHOW_NEXT_AT = 0.5f
+    /** Room after the blend (the tempo ramp, the player taking over) before the outgoing song ends. */
+    /**
+   * Room the blend keeps before the outgoing stream ends. Enough for a stream that proves a little
+   * shorter than the length the player reports: with less, the song ended inside the blend, the
+   * player jumped to the next one from its start and the mixer gave up ("mix dropped").
+   */
+  private const val MIX_TAIL_ROOM_MS = 4_000L
+    /** Beat-matched blends between the two players (off: filtered blends only). */
+    private const val AUTOMIX_BEAT_SYNC = true
+    /** How many of the next songs "Pick the best next song" chooses from. */
+    /** How much of the queue "pick the best next song" looks at: all of a normal one, up to this. */
+    private const val BEST_NEXT_SCAN = 200
+    /** Times per song the next song may be chosen again as the analysis lands. */
+    private const val MAX_BEST_NEXT_RECHECKS = 4
+    /** A death this soon after a track call is taken for a crash inside Beat This!, not the system. */
+    private const val TRACKER_CRASH_WINDOW_MS = 60_000L
+    /** Deaths inside the model after which it is left off (it would kill the app every time). */
+    private const val MAX_TRACKER_CRASHES = 3
+    /**
+     * How far before the blend point the engine must still be to arm: less and the decoder's start
+     * lands past it, which left the engine no hand-over to ask for and started the next song at 0:00.
+     */
+    private const val MIX_ARM_MARGIN_MS = 1_500L
+    /** How long the song a mix showed may stay up while the player catches up with it. */
+    private const val MIX_DISPLAY_SETTLE_MS = 1_500L
+    private const val CACHE_SOURCE_ADDON = "addon"
+    private const val CACHE_SOURCE_YOUTUBE = "youtube"
+    private const val CACHE_QUALITY_KEY = "echo-quality"
+
+    /**
+     * Cached YouTube bytes are stale when they were stored at another quality tier. Bytes cached
+     * before the tier was recorded (null) are kept, as their quality is unknown.
+     */
+    internal fun isYoutubeCacheStale(recordedTier: String?, wantedTier: String): Boolean =
+      recordedTier != null && recordedTier != wantedTier
+    /** A saved episode position is applied only while the episode is still at its start. */
+    private const val RESUME_START_WINDOW_MS = 5_000L
+    private const val PODCAST_SAVE_INTERVAL_MS = 5_000L
+    private const val EPISODE_REPORT_INTERVAL_MS = 30_000L
+    private const val EPISODE_REPORT_RETRY_MS = 60_000L
+    private const val QUEUE_RESTORE_WAIT_MS = 8_000L
+    private const val ARTWORK_WARM_TIMEOUT_MS = 2_000L
+    private const val NEXT_EPISODE_MAX_PAGES = 20
+
+    private val YOUTUBE_VIDEO_ID = Regex("[A-Za-z0-9_-]{11}")
+
+    /** Upcoming queue items whose covers are kept ready for the car. */
+    private const val ARTWORK_PREFETCH_COUNT = 2
+    const val ROOT = "root"
+    const val SONG = "song"
+    const val ARTIST = "artist"
+    const val ALBUM = "album"
+    const val PLAYLIST = "playlist"
+    const val YOUTUBE_PLAYLIST = "youtube_playlist"
+    const val YOUTUBE_ARTIST = "youtube_artist"
+    const val HOME = "home"
+    const val HOME_SECTION = "home_section"
+    const val LIBRARY = "library"
+    const val HISTORY = "history"
+    const val PODCAST = "podcast"
+    const val SEARCH = "search"
+    const val SHUFFLE_ACTION = "__shuffle__"
+
+    const val CHANNEL_ID = "music_channel_01"
+    const val NOTIFICATION_ID = 888
+    const val ERROR_CODE_NO_STREAM = 1000001
+    const val CHUNK_LENGTH = 512 * 1024L
+    const val PERSISTENT_QUEUE_FILE = "persistent_queue.data"
+    const val PERSISTENT_AUTOMIX_FILE = "persistent_automix.data"
+    const val PERSISTENT_PLAYER_STATE_FILE = "persistent_player_state.data"
+    const val MAX_CONSECUTIVE_ERR = 5
+    const val MAX_RETRY_COUNT = 10
+
+    // Wide enough for AGGRESSIVE preset (+700mB) stacked on top of positive
+    // loudness-normalization gain, without letting the two combine into distortion.
+    private const val MAX_GAIN_MB = 1000
+    private const val MIN_GAIN_MB = -1500
+
+    /** Fixed side-channel boost applied when the spatial-audio toggle is on. */
+    private const val SPATIAL_AUDIO_WIDTH = 1.4f
+
+    private const val TAG = "MusicService"
+
+    @Volatile
+    var isRunning = false
+      private set
+
+    /** The running service, held weakly so the companion can't leak it. */
+    @Volatile private var instanceRef: java.lang.ref.WeakReference<MusicService>? = null
+
+    /**
+     * True when a media button can actually start playback: the service is running and has a
+     * queue. Otherwise Media3 would start the service in the foreground and wait for playback
+     * resumption, which Echo deliberately never provides outside Android Auto, so no notification
+     * appears and Android raises an ANR ("did not then call Service.startForeground()").
+     * Must be called on the main thread (the player is main-looper bound).
+     */
+    fun canHandleMediaButton(): Boolean {
+      if (!isRunning) return false
+      val service = instanceRef?.get() ?: return false
+      return runCatching { service.player.mediaItemCount > 0 }.getOrDefault(false)
+    }
+      }
 }

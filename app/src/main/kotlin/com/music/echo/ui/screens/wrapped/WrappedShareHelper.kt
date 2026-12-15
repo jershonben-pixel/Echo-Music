@@ -198,13 +198,7 @@ object WrappedShareHelper {
       Intent(Intent.ACTION_SEND).apply {
         type = "image/png"
         putExtra(Intent.EXTRA_STREAM, uri)
-        putExtra(
-          Intent.EXTRA_TEXT,
-          "Here is my ${data.yearLabel} Wrapped on DJ Capuchino Music!\n" +
-            "Top Song: ${data.topSong?.title ?: "Various"}\n" +
-            "Top Artist: ${data.topArtist?.title ?: "Various"}\n" +
-            "Persona: ${data.dominantVibe}",
-        )
+            putExtra(Intent.EXTRA_TEXT, caption)
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
       }
     context.startActivity(
