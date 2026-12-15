@@ -4,21 +4,28 @@ import android.graphics.Bitmap
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -33,10 +40,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -48,7 +53,9 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -98,6 +105,8 @@ private val SLIDE_COUNT = SLIDES.size
 private const val SLIDE_DURATION_MS = 9500L
 private val LAST_SLIDE = SLIDE_COUNT - 1
 
+private val EaseOutQuint = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
+
 @Composable
 fun WrappedScreen(navController: NavController, viewModel: EchoWrappedViewModel = hiltViewModel()) {
   val uiState by viewModel.uiState.collectAsState()
@@ -132,7 +141,7 @@ private fun WrappedStory(
   val isPlaying by (playerConnection?.isPlaying ?: MutableStateFlow(false)).collectAsState()
 
   var currentSlide by remember { mutableIntStateOf(0) }
-  var isPaused by remember { mutableStateOf(false) }
+  var held by remember { mutableStateOf(false) }
   var editorOpen by remember { mutableStateOf(false) }
   var editorSlideKind by remember { mutableStateOf<WrappedSlideKind?>(null) }
   var editorTradingCardIndex by remember { mutableIntStateOf(0) }
@@ -156,16 +165,10 @@ private fun WrappedStory(
 
   fun goTo(index: Int) {
     val target = index.coerceIn(0, LAST_SLIDE)
-    if (target != currentSlide) {
-      currentSlide = target
-      slideProgress = 0f
-    }
-    isPaused = false
-  }
-
-  fun closeEditor() {
-    editorOpen = false
-    isPaused = false
+    if (target == currentSlide) return
+    currentSlide = target
+    slideProgress = 0f
+    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
   }
 
   fun openShareForSlide(
@@ -289,6 +292,7 @@ private fun WrappedStory(
       playerConnection.play()
     }
   }
+  DisposableEffect(Unit) { onDispose { playerConnection?.pause() } }
 
   // Pause auto-advance when user interacts, reads receipts, guesses listening age, or reaches
   // finale
@@ -318,7 +322,6 @@ private fun WrappedStory(
         goTo(currentSlide + 1)
         break
       }
-      delay(16)
     }
   }
 
@@ -738,11 +741,10 @@ private fun WrappedStory(
                   goTo(0)
                 },
               )
-                        },
-                    )
-                }
-            }
+          }
         }
+      }
+    }
 
     val openCategory = activeReceiptCategory
     AnimatedVisibility(
@@ -813,25 +815,15 @@ private fun StoryProgress(
     },
     horizontalArrangement = Arrangement.spacedBy(3.dp),
   ) {
-    for (index in 0 until SLIDE_COUNT) {
+    for (i in 0 until SLIDE_COUNT) {
       val fill =
         when {
-          index < current -> 1f
-          index == current -> progress
+          i < current -> 1f
+          i == current -> if (current == LAST_SLIDE) 1f else progress
           else -> 0f
         }
-      Box(
-        Modifier.weight(1f)
-          .height(3.dp)
-          .clip(CircleShape)
-          .background(tint.copy(alpha = 0.22f)),
-      ) {
-        Box(
-          Modifier.fillMaxHeight()
-            .fillMaxWidth(fill)
-            .clip(CircleShape)
-            .background(tint),
-        )
+      Box(Modifier.weight(1f).height(3.dp).clip(CircleShape).background(tint.copy(alpha = 0.22f))) {
+        Box(Modifier.fillMaxHeight().fillMaxWidth(fill).clip(CircleShape).background(tint))
       }
     }
   }
@@ -851,9 +843,8 @@ private fun StoryHeader(
   onClose: () -> Unit,
 ) {
   Row(
-    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+    Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, top = 2.dp),
     verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.SpaceBetween,
   ) {
     Image(
       painter = painterResource(R.drawable.ic_launcher_nobg),
@@ -871,44 +862,16 @@ private fun StoryHeader(
         .semantics { contentDescription = "Switch Wrapped year range, currently ${data.yearLabel}" }
         .padding(horizontal = 10.dp, vertical = 5.dp),
       verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-      Image(
-        painter = painterResource(R.drawable.ic_launcher_nobg),
-        contentDescription = "DJ Capuchino Music",
-        colorFilter = ColorFilter.tint(tint),
-        modifier = Modifier.size(24.dp),
-      )
-      Text(
-        "DJ Capuchino Music",
-        style =
-          MaterialTheme.typography.titleMedium.copy(
-            fontWeight = FontWeight.Black,
-            letterSpacing = (-0.5).sp,
-            fontSize = 17.sp,
-          ),
-        color = tint,
-      )
-      Box(
-        Modifier.clip(RoundedCornerShape(12.dp))
-          .background(tint.copy(alpha = 0.16f))
-          .clickable(onClick = onCycleRange)
-          .padding(horizontal = 9.dp, vertical = 3.dp),
-      ) {
-        AnimatedContent(
-          targetState = selectedRange to data.yearLabel,
-          transitionSpec = {
-            (fadeIn() + slideInVertically { it }) togetherWith
-              (fadeOut() + slideOutVertically { -it })
-          },
-          label = "WrappedYear",
-        ) { (_, yearLabel) ->
-          Text(
-            yearLabel,
-            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Black),
-            color = tint,
-          )
-        }
+      AnimatedContent(
+        targetState = selectedRange to data.yearLabel,
+        transitionSpec = {
+          (fadeIn() + slideInVertically { it }) togetherWith
+            (fadeOut() + slideOutVertically { -it })
+        },
+        label = "range",
+      ) { (_, label) ->
+        Text(label, style = labelStyle(10.sp, 800), color = tint)
       }
     }
     Spacer(Modifier.weight(1f))
@@ -935,13 +898,13 @@ private fun StoryHeader(
 @Composable
 private fun WrappedLoading() {
   val palette = SlidePalettes[0]
-  val transition = rememberInfiniteTransition(label = "loading")
+  val t = rememberInfiniteTransition(label = "loading")
   val phase by
-    transition.animateFloat(
+    t.animateFloat(
       0f,
       (2 * Math.PI).toFloat(),
       infiniteRepeatable(tween(1400, easing = LinearEasing), RepeatMode.Restart),
-      label = "phase",
+      label = "p",
     )
   Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
     AuroraBackground(palette, energy = 0.8f)
@@ -951,9 +914,9 @@ private fun WrappedLoading() {
         horizontalArrangement = Arrangement.spacedBy(5.dp),
         verticalAlignment = Alignment.CenterVertically,
       ) {
-        repeat(5) { index ->
-          val height = 0.35f + 0.65f * ((sin(phase + index * 0.9f) + 1f) / 2f)
-          Box(Modifier.size(width = 6.dp, height = 40.dp * height).clip(CircleShape).background(palette.accent))
+        repeat(5) { i ->
+          val h = 0.35f + 0.65f * ((sin(phase + i * 0.9f) + 1f) / 2f)
+          Box(Modifier.width(6.dp).fillMaxHeight(h).clip(CircleShape).background(palette.accent))
         }
       }
       Spacer(Modifier.height(22.dp))
@@ -983,38 +946,25 @@ private fun InsufficientDataView(
         modifier = Modifier.size(64.dp),
       )
       Spacer(Modifier.height(22.dp))
+      Text("MORE MUSIC NEEDED", style = labelStyle(12.sp), color = palette.accent)
+      Spacer(Modifier.height(8.dp))
+      Text("Keep", style = displayStyle(40.sp, 800), color = Color.White)
+      Text("listening", style = accentStyle(40.sp), color = palette.accent)
+      Spacer(Modifier.height(14.dp))
       Text(
-        text = stringResource(R.string.more_music_needed),
-        style =
-          MaterialTheme.typography.titleMedium.copy(
-            fontWeight = FontWeight.Black,
-            letterSpacing = 2.sp,
-            fontSize = 14.sp,
-          ),
-        color = palette.accent,
-      )
-      Spacer(Modifier.height(10.dp))
-      Text(
-        text = stringResource(R.string.keep_listening_2),
-        style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Black),
-        color = Color.White,
-      )
-      Spacer(Modifier.height(12.dp))
-      Text(
-        text = stringResource(R.string.unlock_wrapped_story_progress, state.songsPlayed, state.minSongsRequired),
-        style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 22.sp),
-        color = Color.White.copy(alpha = 0.7f),
+        "You've played ${state.songsPlayed} songs so far. Play at least ${state.minSongsRequired} to unlock your Echo Wrapped.",
+        style = bodyStyle(15.sp),
+        color = Color.White.copy(alpha = 0.72f),
         textAlign = TextAlign.Center,
       )
       Spacer(Modifier.height(28.dp))
-      Row(
+      Box(
         Modifier.fillMaxWidth()
           .height(52.dp)
           .clip(CircleShape)
           .background(palette.accent)
           .clickable(onClick = onBack),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
+        contentAlignment = Alignment.Center,
       ) {
         Text("Go back and listen", style = bodyStyle(15.sp, 800), color = palette.base)
       }
