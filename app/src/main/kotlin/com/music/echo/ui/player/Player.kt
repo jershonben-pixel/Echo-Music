@@ -1334,7 +1334,6 @@ fun BottomSheetPlayer(
                   )
                 }
               }
-            }
             PlayerBackgroundStyle.GLOW_ANIMATED -> {
               AnimatedContent(
                 targetState = gradientColors,
@@ -1594,7 +1593,6 @@ fun BottomSheetPlayer(
                   }
                 }
               }
-            }
             PlayerBackgroundStyle.LIVE_MESH,
             PlayerBackgroundStyle.LIQUID_GLASS -> {
               val infiniteTransition = rememberInfiniteTransition(label = "liveMeshRotation")

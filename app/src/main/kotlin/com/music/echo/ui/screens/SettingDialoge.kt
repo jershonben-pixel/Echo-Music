@@ -432,24 +432,8 @@ private fun DesktopReleaseBannerCard(
                   ),
                 color = MaterialTheme.colorScheme.onPrimary,
               )
-            } else {
-              Surface(
-                color = MaterialTheme.colorScheme.primary,
-                shape = RoundedCornerShape(6.dp),
-              ) {
-                Text(
-                  text = "NEW",
-                  modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                  style =
-                    MaterialTheme.typography.labelSmall.copy(
-                      fontWeight = FontWeight.Bold,
-                      fontSize = 10.sp,
-                    ),
-                  color = MaterialTheme.colorScheme.onPrimary,
-                )
-              }
-            }
-          }
+                        }
+                        }
           Spacer(Modifier.height(2.dp))
           Text(
             text = stringResource(R.string.dj_capuchino_music_for_your_desktop),

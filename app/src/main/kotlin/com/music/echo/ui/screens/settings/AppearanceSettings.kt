@@ -2709,7 +2709,6 @@ fun AppearanceSettings(
         previewCard()
       }
     }
-  }
 
   if (showEnlargedPreview) {
     Dialog(onDismissRequest = { showEnlargedPreview = false }) {

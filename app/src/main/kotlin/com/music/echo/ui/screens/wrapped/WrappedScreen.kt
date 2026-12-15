@@ -738,64 +738,11 @@ private fun WrappedStory(
                   goTo(0)
                 },
               )
-            },
-          contentAlignment = Alignment.Center,
-        ) {
-          AnimatedContent(
-            targetState = currentSlide,
-            transitionSpec = {
-              val direction = if (targetState > initialState) 1 else -1
-              (slideInVertically(tween(350, easing = FastOutSlowInEasing)) { it * direction / 3 } +
-                fadeIn(tween(350))) togetherWith
-                (slideOutVertically { -it * direction / 4 } + fadeOut(tween(250)))
-            },
-            label = "WrappedSlideTransition",
-          ) { slide ->
-            when (slide) {
-              0 -> IntroSlide(data, palette) { goTo(1) }
-              1 -> MinutesSlide(data, palette)
-              2 -> ExplorationSlide(data, palette)
-              3 ->
-                TopSongSlide(
-                  data = data,
-                  palette = palette,
-                  isPlaying = isPlaying,
-                  onTogglePlay = {
-                    if (isPlaying) playerConnection?.pause() else playerConnection?.play()
-                  },
-                )
-              4 -> TopSongsSlide(data, palette)
-              5 -> TopArtistSlide(data, palette)
-              6 -> TopArtistsSlide(data, palette)
-              7 -> PersonaSlide(data, palette)
-              LAST_SLIDE ->
-                RecapSlide(
-                  data = data,
-                  palette = palette,
-                  posterTheme = selectedPosterTheme,
-                  isSaving = isSavingPlaylist,
-                  isSaved = playlistSaved,
-                  onOpenEditor = {
-                    isPaused = true
-                    editorOpen = true
-                  },
-                  onSavePlaylist = {
-                    viewModel.createWrappedPlaylist(data) { success ->
-                      Toast.makeText(
-                          context,
-                          if (success) "Playlist saved" else "Couldn't create playlist",
-                          Toast.LENGTH_SHORT,
-                        )
-                        .show()
-                    }
-                  },
-                  onReplay = { goTo(0) },
-                )
+                        },
+                    )
+                }
             }
-          }
         }
-      }
-    }
 
     val openCategory = activeReceiptCategory
     AnimatedVisibility(
