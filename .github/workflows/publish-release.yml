@@ -23,6 +23,19 @@ on:
 permissions:
   contents: write
 
+      prerelease:
+        description: Publish as pre-release (not Latest)
+        type: boolean
+        required: false
+        default: false
+      notes:
+        description: Release notes
+        required: false
+        default: ''
+      changelog:
+        description: changelog.json content
+        required: false
+        default: ''
 jobs:
   publish:
     runs-on: ubuntu-latest
