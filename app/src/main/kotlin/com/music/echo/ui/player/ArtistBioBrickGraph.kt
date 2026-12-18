@@ -1,4 +1,14 @@
 package echo.music.iad1tya.ui.player
+import echo.music.iad1tya.R
+import coil3.compose.AsyncImage
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
@@ -392,6 +402,7 @@ fun SpaceBrickGraph(isPlaying: Boolean, positionMs: Long = 0L, modifier: Modifie
   val columns = 28
   val rows = 6
   var phase by remember { mutableFloatStateOf(0f) }
+    var dancePhase by remember { mutableFloatStateOf(0f) }
   val levels = remember { FloatArray(columns) { 0.2f } }
   // Latest position without restarting the frame loop on every tick.
   // Written in SideEffect, never during composition.
@@ -412,6 +423,7 @@ fun SpaceBrickGraph(isPlaying: Boolean, positionMs: Long = 0L, modifier: Modifie
           val beatPhase = (pos % beatMs) / beatMs
           val pulse = exp(-3.2f * beatPhase) // strong on the beat, decays after
           phase += dt * 0.006f * (0.75f + 0.6f * pulse)
+                    dancePhase += dt * 0.009f
           for (col in 0 until columns) {
             // Deterministic pseudo-random target per column and beat.
             var h = (beatIndex * 374761393 + col * 668265263)
@@ -448,14 +460,42 @@ fun SpaceBrickGraph(isPlaying: Boolean, positionMs: Long = 0L, modifier: Modifie
   val palette = flagPalette(countryCode)
   val levelColors = if (palette == null) fallbackColors
     else List(rows) { i -> palette[i * palette.size / rows] }
-  Box(modifier = modifier.fillMaxWidth().height(38.dp).padding(horizontal = 24.dp, vertical = 2.dp),
+  Box(modifier = modifier.fillMaxWidth().height(88.dp).padding(horizontal = 16.dp, vertical = 4.dp),
       contentAlignment = Alignment.Center) {
     // Complete flag (with coat of arms when the flag carries one) as a soft,
     // undistorted backdrop behind the bricks. Symbols are never altered.
-    flagEmoji?.takeIf { it.isNotBlank() }?.let {
-      Text(text = it, fontSize = 44.sp, modifier = Modifier.graphicsLayer(alpha = 0.38f))
-    }
-  Canvas(modifier = Modifier.fillMaxWidth().height(38.dp)) {
+        val flagCode = countryCode?.trim()?.lowercase()?.takeIf { it.length == 2 && it.all { c -> c in 'a'..'z' } }
+        if (flagCode != null) {
+            AsyncImage(
+                model = "https://flagcdn.com/w640/" + flagCode + ".png",
+                contentDescription = null,
+                contentScale = ContentScale.FillBounds,
+                modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(16.dp)).graphicsLayer(alpha = 0.58f),
+            )
+            Box(modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(16.dp)).background(Color.Black.copy(alpha = 0.20f)))
+        } else {
+            Box(
+                modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(16.dp)).background(
+                    Brush.verticalGradient(listOf(Color(0xFF0B1035), Color(0xFF2A1458), Color(0xFF050510))),
+                ),
+            )
+            Text(text = "✦  ·  ✧   ·   ✦", color = Color.White.copy(alpha = 0.75f), fontSize = 13.sp, modifier = Modifier.align(Alignment.TopCenter))
+        }
+        Image(
+            painter = painterResource(R.drawable.dj_capuchino_dog),
+            contentDescription = "DJ Capuchino bailando",
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.align(Alignment.CenterEnd).width(82.dp).height(84.dp).clip(RoundedCornerShape(14.dp)).graphicsLayer {
+                val d = dancePhase
+                rotationZ = sin(d) * 7f
+                translationY = -abs(sin(d)) * 10f
+                translationX = sin(d * 0.5f) * 5f
+                val sc = 1f + abs(sin(d)) * 0.05f
+                scaleX = sc
+                scaleY = sc
+            },
+        )
+  Canvas(modifier = Modifier.align(Alignment.CenterStart).fillMaxWidth().padding(end = 88.dp).height(72.dp)) {
     // Read phase in the draw phase only, so each frame redraws the bricks
     // without recomposing the player screen on the main thread.
     val redrawTick = phase
