@@ -32,6 +32,9 @@ jobs:
       TITLE: ${{ inputs.title }}
       RUN_ID: ${{ inputs.run_id }}
       ASSET_NAME: ${{ inputs.asset_name }}
+      PRERELEASE: ${{ inputs.prerelease }}
+      NOTES: ${{ inputs.notes }}
+      CHANGELOG: ${{ inputs.changelog }}
     steps:
       - name: Download APK artifact
         run: |
@@ -45,8 +48,12 @@ jobs:
           ls -l "$ASSET_NAME"
       - name: Publish release
         run: |
+          assets=("$ASSET_NAME")
+          if [ -n "$CHANGELOG" ]; then printf '%s' "$CHANGELOG" > changelog.json; assets+=(changelog.json); fi
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$ASSET_NAME" --repo "$GITHUB_REPOSITORY" --clobber
+            gh release upload "$TAG" "${assets[@]}" --repo "$GITHUB_REPOSITORY" --clobber
+          elif [ "$PRERELEASE" = "true" ]; then
+            gh release create "$TAG" "${assets[@]}" --repo "$GITHUB_REPOSITORY" --target main --title "$TITLE" --notes "${NOTES:-$TITLE}" --prerelease --latest=false
           else
-            gh release create "$TAG" "$ASSET_NAME" --repo "$GITHUB_REPOSITORY" --target main --title "$TITLE" --notes "$TITLE" --latest
+            gh release create "$TAG" "${assets[@]}" --repo "$GITHUB_REPOSITORY" --target main --title "$TITLE" --notes "${NOTES:-$TITLE}" --latest
           fi
