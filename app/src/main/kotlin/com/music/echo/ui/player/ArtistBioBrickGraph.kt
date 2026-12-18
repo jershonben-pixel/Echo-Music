@@ -19,6 +19,9 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.withFrameMillis
@@ -79,9 +82,18 @@ fun rememberArtistBioInfo(artistId: String?, artistName: String?): ArtistBioInfo
     // biography/flag off the main thread with a hard timeout. If the user
     // skips before the delay ends, LaunchedEffect cancels and nothing is sent.
     delay(6_000)
-    // Biography: real description from the YouTube Music artist page, when present.
-    var biography: String? = null
-    if (!artistId.isNullOrBlank() && !artistId.startsWith("LOCAL_ARTIST_")) {
+    // Biography + nationality: Wikipedia first (more reliable), fallbacks below.
+    var wikiBio: String? = null
+    var wikiCountry: String? = null
+    if (!artistName.isNullOrBlank()) {
+      val wiki = withTimeoutOrNull(15_000) {
+        withContext(Dispatchers.IO) { fetchWikipedia(artistName) }
+      }
+      wikiBio = wiki?.first
+      wikiCountry = wiki?.second
+    }
+    var biography: String? = wikiBio?.let { it + "\nFuente: Wikipedia" }
+    if (biography == null && !artistId.isNullOrBlank() && !artistId.startsWith("LOCAL_ARTIST_")) {
       biography =
         withTimeoutOrNull(10_000) {
           withContext(Dispatchers.IO) {
@@ -98,8 +110,8 @@ fun rememberArtistBioInfo(artistId: String?, artistName: String?): ArtistBioInfo
     }
     // Nationality flag: real country from MusicBrainz for an exact, high-score
     // artist match. If there is no reliable match, no flag is shown.
-    var country: String? = null
-    if (!artistName.isNullOrBlank()) {
+    var country: String? = wikiCountry
+    if (country == null && !artistName.isNullOrBlank()) {
       country =
         withTimeoutOrNull(30_000) {
           withContext(Dispatchers.IO) { fetchCountryCode(artistName) }
@@ -403,6 +415,7 @@ fun SpaceBrickGraph(isPlaying: Boolean, positionMs: Long = 0L, modifier: Modifie
   val rows = 6
   var phase by remember { mutableFloatStateOf(0f) }
     var dancePhase by remember { mutableFloatStateOf(0f) }
+  var danceAmp by remember { mutableFloatStateOf(0f) }
   val levels = remember { FloatArray(columns) { 0.2f } }
   // Latest position without restarting the frame loop on every tick.
   // Written in SideEffect, never during composition.
@@ -423,7 +436,8 @@ fun SpaceBrickGraph(isPlaying: Boolean, positionMs: Long = 0L, modifier: Modifie
           val beatPhase = (pos % beatMs) / beatMs
           val pulse = exp(-3.2f * beatPhase) // strong on the beat, decays after
           phase += dt * 0.006f * (0.75f + 0.6f * pulse)
-                    dancePhase += dt * 0.009f
+                    danceAmp += (1f - danceAmp) * 0.04f
+                    dancePhase += dt * 0.009f * danceAmp
           for (col in 0 until columns) {
             // Deterministic pseudo-random target per column and beat.
             var h = (beatIndex * 374761393 + col * 668265263)
@@ -439,6 +453,9 @@ fun SpaceBrickGraph(isPlaying: Boolean, positionMs: Long = 0L, modifier: Modifie
             levels[col] += (target - levels[col]) * rate * (dt / 16f).coerceAtMost(2.5f)
           }
         } else {
+          // Dance settles smoothly to rest instead of freezing mid-move.
+          danceAmp *= 0.94f
+          if (danceAmp > 0.01f) dancePhase += dt * 0.009f * danceAmp
           // Advance phase so the draw-phase read redraws the decay.
           phase += dt * 0.001f
           for (col in 0 until columns) {
@@ -447,7 +464,7 @@ fun SpaceBrickGraph(isPlaying: Boolean, positionMs: Long = 0L, modifier: Modifie
         }
       }
       // Stop the loop once paused and settled to save battery.
-      if (!isPlaying && levels.all { abs(it - 0.2f) < 0.01f }) break
+      if (!isPlaying && danceAmp <= 0.01f && levels.all { abs(it - 0.2f) < 0.01f }) break
     }
   }
 
@@ -481,20 +498,61 @@ fun SpaceBrickGraph(isPlaying: Boolean, positionMs: Long = 0L, modifier: Modifie
             )
             Text(text = "✦  ·  ✧   ·   ✦", color = Color.White.copy(alpha = 0.75f), fontSize = 13.sp, modifier = Modifier.align(Alignment.TopCenter))
         }
-        Image(
-            painter = painterResource(R.drawable.dj_capuchino_dog),
-            contentDescription = "DJ Capuchino bailando",
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.align(Alignment.CenterEnd).width(82.dp).height(84.dp).clip(RoundedCornerShape(14.dp)).graphicsLayer {
-                val d = dancePhase
-                rotationZ = sin(d) * 7f
-                translationY = -abs(sin(d)) * 10f
-                translationX = sin(d * 0.5f) * 5f
-                val sc = 1f + abs(sin(d)) * 0.05f
-                scaleX = sc
-                scaleY = sc
-            },
-        )
+        // Perrito bailando por partes: misma imagen en 3 franjas (cabeza,
+        // hombros, cintura) con movimientos desfasados y naturales.
+        Box(
+            modifier = Modifier.align(Alignment.CenterEnd).width(82.dp).height(84.dp)
+                .clip(RoundedCornerShape(14.dp)).graphicsLayer {
+                    val d = dancePhase; val a = danceAmp
+                    translationY = -abs(sin(d)) * 5f * a
+                    translationX = sin(d * 0.5f) * 3f * a
+                },
+        ) {
+            // Cintura (franja baja): balanceo lateral amplio.
+            Box(
+                modifier = Modifier.align(Alignment.BottomCenter).width(82.dp).height(34.dp)
+                    .clip(RectangleShape).graphicsLayer {
+                        val d = dancePhase; val a = danceAmp
+                        transformOrigin = TransformOrigin(0.5f, 0f)
+                        rotationZ = sin(d) * 6f * a
+                        translationX = sin(d) * 4f * a
+                    },
+            ) {
+                Image(painter = painterResource(R.drawable.dj_capuchino_dog), contentDescription = "DJ Capuchino bailando",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.width(82.dp).height(84.dp).offset(y = (-50).dp))
+            }
+            // Hombros (franja media): contrarrotacion respecto a la cintura.
+            Box(
+                modifier = Modifier.align(Alignment.TopCenter).width(82.dp).height(30.dp)
+                    .offset(y = 28.dp).clip(RectangleShape).graphicsLayer {
+                        val d = dancePhase; val a = danceAmp
+                        transformOrigin = TransformOrigin(0.5f, 1f)
+                        rotationZ = sin(d - 0.6f) * -5f * a
+                        translationX = sin(d - 0.6f) * -3f * a
+                        translationY = -abs(sin(d - 0.6f)) * 2f * a
+                    },
+            ) {
+                Image(painter = painterResource(R.drawable.dj_capuchino_dog), contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.width(82.dp).height(84.dp).offset(y = (-28).dp))
+            }
+            // Cabeza (franja alta): inclinacion suave con retraso, sigue al cuerpo.
+            Box(
+                modifier = Modifier.align(Alignment.TopCenter).width(82.dp).height(32.dp)
+                    .clip(RectangleShape).graphicsLayer {
+                        val d = dancePhase; val a = danceAmp
+                        transformOrigin = TransformOrigin(0.5f, 1f)
+                        rotationZ = sin(d - 1.1f) * 7f * a
+                        translationX = sin(d - 1.1f) * 3.5f * a
+                        translationY = -abs(sin(d - 0.8f)) * 2.5f * a
+                    },
+            ) {
+                Image(painter = painterResource(R.drawable.dj_capuchino_dog), contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.width(82.dp).height(84.dp))
+            }
+        }
   Canvas(modifier = Modifier.align(Alignment.CenterStart).fillMaxWidth().padding(end = 88.dp).height(72.dp)) {
     // Read phase in the draw phase only, so each frame redraws the bricks
     // without recomposing the player screen on the main thread.
@@ -522,6 +580,107 @@ fun SpaceBrickGraph(isPlaying: Boolean, positionMs: Long = 0L, modifier: Modifie
     if (redrawTick == Float.NaN) drawCircle(Color.Transparent, 0f)
   }
   }
+}
+
+
+/** Nationality words (es/en) -> ISO code, for Wikipedia summaries. */
+private fun isoForNationality(text: String): String? {
+  val t = " " + normalizeArtistName(text) + " "
+  val map = listOf(
+    listOf("mexicano", "mexicana", "mexican", "mexico") to "MX",
+    listOf("estadounidense", "american", "united states") to "US",
+    listOf("britanico", "britanica", "british", "ingles", "inglesa", "english", "escoces", "gales") to "GB",
+    listOf("espanol", "espanola", "spanish", "espana") to "ES",
+    listOf("colombiano", "colombiana", "colombian") to "CO",
+    listOf("argentino", "argentina", "argentine", "argentinian") to "AR",
+    listOf("chileno", "chilena", "chilean") to "CL",
+    listOf("peruano", "peruana", "peruvian") to "PE",
+    listOf("venezolano", "venezolana", "venezuelan") to "VE",
+    listOf("ecuatoriano", "ecuatoriana", "ecuadorian") to "EC",
+    listOf("boliviano", "boliviana", "bolivian") to "BO",
+    listOf("paraguayo", "paraguaya", "paraguayan") to "PY",
+    listOf("uruguayo", "uruguaya", "uruguayan") to "UY",
+    listOf("brasileno", "brasilena", "brazilian", "brasil") to "BR",
+    listOf("guatemalteco", "guatemalteca", "guatemalan") to "GT",
+    listOf("hondureno", "hondurena", "honduran") to "HN",
+    listOf("salvadoreno", "salvadorena", "salvadoran") to "SV",
+    listOf("nicaraguense", "nicaraguan") to "NI",
+    listOf("costarricense", "costa rican") to "CR",
+    listOf("panameno", "panamena", "panamanian") to "PA",
+    listOf("cubano", "cubana", "cuban") to "CU",
+    listOf("dominicano", "dominicana", "dominican") to "DO",
+    listOf("puertorriqueno", "puertorriquena", "puerto rican", "puerto rico") to "PR",
+    listOf("canadiense", "canadian") to "CA",
+    listOf("frances", "francesa", "french") to "FR",
+    listOf("italiano", "italiana", "italian") to "IT",
+    listOf("aleman", "alemana", "german") to "DE",
+    listOf("portugues", "portuguesa", "portuguese") to "PT",
+    listOf("neerlandes", "holandes", "dutch") to "NL",
+    listOf("belga", "belgian") to "BE",
+    listOf("suizo", "suiza", "swiss") to "CH",
+    listOf("austriaco", "austriaca", "austrian") to "AT",
+    listOf("sueco", "sueca", "swedish") to "SE",
+    listOf("noruego", "noruega", "norwegian") to "NO",
+    listOf("danes", "danesa", "danish") to "DK",
+    listOf("finlandes", "finlandesa", "finnish") to "FI",
+    listOf("irlandes", "irlandesa", "irish") to "IE",
+    listOf("polaco", "polaca", "polish") to "PL",
+    listOf("ucraniano", "ucraniana", "ukrainian") to "UA",
+    listOf("ruso", "rusa", "russian") to "RU",
+    listOf("turco", "turca", "turkish") to "TR",
+    listOf("japones", "japonesa", "japanese") to "JP",
+    listOf("surcoreano", "surcoreana", "south korean", "coreano", "coreana", "korean") to "KR",
+    listOf("chino", "china", "chinese") to "CN",
+    listOf("indio", "india", "indian") to "IN",
+    listOf("australiano", "australiana", "australian") to "AU",
+    listOf("neozelandes", "neozelandesa", "new zealand") to "NZ",
+    listOf("sudafricano", "sudafricana", "south african") to "ZA",
+    listOf("nigeriano", "nigeriana", "nigerian") to "NG",
+    listOf("egipcio", "egipcia", "egyptian") to "EG",
+    listOf("marroqui", "moroccan") to "MA",
+    listOf("israeli", "israeli") to "IL",
+    listOf("saudi", "saudi arabian") to "SA",
+    listOf("jamaicano", "jamaicana", "jamaican") to "JM",
+    listOf("haitiano", "haitiana", "haitian") to "HT",
+    listOf("filipino", "filipina", "filipino") to "PH",
+    listOf("indonesio", "indonesia", "indonesian") to "ID",
+    listOf("tailandes", "tailandesa", "thai") to "TH",
+    listOf("vietnamita", "vietnamese") to "VN",
+  )
+  // Earliest mention in the text wins (nationality usually comes first).
+  var best: Pair<Int, String>? = null
+  for ((words, code) in map) for (w in words) {
+    val i = t.indexOf(" $w ")
+    if (i >= 0 && (best == null || i < best.first)) best = i to code
+  }
+  return best?.second
+}
+
+/**
+ * Wikipedia (system language es/en) summary for the artist: biography text
+ * plus nationality country code parsed from the summary. Null when there is
+ * no matching article; callers fall back to YouTube/MusicBrainz.
+ */
+private fun fetchWikipedia(artistName: String): Pair<String, String?>? {
+  val lang = if (java.util.Locale.getDefault().language == "es") "es" else "en"
+  val title = URLEncoder.encode(artistName.trim().replace(" ", "_"), "UTF-8")
+  val req = Request.Builder()
+    .url("https://$lang.wikipedia.org/api/rest_v1/page/summary/$title")
+    .header("User-Agent", "DJCapuchinoMusic/1.4 (Android)")
+    .build()
+  return runCatching {
+    httpClient.newCall(req).execute().use { resp ->
+      if (!resp.isSuccessful) return@use null
+      val json = JSONObject(resp.body?.string() ?: return@use null)
+      if (json.optString("type") == "disambiguation") return@use null
+      val extract = json.optString("extract").replace(Regex("\\s+"), " ").trim()
+      if (extract.isBlank()) return@use null
+      val description = json.optString("description")
+      val country = isoForNationality(description + ". " + extract.take(400))
+      val bio = if (extract.length > 300) extract.take(300).trimEnd() + "…" else extract
+      bio to country
+    }
+  }.getOrNull()
 }
 
 /** Flag colors by ISO country code (common countries). Null = fallback. */
