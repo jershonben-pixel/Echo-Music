@@ -1,5 +1,8 @@
 package echo.music.iad1tya.ui.player
 import echo.music.iad1tya.R
+import android.graphics.Movie
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.platform.LocalContext
 import coil3.compose.AsyncImage
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.layout.ContentScale
@@ -500,59 +503,17 @@ fun SpaceBrickGraph(isPlaying: Boolean, positionMs: Long = 0L, modifier: Modifie
         }
         // Perrito bailando por partes: misma imagen en 3 franjas (cabeza,
         // hombros, cintura) con movimientos desfasados y naturales.
+                // DJ Capuchino bailando: GIF en bucle solo mientras suena la cancion.
         Box(
-            modifier = Modifier.align(Alignment.CenterEnd).width(82.dp).height(84.dp)
-                .clip(RoundedCornerShape(14.dp)).graphicsLayer {
-                    val d = dancePhase; val a = danceAmp
-                    translationY = -abs(sin(d)) * 5f * a
-                    translationX = sin(d * 0.5f) * 3f * a
-                },
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .width(82.dp)
+                .height(84.dp)
+                .clip(RoundedCornerShape(16.dp))
         ) {
-            // Cintura (franja baja): balanceo lateral amplio.
-            Box(
-                modifier = Modifier.align(Alignment.BottomCenter).width(82.dp).height(34.dp)
-                    .clip(RectangleShape).graphicsLayer {
-                        val d = dancePhase; val a = danceAmp
-                        transformOrigin = TransformOrigin(0.5f, 0f)
-                        rotationZ = sin(d) * 6f * a
-                        translationX = sin(d) * 4f * a
-                    },
-            ) {
-                Image(painter = painterResource(R.drawable.dj_capuchino_dog), contentDescription = "DJ Capuchino bailando",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.width(82.dp).height(84.dp).offset(y = (-50).dp))
-            }
-            // Hombros (franja media): contrarrotacion respecto a la cintura.
-            Box(
-                modifier = Modifier.align(Alignment.TopCenter).width(82.dp).height(30.dp)
-                    .offset(y = 28.dp).clip(RectangleShape).graphicsLayer {
-                        val d = dancePhase; val a = danceAmp
-                        transformOrigin = TransformOrigin(0.5f, 1f)
-                        rotationZ = sin(d - 0.6f) * -5f * a
-                        translationX = sin(d - 0.6f) * -3f * a
-                        translationY = -abs(sin(d - 0.6f)) * 2f * a
-                    },
-            ) {
-                Image(painter = painterResource(R.drawable.dj_capuchino_dog), contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.width(82.dp).height(84.dp).offset(y = (-28).dp))
-            }
-            // Cabeza (franja alta): inclinacion suave con retraso, sigue al cuerpo.
-            Box(
-                modifier = Modifier.align(Alignment.TopCenter).width(82.dp).height(32.dp)
-                    .clip(RectangleShape).graphicsLayer {
-                        val d = dancePhase; val a = danceAmp
-                        transformOrigin = TransformOrigin(0.5f, 1f)
-                        rotationZ = sin(d - 1.1f) * 7f * a
-                        translationX = sin(d - 1.1f) * 3.5f * a
-                        translationY = -abs(sin(d - 0.8f)) * 2.5f * a
-                    },
-            ) {
-                Image(painter = painterResource(R.drawable.dj_capuchino_dog), contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.width(82.dp).height(84.dp))
-            }
+            DjCapuchinoDancingGif(isPlaying = isPlaying, modifier = Modifier.fillMaxSize())
         }
+
   Canvas(modifier = Modifier.align(Alignment.CenterStart).fillMaxWidth().padding(end = 88.dp).height(72.dp)) {
     // Read phase in the draw phase only, so each frame redraws the bricks
     // without recomposing the player screen on the main thread.
@@ -751,4 +712,40 @@ private fun flagPalette(code: String?): List<Color>? {
     "VN" -> listOf(r, y)
     else -> null
   }
+}
+
+
+@Composable
+private fun DjCapuchinoDancingGif(isPlaying: Boolean, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val movie = remember(context) {
+        runCatching {
+            context.resources.openRawResource(R.raw.dj_capuchino_dancing).use { Movie.decodeStream(it) }
+        }.getOrNull()
+    }
+    var gifTimeMs by remember { mutableStateOf(0L) }
+    LaunchedEffect(isPlaying, movie) {
+        if (!isPlaying || movie == null) return@LaunchedEffect
+        var lastFrameMs = withFrameMillis { it }
+        while (true) {
+            val frameMs = withFrameMillis { it }
+            gifTimeMs += (frameMs - lastFrameMs).coerceIn(0L, 100L)
+            lastFrameMs = frameMs
+        }
+    }
+    Canvas(modifier = modifier) {
+        val gif = movie ?: return@Canvas
+        val duration = gif.duration().takeIf { it > 0 } ?: 1400
+        gif.setTime((gifTimeMs % duration).toInt())
+        val scale = maxOf(size.width / gif.width().coerceAtLeast(1), size.height / gif.height().coerceAtLeast(1))
+        val dx = (size.width - gif.width() * scale) / 2f
+        val dy = (size.height - gif.height() * scale) / 2f
+        with(drawContext.canvas.nativeCanvas) {
+            save()
+            translate(dx, dy)
+            scale(scale, scale)
+            gif.draw(this, 0f, 0f)
+            restore()
+        }
+    }
 }
