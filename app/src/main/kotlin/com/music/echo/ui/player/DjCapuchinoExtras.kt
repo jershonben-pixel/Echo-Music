@@ -177,7 +177,7 @@ private object DjGreetingState { var greeted = false }
   DjGreetingState.greeted = true
   if (!DjPrefs.get(ctx, DjPrefs.GREETING, true)) return@LaunchedEffect
   visible = true
-  if (!isMusicPlaying(ctx)) voice.speak("¡Guau! Bienvenido a DJ Capuchino Music")
+  if (!isMusicPlaying(ctx)) voice.speak("¡Guau! Bienvenido a DJ Capuchino Music, guau guau")
   kotlinx.coroutines.delay(5200)
   visible = false
  }
@@ -185,7 +185,7 @@ private object DjGreetingState { var greeted = false }
  androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().background(Color(0xE6000000)).clickable { visible = false; voice.stop() }, contentAlignment = androidx.compose.ui.Alignment.Center) {
   androidx.compose.foundation.layout.Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
    androidx.compose.foundation.Image(painter = androidx.compose.ui.res.painterResource(echo.music.iad1tya.R.drawable.dj_capuchino_dog), contentDescription = "DJ Capuchino", modifier = Modifier.padding(16.dp).size(300.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
-   Text("¡Guau! Bienvenido a DJ Capuchino Music", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 24.dp))
+   Text("¡Guau! Bienvenido a DJ Capuchino Music, guau guau", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 24.dp))
   }
  }
 }

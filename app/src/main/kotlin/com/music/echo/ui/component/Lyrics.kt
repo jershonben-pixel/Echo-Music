@@ -205,7 +205,7 @@ fun Lyrics(
   val listenTogetherManager = LocalListenTogetherManager.current
   val isGuest = listenTogetherManager?.isGuestPlaybackRestricted == true
 
-  val lyricsTextPosition by rememberEnumPreference(LyricsTextPositionKey, LyricsPosition.LEFT)
+  val lyricsTextPosition = LyricsPosition.CENTER
   val changeLyrics by rememberPreference(LyricsClickKey, true)
   val scrollLyrics by rememberPreference(LyricsScrollKey, true)
   val romanizeJapaneseLyrics by rememberPreference(LyricsRomanizeJapaneseKey, true)
@@ -222,11 +222,11 @@ fun Lyrics(
   val romanizeChineseLyrics by rememberPreference(LyricsRomanizeChineseKey, true)
   val romanizeHindiLyrics by rememberPreference(LyricsRomanizeHindiKey, true)
   val romanizePunjabiLyrics by rememberPreference(LyricsRomanizePunjabiKey, true)
-  val lyricsGlowEffect by rememberPreference(LyricsGlowEffectKey, false)
+  val lyricsGlowEffect = true
   val lyricsAnimationStyle by
     rememberEnumPreference(LyricsAnimationStyleKey, LyricsAnimationStyle.echomusic_1)
-  val lyricsTextSize = 34f
-  val lyricsLineSpacing = 1.21f
+  val lyricsTextSize = 42f
+  val lyricsLineSpacing = 1.12f
   val lyricsStandardBlur by rememberPreference(LyricsStandardBlurKey, false)
 
   val openRouterApiKey by rememberPreference(OpenRouterApiKey, "")
@@ -522,8 +522,8 @@ fun Lyrics(
 
   val isNothing = MaterialTheme.isNothingTheme
   val nothingTokens = MaterialTheme.nothing
-  val expressiveAccent = if (isNothing) nothingTokens.textPrimary else Color.White
-  val textColor = if (isNothing) nothingTokens.textPrimary else Color.White
+  val expressiveAccent = Color(0xFFFF2BD6)
+  val textColor = Color(0xFF00E5FF)
 
   var currentLineIndex by remember { mutableIntStateOf(-1) }
 
@@ -966,7 +966,7 @@ fun Lyrics(
               isActive = isActiveLine,
               distanceFromCurrent = kotlin.math.abs(index - displayedCurrentLineIndex),
               lyricsTextPosition = lyricsTextPosition,
-              textColor = textColor,
+              textColor = Color(0xFF00E5FF),
               showRomanized =
                 currentSongRomanize &&
                   (romanizeJapaneseLyrics ||
@@ -985,7 +985,7 @@ fun Lyrics(
               isAutoScrollActive = isAutoScrollEnabled,
               isSelectionModeActive = isSelectionModeActive,
               isSelected = isSelected,
-              expressiveAccent = expressiveAccent,
+              expressiveAccent = Color(0xFFFF2BD6),
               lyricsTextSize = lyricsTextSize,
               lyricsLineSpacing = lyricsLineSpacing,
               animationStyle = lyricsAnimationStyle,
@@ -1421,7 +1421,7 @@ fun Lyrics(
                     mediaMetadata = mediaMetadata ?: return@Box,
                     backgroundColor = previewBackgroundColor,
                     backgroundStyle = previewBackgroundStyle,
-                    textColor = previewTextColor,
+                    textColor = Color(0xFF00E5FF),
                     secondaryTextColor = previewSecondaryTextColor,
                     textAlign = lyricsTextAlign,
                     fontScale = previewFontScale,

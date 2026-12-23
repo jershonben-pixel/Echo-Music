@@ -58,6 +58,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import okhttp3.Dns
@@ -434,6 +435,10 @@ constructor(
     // Wi-Fi-only downloads: DownloadManager pauses queued downloads whenever the
     // active requirements aren't met, so flipping this pref mid-download stops it
     // on mobile data without losing progress.
+        downloadManager.minRetryCount = 3
+        val staleCutoff = System.currentTimeMillis() - 6L * 60L * 60L * 1000L
+        downloadManager.currentDownloads.filter { it.state != Download.STATE_COMPLETED && it.updateTimeMs in 1 until staleCutoff }.forEach { downloadManager.removeDownload(it.request.id) }
+        scope.launch { while (true) { delay(10L * 60L * 1000L); val cutoff = System.currentTimeMillis() - 45L * 60L * 1000L; downloadManager.currentDownloads.filter { (it.state == Download.STATE_QUEUED || it.state == Download.STATE_DOWNLOADING || it.state == Download.STATE_RESTARTING) && it.updateTimeMs in 1 until cutoff }.forEach { downloadManager.removeDownload(it.request.id) } } }
     scope.launch {
       context.dataStore.data
         .map { it[DownloadOnWifiOnlyKey] ?: false }

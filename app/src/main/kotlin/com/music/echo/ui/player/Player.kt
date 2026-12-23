@@ -4062,7 +4062,7 @@ fun InlineLyricsView(
         val lyricsContent: @Composable () -> Unit = {
           Lyrics(
             sliderPositionProvider = positionProvider,
-            modifier = Modifier.padding(horizontal = 24.dp),
+            modifier = Modifier.background(Brush.verticalGradient(listOf(Color(0xFF020617), Color(0xFF12002E), Color(0xFF001A2E)))).padding(horizontal = 24.dp),
             showLyrics = showLyrics,
           )
         }

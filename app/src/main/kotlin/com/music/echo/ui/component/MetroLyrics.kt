@@ -217,7 +217,7 @@ fun MetroLyricsLine(
     animateFloatAsState(
       targetValue =
         when {
-          isNothing && isSynced && isActive -> 1.03f
+          isNothing && isSynced && isActive -> 1.16f
           isNothing && isSynced -> 0.96f
           isActive || !isSynced -> 1f
           else -> 0.98f
@@ -241,19 +241,7 @@ fun MetroLyricsLine(
         }
     }
 
-  val agentTextAlign =
-    when {
-      entry.isBackground -> TextAlign.Center
-      entry.agent == "v1" -> TextAlign.Left
-      entry.agent == "v2" -> TextAlign.Right
-      entry.agent == "v1000" -> TextAlign.Center
-      else ->
-        when (lyricsTextPosition) {
-          LyricsPosition.LEFT -> TextAlign.Left
-          LyricsPosition.CENTER -> TextAlign.Center
-          LyricsPosition.RIGHT -> TextAlign.Right
-        }
-    }
+  val agentTextAlign = TextAlign.Center
 
   val scaleOriginX =
     when (agentTextAlign) {
@@ -357,7 +345,7 @@ fun MetroLyricsLine(
         }
       }
 
-    val baseLineColor =
+    val baseLineColor = Color(0xFF00E5FF)
       if (isNothing) {
         if (!isSynced || isActive || (isSelectionModeActive && isSelected)) {
           nothingTokens.textPrimary

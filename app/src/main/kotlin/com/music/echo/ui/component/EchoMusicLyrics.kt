@@ -163,19 +163,7 @@ fun echomusicLyricsLine(
         }
     }
 
-  val agentTextAlign =
-    when {
-      entry.isBackground -> TextAlign.Center
-      entry.agent == "v1" -> TextAlign.Left
-      entry.agent == "v2" -> TextAlign.Right
-      entry.agent == "v1000" -> TextAlign.Center
-      else ->
-        when (lyricsTextPosition) {
-          LyricsPosition.LEFT -> TextAlign.Left
-          LyricsPosition.CENTER -> TextAlign.Center
-          LyricsPosition.RIGHT -> TextAlign.Right
-        }
-    }
+  val agentTextAlign = TextAlign.Center
 
   Column(modifier = itemModifier, horizontalAlignment = agentAlignment) {
     val romanizedText = romanizedTextState

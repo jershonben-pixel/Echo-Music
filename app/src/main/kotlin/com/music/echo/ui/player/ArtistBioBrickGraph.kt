@@ -39,6 +39,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.unit.dp
 import com.music.innertube.YouTube
 import java.net.URLEncoder
@@ -746,6 +747,21 @@ private fun DjCapuchinoDancingGif(isPlaying: Boolean, modifier: Modifier = Modif
             scale(scale, scale)
             gif.draw(this, 0f, 0f)
             restore()
+                val beat = sin(gifTimeMs / 190f)
+                val hop = kotlin.math.abs(sin(gifTimeMs / 260f))
+                val catR = size.minDimension * 0.16f
+                val cx = size.width - catR * 1.25f + beat * catR * 0.18f
+                val cy = size.height - catR * 1.55f - hop * catR * 0.45f
+                drawLine(Color(0xFFFFB74D), Offset(cx - catR * 0.7f, cy + catR * 0.55f), Offset(cx - catR * 1.45f, cy + catR * (0.1f + beat * 0.35f)), catR * 0.22f)
+                drawOval(Color(0xFFFFCC80), Offset(cx - catR * 0.75f, cy + catR * 0.25f), Size(catR * 1.5f, catR * 1.15f))
+                drawCircle(Color(0xFFFFE0B2), catR * 0.78f, Offset(cx, cy))
+                drawPath(Path().apply { moveTo(cx - catR * 0.65f, cy - catR * 0.45f); lineTo(cx - catR * 0.5f, cy - catR * 1.15f); lineTo(cx - catR * 0.05f, cy - catR * 0.65f); close() }, Color(0xFFFFB74D))
+                drawPath(Path().apply { moveTo(cx + catR * 0.65f, cy - catR * 0.45f); lineTo(cx + catR * 0.5f, cy - catR * 1.15f); lineTo(cx + catR * 0.05f, cy - catR * 0.65f); close() }, Color(0xFFFFB74D))
+                drawCircle(Color.White, catR * 0.28f, Offset(cx - catR * 0.95f, cy + catR * (0.55f + beat * 0.45f)))
+                drawCircle(Color.White, catR * 0.28f, Offset(cx + catR * 0.95f, cy + catR * (0.55f - beat * 0.45f)))
+                drawCircle(Color.Black, catR * 0.09f, Offset(cx - catR * 0.28f, cy - catR * 0.1f))
+                drawCircle(Color.Black, catR * 0.09f, Offset(cx + catR * 0.28f, cy - catR * 0.1f))
+                drawCircle(Color(0xFFFF2BD6), catR * 0.11f, Offset(cx, cy + catR * 0.18f))
         }
     }
 }

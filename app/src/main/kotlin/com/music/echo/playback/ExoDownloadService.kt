@@ -23,12 +23,14 @@ class ExoDownloadService :
   @Inject lateinit var downloadUtil: DownloadUtil
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-    if (intent?.action == REMOVE_ALL_PENDING_DOWNLOADS) {
-      downloadManager.currentDownloads.forEach { download ->
-        downloadManager.removeDownload(download.request.id)
-      }
-    }
-    return super.onStartCommand(intent, flags, startId)
+        if (intent?.action == REMOVE_ALL_PENDING_DOWNLOADS) {
+            downloadManager.removeAllDownloads()
+            stopForeground(STOP_FOREGROUND_REMOVE)
+            androidx.core.app.NotificationManagerCompat.from(this).cancel(NOTIFICATION_ID)
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        return super.onStartCommand(intent, flags, startId)
   }
 
   override fun getDownloadManager() = downloadUtil.downloadManager
@@ -55,7 +57,7 @@ class ExoDownloadService :
         Notification.Action.Builder(
             Icon.createWithResource(this, R.drawable.close),
             getString(android.R.string.cancel),
-            PendingIntent.getService(
+            PendingIntent.getForegroundService(
               this,
               0,
               Intent(this, ExoDownloadService::class.java).setAction(REMOVE_ALL_PENDING_DOWNLOADS),
