@@ -28,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -115,7 +116,7 @@ fun PlayerSyncedLyricsView(
       modifier
         .fillMaxWidth()
         .padding(horizontal = echo.music.iad1tya.constants.PlayerHorizontalPadding),
-    contentAlignment = Alignment.CenterStart,
+    contentAlignment = Alignment.Center,
   ) {
     if (currentLyrics == null) {
       // Loading skeleton
@@ -162,12 +163,11 @@ fun PlayerSyncedLyricsView(
       ) { lineText ->
         Text(
           text = lineText,
-          color =
-            if (MaterialTheme.isNothingTheme) MaterialTheme.nothing.textPrimary else Color.White,
+          style = androidx.compose.ui.text.TextStyle(brush = Brush.horizontalGradient(listOf(Color(0xFFFF004C), Color(0xFFFF8A00), Color(0xFFFFE600), Color(0xFF39FF14), Color(0xFF00E5FF), Color(0xFF2979FF), Color(0xFFD500F9)))),
           fontFamily = if (MaterialTheme.isNothingTheme) NothingFonts.Sans else null,
-          fontSize = 18.sp,
+          fontSize = 40.sp,
           fontWeight = FontWeight.Bold,
-          textAlign = TextAlign.Left,
+          textAlign = TextAlign.Center,
           modifier = Modifier.fillMaxWidth(),
         )
       }

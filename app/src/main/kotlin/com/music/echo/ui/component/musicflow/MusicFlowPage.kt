@@ -170,7 +170,7 @@ fun MusicFlowPage(
           .padding(top = TOP_BAR_HEIGHT + 8.dp),
       contentAlignment = Alignment.Center,
     ) {
-      if (showLyrics && lyricsAvailable && !lyricsText.isNullOrBlank()) {
+      if (false && showLyrics && lyricsAvailable && !lyricsText.isNullOrBlank()) {
         LyricPreviewCapsule(
           lyricsText = lyricsText,
           position = position,
