@@ -118,19 +118,10 @@ fun String.containsComplexScript(): Boolean {
   return false
 }
 
-private fun rainbowNeonColor(index: Int, total: Int, alpha: Float = 1f): Color {
-    val safeTotal = total.coerceAtLeast(1)
-    val hue = (index.coerceAtLeast(0) % safeTotal) * 360f / safeTotal
-    return Color.hsv(hue = hue, saturation = 1f, value = 1f, alpha = alpha.coerceIn(0f, 1f))
-}
+private fun rainbowNeonColor(index: Int, total: Int, alpha: Float = 1f): Color =
+    Color(0xFF00E5FF).copy(alpha = alpha.coerceIn(0f, 1f))
 
-private val rainbowNeonBrush: Brush = Brush.horizontalGradient(
-    listOf(
-        Color(0xFFFF004C), Color(0xFFFF8A00), Color(0xFFFFE600),
-        Color(0xFF39FF14), Color(0xFF00E5FF), Color(0xFF2979FF),
-        Color(0xFFD500F9), Color(0xFFFF004C)
-    )
-)
+private val rainbowNeonBrush: Brush = Brush.horizontalGradient(listOf(Color(0xFF00E5FF), Color(0xFF00E5FF)))
 
 @Composable
 fun MetroLyricsLine(

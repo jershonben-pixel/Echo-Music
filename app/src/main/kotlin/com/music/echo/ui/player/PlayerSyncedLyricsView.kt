@@ -12,6 +12,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -28,6 +29,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupProperties
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -137,7 +140,7 @@ fun PlayerSyncedLyricsView(
         }
       val currentLine = lines.getOrNull(currentLineIndex)?.text ?: ""
 
-      AnimatedContent(
+      Popup(alignment = Alignment.Center, properties = PopupProperties(focusable = false)) { Box(modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp), contentAlignment = Alignment.Center) { AnimatedContent(
         targetState = currentLine,
         transitionSpec = {
           (fadeIn(animationSpec = tween(400, easing = FastOutSlowInEasing)) +
@@ -163,9 +166,9 @@ fun PlayerSyncedLyricsView(
       ) { lineText ->
         Text(
           text = lineText,
-          style = androidx.compose.ui.text.TextStyle(brush = Brush.horizontalGradient(listOf(Color(0xFFFF004C), Color(0xFFFF8A00), Color(0xFFFFE600), Color(0xFF39FF14), Color(0xFF00E5FF), Color(0xFF2979FF), Color(0xFFD500F9)))),
+                            style = androidx.compose.ui.text.TextStyle(color = Color(0xFF00E5FF), shadow = androidx.compose.ui.graphics.Shadow(color = Color(0xFF00E5FF), offset = androidx.compose.ui.geometry.Offset.Zero, blurRadius = 28f)),
           fontFamily = if (MaterialTheme.isNothingTheme) NothingFonts.Sans else null,
-          fontSize = 40.sp,
+          fontSize = 44.sp,
           fontWeight = FontWeight.Bold,
           textAlign = TextAlign.Center,
           modifier = Modifier.fillMaxWidth(),
@@ -173,4 +176,6 @@ fun PlayerSyncedLyricsView(
       }
     }
   }
+}
+}
 }
