@@ -225,7 +225,7 @@ fun Lyrics(
   val lyricsGlowEffect = true
   val lyricsAnimationStyle by
     rememberEnumPreference(LyricsAnimationStyleKey, LyricsAnimationStyle.echomusic_1)
-  val lyricsTextSize = 42f
+  val lyricsTextSize = 48f
   val lyricsLineSpacing = 1.12f
   val lyricsStandardBlur by rememberPreference(LyricsStandardBlurKey, false)
 
@@ -670,9 +670,9 @@ fun Lyrics(
       lazyListState.layoutInfo.viewportEndOffset - lazyListState.layoutInfo.viewportStartOffset
     if (itemInfo != null) {
       val anchor =
-        if (compact) lazyListState.layoutInfo.viewportStartOffset
+        if (false) lazyListState.layoutInfo.viewportStartOffset
         else lazyListState.layoutInfo.viewportStartOffset + (viewportHeight / 2)
-      val itemAnchor = if (compact) itemInfo.offset else itemInfo.offset + itemInfo.size / 2
+      val itemAnchor = if (false) itemInfo.offset else itemInfo.offset + itemInfo.size / 2
       val offset = itemAnchor - anchor
       if (kotlin.math.abs(offset) > 4) {
         lazyListState.animateScrollBy(
@@ -682,7 +682,7 @@ fun Lyrics(
         )
       }
     } else {
-      val centerOffset = if (viewportHeight > 0) -(viewportHeight / 3) else 0
+      val centerOffset = if (viewportHeight > 0) -((viewportHeight / 2) - 90) else 0
       lazyListState.scrollToItem(lookUpIndex, scrollOffset = centerOffset)
     }
   }
@@ -843,6 +843,7 @@ fun Lyrics(
     } else if (!compact || isSynced) {
       LazyColumn(
         state = lazyListState,
+                horizontalAlignment = Alignment.CenterHorizontally,
         userScrollEnabled = !compact,
         contentPadding =
           if (compact) {
@@ -850,7 +851,7 @@ fun Lyrics(
           } else {
             WindowInsets.systemBars
               .only(WindowInsetsSides.Top)
-              .add(WindowInsets(top = maxHeight / 3, bottom = maxHeight / 2))
+              .add(WindowInsets(top = maxHeight / 2, bottom = maxHeight / 2))
               .asPaddingValues()
           },
         modifier =

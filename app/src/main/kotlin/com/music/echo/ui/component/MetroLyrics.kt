@@ -32,6 +32,7 @@ import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.clipRect
@@ -116,6 +117,20 @@ fun String.containsComplexScript(): Boolean {
   }
   return false
 }
+
+private fun rainbowNeonColor(index: Int, total: Int, alpha: Float = 1f): Color {
+    val safeTotal = total.coerceAtLeast(1)
+    val hue = (index.coerceAtLeast(0) % safeTotal) * 360f / safeTotal
+    return Color.hsv(hue = hue, saturation = 1f, value = 1f, alpha = alpha.coerceIn(0f, 1f))
+}
+
+private val rainbowNeonBrush: Brush = Brush.horizontalGradient(
+    listOf(
+        Color(0xFFFF004C), Color(0xFFFF8A00), Color(0xFFFFE600),
+        Color(0xFF39FF14), Color(0xFF00E5FF), Color(0xFF2979FF),
+        Color(0xFFD500F9), Color(0xFFFF004C)
+    )
+)
 
 @Composable
 fun MetroLyricsLine(
@@ -843,7 +858,7 @@ private fun WordLevelCanvasLyrics(
                   layoutResult,
                   topLeft = layoutOffset,
                   color =
-                    expressiveAccent.copy(alpha = if (wordIdx == -1) focusedAlpha else baseAlpha),
+                    rainbowNeonColor(i, mainText.length, if (wordIdx == -1) focusedAlpha else baseAlpha),
                 )
               }
 
@@ -864,7 +879,7 @@ private fun WordLevelCanvasLyrics(
                       drawText(
                         layoutResult,
                         topLeft = layoutOffset,
-                        color = expressiveAccent.copy(alpha = 1f - (j + 0.5f) / 12f),
+                        color = rainbowNeonColor(i, mainText.length, 1f - (j + 0.5f) / 12f),
                       )
                     }
                   }
@@ -1108,7 +1123,7 @@ private fun WordLevelCanvasLyrics(
                 val baseGlowRadius = 12.dp.toPx() * impactFactor * glowMultiplier
                 drawIntoCanvas { canvas ->
                   glowPaint.maskFilter = BlurMaskFilter(baseGlowRadius, BlurMaskFilter.Blur.NORMAL)
-                  glowPaint.color = expressiveAccent.copy(alpha = glowAlpha).toArgb()
+                  glowPaint.color = rainbowNeonColor(i, mainText.length, glowAlpha).toArgb()
                   glowPaint.textSize = lyricStyle.fontSize.toPx()
                   glowPaint.typeface =
                     android.graphics.Typeface.create(
@@ -1136,7 +1151,7 @@ private fun WordLevelCanvasLyrics(
               }
             drawText(
               letterLayouts[i],
-              color = expressiveAccent.copy(alpha = if (wordIdx == -1) focusedAlpha else baseAlpha),
+              color = rainbowNeonColor(i, mainText.length, if (wordIdx == -1) focusedAlpha else baseAlpha),
             )
             if (!isNone && !isFade && !isWordSung && charLp > 0f && charLp < 1f) {
               val fXL = charBounds.width * charLp
@@ -1154,7 +1169,7 @@ private fun WordLevelCanvasLyrics(
                   clipRect(left = start, top = 0f, right = end, bottom = charBounds.height) {
                     drawText(
                       letterLayouts[i],
-                      color = expressiveAccent.copy(alpha = 1f - (j + 0.5f) / 12f),
+                      color = rainbowNeonColor(i, mainText.length, 1f - (j + 0.5f) / 12f),
                     )
                   }
                 }
