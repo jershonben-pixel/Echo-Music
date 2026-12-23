@@ -140,7 +140,7 @@ fun PlayerSyncedLyricsView(
         }
       val currentLine = lines.getOrNull(currentLineIndex)?.text ?: ""
 
-      Popup(alignment = Alignment.Center, properties = PopupProperties(focusable = false)) { Box(modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp), contentAlignment = Alignment.Center) { AnimatedContent(
+      AnimatedContent(
         targetState = currentLine,
         transitionSpec = {
           (fadeIn(animationSpec = tween(400, easing = FastOutSlowInEasing)) +
@@ -176,6 +176,4 @@ fun PlayerSyncedLyricsView(
       }
     }
   }
-}
-}
 }
