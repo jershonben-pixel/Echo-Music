@@ -522,7 +522,7 @@ class MainActivity : ComponentActivity() {
           downloadUtil = downloadUtil,
           syncUtils = syncUtils,
         )
-        if (showSplash) {
+        if (showSplash) { echo.music.iad1tya.ui.player.DjGreetingOverlay()
           Box(
             Modifier.fillMaxSize().background(Color.Black).clickable { showSplash = false },
             contentAlignment = Alignment.Center

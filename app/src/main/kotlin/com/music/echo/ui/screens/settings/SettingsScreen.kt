@@ -419,6 +419,7 @@ fun SettingsScreen(
       )
     }
 
+    echo.music.iad1tya.ui.player.DjGreetingSetting()
     TextField(
       value = searchQuery,
       onValueChange = { searchQuery = it },

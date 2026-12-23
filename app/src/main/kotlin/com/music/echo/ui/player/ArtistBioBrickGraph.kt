@@ -413,7 +413,7 @@ fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSpaceStars(seed: Int, c
  * decorative; it never touches playback.
  */
 @Composable
-fun SpaceBrickGraph(isPlaying: Boolean, positionMs: Long = 0L, modifier: Modifier = Modifier, countryCode: String? = null, flagEmoji: String? = null) {
+fun SpaceBrickGraphInner(isPlaying: Boolean, positionMs: Long = 0L, modifier: Modifier = Modifier, countryCode: String? = null, flagEmoji: String? = null) {
   val columns = 28
   val rows = 6
   var phase by remember { mutableFloatStateOf(0f) }

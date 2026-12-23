@@ -3462,7 +3462,7 @@ fun BottomSheetPlayer(
             }
             // DJ Capuchino: small space-neon brick graph below the play button.
             Spacer(Modifier.height(6.dp))
-            SpaceBrickGraph(isPlaying = effectiveIsPlaying, positionMs = effectivePosition, countryCode = artistBioInfo.countryCode, flagEmoji = artistBioInfo.flagEmoji)
+            SpaceBrickGraph(isPlaying = effectiveIsPlaying, positionMs = effectivePosition, countryCode = artistBioInfo.countryCode, flagEmoji = artistBioInfo.flagEmoji, songTitle = mediaMetadata?.title, artistName = mediaMetadata?.artists?.joinToString { it.name }, biography = artistBioInfo.biography, onToggleLyrics = { showInlineLyrics = !showInlineLyrics }, lyricsActive = showInlineLyrics)
           } else {
             if (isNothing) {
               Row(
@@ -3611,7 +3611,7 @@ fun BottomSheetPlayer(
 
             // DJ Capuchino: small space-neon brick graph below the play button.
             Spacer(Modifier.height(6.dp))
-            SpaceBrickGraph(isPlaying = effectiveIsPlaying, positionMs = effectivePosition, countryCode = artistBioInfo.countryCode, flagEmoji = artistBioInfo.flagEmoji)
+            SpaceBrickGraph(isPlaying = effectiveIsPlaying, positionMs = effectivePosition, countryCode = artistBioInfo.countryCode, flagEmoji = artistBioInfo.flagEmoji, songTitle = mediaMetadata?.title, artistName = mediaMetadata?.artists?.joinToString { it.name }, biography = artistBioInfo.biography, onToggleLyrics = { showInlineLyrics = !showInlineLyrics }, lyricsActive = showInlineLyrics)
 
             if (!hidePlayerSlider) {
               Spacer(modifier = Modifier.height(8.dp))
