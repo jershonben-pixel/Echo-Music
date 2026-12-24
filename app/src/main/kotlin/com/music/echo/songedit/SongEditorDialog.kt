@@ -59,7 +59,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * Rich song metadata, cover art, and local lyrics editor adapted from Mochy's songedit flow,
- * styled to match Echo Music's Material 3 dialogs.
+ * styled to match DJ Capuchino Music's Material 3 dialogs.
  */
 @Composable
 fun SongEditorDialog(

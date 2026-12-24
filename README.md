@@ -1,17 +1,43 @@
-<div align="center">
-  <img src="assets/banner.png" alt="Echo Music Logo"/>
+<p align="center">
+  <img src="assets/banner.png" alt="Echo Music" width="100%">
+</p>
 
-  <p><b>A modern Android music app with ad-free streaming, synced lyrics, offline playback, and an intuitive user experience.</b></p>
-</div>
+<p align="center">
+  <b>A modern Android music app with ad-free streaming, synced lyrics, offline playback, and an intuitive user experience.</b>
+</p>
+
+<p align="center">
+  <a href="https://echomusic.fun">Website</a> ·
+  <a href="https://github.com/EchoMusicApp/Echo-Music/releases/latest">Download</a> ·
+  <a href="https://github.com/EchoMusicApp/Desktop">Desktop</a> ·
+  <a href="https://discord.gg/Xt5hgsJJuA">Discord</a> ·
+  <a href="https://support.iad1tya.cyou">Support</a>
+</p>
+
 
 ---
 
-## Achievements
-<a href="https://trendshift.io/repositories/160234?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-160234" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/160234" alt="EchoMusicApp%2FEcho-Music | Trendshift" width="250" height="55"/></a> <a href="https://trendshift.io/repositories/160234?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-160234" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/160234/daily?language=Kotlin" alt="EchoMusicApp%2FEcho-Music | Trendshift" width="250" height="55"/></a> <a href="https://trendshift.io/repositories/160234?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-160234" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/160234/monthly?language=Kotlin" alt="EchoMusicApp%2FEcho-Music | Trendshift" width="250" height="55"/></a>
+## Table of Contents
+
+- [Overview](#overview)
+- [Achievements](#achievements)
+- [Screenshots](#screenshots)
+- [Features](#features)
+- [Echo Connect](#echo-connect-cross-device-sync--handoff)
+- [320 kbps Audio Extension](#320-kbps-audio-extension)
+- [Lossless Audio Extension](#lossless-audio-extension)
+- [Installation & Setup](#installation--setup)
+- [Community](#community)
+- [Support the Project](#support-the-project)
+- [Contributors](#contributors)
+- [Special Thanks](#special-thanks)
+- [Powered by](#powered-by)
+- [Legal Disclaimer & Terms of Use](#legal-disclaimer--terms-of-use)
 
 ---
 
 ## Overview
+
 
 Echo Music delivers a seamless, premium listening experience by leveraging YouTube Music's vast library — without the ads. It adds powerful extras including offline downloads, real-time synchronized lyrics, and environment-aware music recognition.
 
@@ -20,34 +46,14 @@ Echo Music delivers a seamless, premium listening experience by leveraging YouTu
 
 ---
 
-## Community
+## Achievements
 
-**Discord**: [Join the Echo Music Discord server](https://discord.gg/Xt5hgsJJuA)
-
----
-
-## Sponsor
-
-[![Sponsor](https://readme.cash/i/qx6lmx2nwz.svg)](https://readme.cash/c/qx6lmx2nwz)
-
----
-
-## Table of Contents
-
-- [Overview](#overview)
-- [Screenshots](#screenshots)
-- [Features](#features)
-- [Echo Connect (Cross-Device Sync & Handoff)](#echo-connect-cross-device-sync--handoff)
-- [320 kbps Audio Extension](#320-kbps-audio-extension)
-- [Lossless Audio Extension](#lossless-audio-extension)
-- [Installation & Setup](#installation--setup)
-- [Support the Project](#support-the-project)
-- [Contributors](#contributors)
-- [Special Thanks](#special-thanks)
+<a href="https://trendshift.io/repositories/160234?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-160234" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/160234" alt="EchoMusicApp%2FEcho-Music | Trendshift" width="250" height="55"/></a> <a href="https://trendshift.io/repositories/160234?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-160234" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/160234/daily?language=Kotlin" alt="EchoMusicApp%2FEcho-Music | Trendshift" width="250" height="55"/></a> <a href="https://trendshift.io/repositories/160234?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-160234" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/160234/monthly?language=Kotlin" alt="EchoMusicApp%2FEcho-Music | Trendshift" width="250" height="55"/></a>
 
 ---
 
 ## Screenshots
+
 
 <div align="left">
   <table style="margin: 0 auto; border-collapse: collapse;">
@@ -86,6 +92,7 @@ Echo Music delivers a seamless, premium listening experience by leveraging YouTu
 
 ## Features
 
+
 ### What's New
 
 > **Music DNA (New!)** — Instantly uncover the backstory of any track. Echo Music queries Genius for deep track annotations, and intelligently falls back to Wikipedia API extracts for regional or obscure tracks where crowd-sourced meanings are missing.
@@ -105,6 +112,23 @@ Echo Music delivers a seamless, premium listening experience by leveraging YouTu
 - **Offline Mode** — Download tracks, albums, and playlists via a dedicated download manager.
 - **Crossfade** — Smooth transitions between tracks.
 - **Canvas Animations** — Visual animations while playing music.
+- **Gapless Playback** — Turn crossfade off for gapless albums, with next-song preloading for stall-free transitions.
+- **Android Auto** — Browse and play your library safely from your car display, with voice search support.
+- **Google Cast** — Cast playback to TVs and speakers with a built-in device picker.
+- **Local Media** — Play audio files already on your device alongside your streaming library.
+- **Sleep Timer** — Fall asleep to your music and let playback stop on its own.
+- **Skip Silence & Audio Normalization** — Skip silent intros/outros and keep volume consistent across tracks.
+- **SponsorBlock** — Automatically skip non-music segments in video-sourced tracks.
+
+</details>
+
+<details>
+<summary><b>Audio Lab</b></summary>
+<br>
+
+- **Equalizer & AutoEq** — Tune your sound with saved EQ profiles and AutoEq headphone correction profiles.
+- **Spatial Audio** — 8D spatial reverb, stereo widening, crossfeed, bass boost and virtualizer effects.
+- **USB DAC & Bit-Perfect Output** — Bit-perfect pass-through to USB DACs for audiophile listening.
 
 </details>
 
@@ -126,6 +150,7 @@ Echo Music delivers a seamless, premium listening experience by leveraging YouTu
 - **Multiple Lyric Animations** — Choose from various lyric display styles.
 - **Word-by-Word Lyrics** — Precise per-word synchronization.
 - **Lyrics+** — New lyrics provider for improved accuracy and coverage.
+- **Multiple Lyrics Providers** — LRCLIB, BetterLyrics, KuGou, Paxsenix, YouLyPlus, Unison and SimpMusic lyrics, with romanization for non-Latin scripts.
 - **AI Translation** — Built-in Google Translate integration for lyrics in any language.
 
   For AI lyrics translation, select **API Route** in the AI settings, enter your [API key](https://www.api-route.com/api-keys), and choose a model available to that key. The preset uses `https://global.api-route.com/v1/chat/completions` with `claude-fable-5-1`; you can enter another exact model ID from the authenticated `/v1/models` catalog using the custom model option. Model availability depends on your key's group and permissions. See the [quickstart](https://www.api-route.com/docs/quickstart).
@@ -140,6 +165,23 @@ Echo Music delivers a seamless, premium listening experience by leveraging YouTu
 
 - **Music Sharing via Odesli** — Share songs as Song.link for cross-platform listening.
 - **Set as Ringtone** — Directly set any song as your device ringtone.
+- **Last.fm & ListenBrainz Scrobbling** — Automatically scrobble your listening history, with now-playing and like sync.
+- **Discord Rich Presence** — Show what you're listening to on your Discord profile.
+- **Listen Together** — Host or join synced group listening sessions with invite links.
+- **Spotify Import** — Import your Spotify playlists directly into Echo Music.
+- **Backup, Restore & Playlist Import** — Back up your library and import playlists from M3U and CSV files.
+
+</details>
+
+<details>
+<summary><b>Library & Personalization</b></summary>
+<br>
+
+- **Listening Stats & Wrapped** — On-device listening statistics and a shareable Wrapped recap of your year in music.
+- **Home-Screen Widgets** — Multiple widget designs with live playback controls, including vinyl and turntable styles.
+- **Blocked Artists** — Hide artists you never want to hear from recommendations and browsing.
+- **Ambient Mode & MusicFlow** — Immersive ambient visuals and a flowing, queue-driven listening experience.
+- **Quick Settings Recognition** — Identify songs around you straight from the Quick Settings tile.
 
 </details>
 
@@ -170,6 +212,7 @@ Echo Music delivers a seamless, premium listening experience by leveraging YouTu
 
 ## Echo Connect (Cross-Device Sync & Handoff)
 
+
 **Echo Connect** links **Echo Music (Android)** with **[Echo Music Desktop](https://github.com/EchoMusicApp/Desktop)** over your local Wi-Fi network — with zero cloud servers.
 
 ### Key Capabilities
@@ -185,6 +228,7 @@ Echo Music delivers a seamless, premium listening experience by leveraging YouTu
 ---
 
 ## 320 kbps Audio Extension
+
 
 Want to experience crystal-clear, high-bitrate **320 kbps** audio in Echo Music?
 
@@ -215,6 +259,7 @@ Visit the official repository to get started:
 ---
 
 ## Lossless Audio Extension
+
 
 Want to experience studio-master **Lossless (FLAC / ALAC)** and **Hi-Res Audio** (up to 24-bit / 192 kHz) directly in Echo Music?
 
@@ -253,6 +298,7 @@ Visit the official repository to get started:
 ---
 
 ## Installation & Setup
+
 
 ### Android Installation
 
@@ -293,9 +339,19 @@ Download the latest pre-compiled APK from the [Releases Page](https://github.com
 
 ---
 
+## Community
+
+
+**Discord**: [Join the Echo Music Discord server](https://discord.gg/Xt5hgsJJuA)
+
+---
+
 ## Support the Project
 
+
 If Echo Music has been useful to you, consider supporting its development.
+
+[![Sponsor](https://readme.cash/i/qx6lmx2nwz.svg)](https://readme.cash/c/qx6lmx2nwz)
 
 <div align="left">
   <table style="margin: 0 auto; border-collapse: collapse; border: none;">
@@ -331,6 +387,7 @@ If Echo Music has been useful to you, consider supporting its development.
 
 ## Contributors
 
+
 Without the support of this incredible open-source community, none of this would be possible. Thank you to everyone who has contributed to Echo Music!
 
 <!-- readme: contributors -start -->
@@ -343,10 +400,10 @@ Without the support of this incredible open-source community, none of this would
 </table>
 <!-- readme: contributors -end -->
 
-
 ---
 
 ## Special Thanks
+
 
 Echo Music stands on the shoulders of several excellent open-source projects. Sincere thanks to:
 
@@ -359,10 +416,24 @@ Echo Music stands on the shoulders of several excellent open-source projects. Si
 | **[SimpMusic](https://github.com/maxrave-dev/SimpMusic)**                                                                 | Lyrics implementation reference                     |
 | **[Music Recognizer](https://github.com/aleksey-saenko/MusicRecognizer)**                                                 | Audio recognition (Echo Find)                       |
 | **[BravePipe](https://github.com/bravepipeproject/BravePipe)**                                                            | Decryption handling and backup playback engine      |
+| **[YumaPlayer](https://github.com/MuwMx/YumaPlayer)**                                                                     | Mix (Beta): blend styles and effects, underwater hand-over, equalizer |
+| **[ClubCraft](https://github.com/beneaze/ClubCraft)**                                                                     | Mix (Beta): song structure and placement of the club blend |
+| **[automix-engine](https://github.com/VertexSelection/automix-engine)**                                                   | Mix (Beta): where the next song takes over |
+| **[Mixxx](https://github.com/mixxxdj/mixxx)**                                                                             | Mix (Beta): design of the three-band DJ equalizer |
+| **[Beat This!](https://github.com/CPJKU/beat_this)**                                                                      | Mix (Beta): beat and bar detection |
+| **[Silero VAD](https://github.com/snakers4/silero-vad)**                                                                  | Mix (Beta): voice detection |
+
+---
+
+## Powered by
+
+
+[![Greptile: The War on Bugs](https://www.greptile.com/badge.svg)](https://www.greptile.com/?utm_source=oss_badge&utm_medium=readme&utm_campaign=greptile_for_open_source)
 
 ---
 
 ## Legal Disclaimer & Terms of Use
+
 
 ### 1. 100% Free, Open-Source & Strictly Non-Commercial
 

@@ -12,6 +12,7 @@ import com.music.innertube.YouTube
 import com.music.innertube.models.filterExplicit
 import com.music.innertube.models.filterVideoSongs
 import com.music.innertube.models.filterYoutubeShorts
+import com.music.innertube.pages.SearchRanking
 import com.music.innertube.pages.SearchSummaryPage
 import com.music.innertube.pages.SearchSummary
 import com.music.innertube.models.YTItem
@@ -53,6 +54,10 @@ constructor(
     }
   val filter = MutableStateFlow<YouTube.SearchFilter?>(null)
   var summaryPage by mutableStateOf<SearchSummaryPage?>(null)
+  /** The page shown is only what was suggested while typing, the results are still coming. */
+  var summaryLoading by mutableStateOf(false)
+  /** Whether [summaryPage] holds the results: after a failure, coming back to All asks again. */
+  private var summaryComplete = false
   val viewStateMap = mutableStateMapOf<String, ItemsPage?>()
   private val isCapuchinerasSearch = query == CAPUCHINERAS_SEARCH_TOKEN
   private val searchQueries =
@@ -62,7 +67,7 @@ constructor(
     viewModelScope.launch {
       filter.collect { filter ->
         if (filter == null) {
-          if (summaryPage == null) {
+          if (!summaryComplete) {
             val hideExplicit = context.dataStore.get(HideExplicitKey, false)
             val hideVideoSongs = context.dataStore.get(HideVideoSongsKey, false)
             val hideYoutubeShorts = context.dataStore.get(HideYoutubeShortsKey, false)

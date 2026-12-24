@@ -77,7 +77,7 @@ import kotlin.math.roundToInt
 
 /**
  * Compact circular "Mix (Beta)" action button designed to sit inline with Save and Play on
- * playlist and album headers, matching Echo Music's 48dp circular action buttons.
+ * playlist and album headers, matching DJ Capuchino Music's 48dp circular action buttons.
  */
 @Composable
 fun MixPlayButton(modifier: Modifier = Modifier, onPlay: () -> Unit) {
@@ -93,6 +93,7 @@ fun MixPlayButton(modifier: Modifier = Modifier, onPlay: () -> Unit) {
 
   Surface(
     onClick = { asking = true },
+    enabled = mixAllowed(),
     shape = CircleShape,
     color = if (isNothing) tokens.surface1 else MaterialTheme.colorScheme.surfaceVariant,
     border = if (isNothing) BorderStroke(1.dp, tokens.border) else null,
@@ -120,7 +121,7 @@ fun MixPlayButton(modifier: Modifier = Modifier, onPlay: () -> Unit) {
 }
 
 /**
- * Styled Mix (Beta) confirmation popup matching Echo Music's Material 3 / Nothing aesthetics.
+ * Styled Mix (Beta) confirmation popup matching DJ Capuchino Music's Material 3 / Nothing aesthetics.
  */
 @Composable
 private fun MixStartDialog(onDismiss: () -> Unit, onStart: (pickBest: Boolean) -> Unit) {
@@ -312,7 +313,17 @@ private fun MixBetaBadge(modifier: Modifier = Modifier) {
   }
 }
 
-/** The mix switches for the queue playing now, styled as an Echo Music card in the queue sheet. */
+/**
+ * Not for a Listen Together guest, also when the host lets guests control the music: that is the
+ * host's player, while a mix here would put this phone out of step with it.
+ */
+@Composable
+private fun mixAllowed(): Boolean {
+  val role = echo.music.iad1tya.LocalListenTogetherManager.current?.role?.collectAsState()?.value
+  return role != echo.music.iad1tya.listentogether.RoomRole.GUEST
+}
+
+/** The mix switches for the queue playing now, styled as an DJ Capuchino Music card in the queue sheet. */
 @Composable
 fun MixQueueSwitches(modifier: Modifier = Modifier) {
   val playerConnection = LocalPlayerConnection.current ?: return
@@ -320,6 +331,8 @@ fun MixQueueSwitches(modifier: Modifier = Modifier) {
   val pickBest by playerConnection.service.mixPickBest.collectAsState()
   val analysis by playerConnection.analysisProgress.collectAsState()
   var confirming by remember { mutableStateOf(false) }
+  // A Listen Together guest follows the host's queue: a mix would reorder and time its own.
+  val allowed = mixAllowed()
 
   val isNothing = MaterialTheme.isNothingTheme
   val tokens = MaterialTheme.nothing
@@ -385,6 +398,7 @@ fun MixQueueSwitches(modifier: Modifier = Modifier) {
         Spacer(Modifier.width(8.dp))
         EchoSwitch(
           checked = on,
+          enabled = allowed,
           onCheckedChange = { wanted ->
             if (wanted) confirming = true else playerConnection.service.setMixForCurrentQueue(false)
           },
@@ -445,6 +459,7 @@ fun MixQueueSwitches(modifier: Modifier = Modifier) {
             Spacer(Modifier.width(8.dp))
             EchoSwitch(
               checked = pickBest,
+              enabled = allowed,
               onCheckedChange = { playerConnection.service.setPickBestForCurrentQueue(it) },
               thumbContent = {
                 Icon(
@@ -594,7 +609,7 @@ fun rememberMixPulse(active: Boolean, bpm: Float?): androidx.compose.runtime.Sta
 }
 
 /**
- * Mix status tag on the music page, styled to match Echo Music's audio codec badge.
+ * Mix status tag on the music page, styled to match DJ Capuchino Music's audio codec badge.
  */
 @Composable
 fun MixStatusPill(
