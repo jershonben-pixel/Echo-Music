@@ -359,6 +359,7 @@ fun BottomSheetPlayer(
     } == true
   val isLocalMedia = mediaMetadata?.id?.isLocalMediaId() == true
 
+    val isNothing = MaterialTheme.isNothingTheme
   val nothingTokens = MaterialTheme.nothing
   val isCyberpunk = MaterialTheme.isCyberpunkTheme
   val cyberTokens = MaterialTheme.cyberpunk
