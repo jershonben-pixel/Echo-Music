@@ -41,17 +41,17 @@ object DjPrefs {
 
 class DjVoice(context: Context) {
  private var ready = false
- private var pending: String? = null
- private val tts = TextToSpeech(context.applicationContext) { s -> if (s == TextToSpeech.SUCCESS) { ready = true; pending?.let { speakNow(it) }; pending = null } }
- private fun speakNow(text: String) {
+ private var pending: String? = null; private var pendingNormalMale: Boolean = false
+ private val tts = TextToSpeech(context.applicationContext) { s -> if (s == TextToSpeech.SUCCESS) { ready = true; pending?.let { val p = it; val n = pendingNormalMale; pending = null; speakNow(p, n) } } }
+ private fun speakNow(text: String, normalMale: Boolean = false) {
   val mx = Locale("es", "MX")
   val r = tts.setLanguage(mx)
   if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) tts.setLanguage(Locale("es"))
-  tts.setPitch(0.55f); tts.setSpeechRate(0.78f)
+  if (normalMale) selectSpanishMaleVoice(); tts.setPitch(if (normalMale) 1.0f else 0.55f); tts.setSpeechRate(if (normalMale) 1.0f else 0.78f)
   tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "dj_capuchino")
  }
- fun speak(text: String) { if (ready) speakNow(text) else pending = text }
- fun stop() { pending = null; runCatching { tts.stop() } }
+ fun speak(text: String) { if (ready) speakNow(text) else { pending = text; pendingNormalMale = false } }; fun speakInfo(text: String) { if (ready) speakNow(text, true) else { pending = text; pendingNormalMale = true } }
+ private fun selectSpanishMaleVoice() { runCatching { val spanish = tts.voices.orEmpty().filter { it.locale?.language.equals("es", ignoreCase = true) }; val male = spanish.firstOrNull { v -> val n = (v.name + " " + v.features.joinToString(" ")).lowercase(Locale.ROOT); !n.contains("female") && !n.contains("woman") && !n.contains("mujer") && !n.contains("femenin") && listOf("male", "man", "hombre", "masculin").any { n.contains(it) } }; if (male != null) tts.voice = male } }; fun stop() { pending = null; runCatching { tts.stop() } }
  fun shutdown() { runCatching { tts.stop(); tts.shutdown() } }
 }
 
@@ -159,7 +159,7 @@ fun djFlagColors(code: String?): List<Color> = when (code?.uppercase()) {
       if (!country.isNullOrBlank()) { append("Su país es "); append(country); append(". ") }
       if (!bio.isNullOrBlank()) append(bio) else append("Todavía no tengo una biografía corta de este artista.")
      }
-     voice.speak(text); speaking = true
+     voice.speakInfo(text); speaking = true
     }
    }
   }
