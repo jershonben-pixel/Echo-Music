@@ -9703,7 +9703,6 @@ scope.launch { database.likedSongs(echo.music.iad1tya.constants.SongSortType.CRE
 
       updateListenBrainz(title, artistNames, releaseName, durationMs, isFinished = false)
     }
-  }
     companion object {
     /** Android Auto controllers (systemui is left out: on phones it is always connected). */
     private val AUTOMOTIVE_PACKAGES =
