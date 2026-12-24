@@ -864,127 +864,9 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
     val lastVerdictLevel: Int = VERDICT_SMOOTH,
   ) {
     companion object {
-        const val ROOT = "root"
-        const val SONG = "song"
-        const val ARTIST = "artist"
-        const val ALBUM = "album"
-        const val PLAYLIST = "playlist"
-        const val YOUTUBE_PLAYLIST = "youtube_playlist"
-        const val YOUTUBE_ARTIST = "youtube_artist"
-        const val HOME = "home"
-        const val HOME_SECTION = "home_section"
-        const val LIBRARY = "library"
-        const val HISTORY = "history"
-        const val PODCAST = "podcast"
-        const val SEARCH = "search"
-        const val SHUFFLE_ACTION = "__shuffle__"
-        const val CHUNK_LENGTH = 512 * 1024L
       const val VERDICT_BEAT_MATCH = 0
       const val VERDICT_SMOOTH = 1
       const val VERDICT_FALLBACK = 2
-    /** Android Auto controllers (systemui is left out: on phones it is always connected). */
-    private val AUTOMOTIVE_PACKAGES =
-      setOf("com.google.android.projection.gearhead", "com.google.android.gms.car")
-
-    /** Songs left in a page-less queue at which related songs are appended. */
-    /** Throughput from which an addon's lossless stream is used (FLAC averages ~1 Mbit/s). */
-    /** Below this, "Auto" takes YouTube's low quality. */
-    /** How long lossless pauses after playback stalled on it. */
-    /** How long a song whose addon stream failed plays from YouTube. */
-    /** 429/503 retries for one song before it counts as failed, and the base backoff. */
-    /** While the host paces us, prefetching stays off and playback waits instead of re-fetching. */
-    /**
-     * How much of an upcoming lossless file is pulled ahead. A four-minute FLAC is ~40 MB, so
-     * caching whole files for several upcoming songs was what got the host to answer 429; 8 MB is
-     * roughly a minute of audio, enough for an instant start.
-     */
-    /** Waiting for data this soon after a seek or a track change is not a stall. */
-    /** The mix engine starts decoding the next song this long before the blend. */
-    /**
-   * How long before the blend the preparation starts: fetching the next song's first megabytes and
-   * decoding both songs' windows to line the beats up takes seconds (measured ~25 s on the phone).
-   * With 25 s of lead the blend was armed too late and skipped every time. The whole render (both
-   * decodes, Beat This! on both, up to five checked tries) took 20-67 s on the phone, and with 70 s
-   * two blends in an evening were still rendering when they came ("could not be rendered").
-   */
-  /** The render stops refining this long before the blend and keeps its best try. */
-  /**
-   * After the render the look-ahead may run again while the blend is further than this: one
-   * analysis takes 30-60 s on the phone, and none may still be running in the blend.
-   */
-  /** The fade when a mix could not be rendered: long, not the quick crossfade at the very end. */
-  /** The fade at the end of a song that could not be planned: nothing is known about its voices. */
-  /** With less than this before the blend, lining the beats up is skipped (it takes seconds). */
-
-  /** Without its beats lined up, a blend longer than this drifts: it is not run (a short one holds). */
-    /** Beats after the blend over which the engine brings the next song back to its own tempo. */
-    /** A song whose analysis failed (no tempo stored) is tried again after this. */
-    /** Resolution of the stream the analysis reads: a resolution that hangs must not freeze it. */
-    /** The head of the next song fetched for a blend the prefetcher had not reached yet. */
-    /** An armed render is planned again on a new analysis only this far from its blend (a render takes ~20 s). */
-    /** The outgoing song fetched for its render: its blend is near its end, past what the player buffered. */
-    /** How long a blend waits for those bytes before falling back to a plain transition. */
-    /** Decodes of a song for a render before the transition goes plain. */
-    /** How much of a song is fetched for its analysis when it is not downloaded (network). */
-    /** A downloaded song is read from the phone: its whole file, whatever its size. */
-    /** How long a Mix press waits for its queue to start. */
-    /** Blend progress from which the screen shows the next song. */
-    /** Room after the blend (the tempo ramp, the player taking over) before the outgoing song ends. */
-    /**
-   * Room the blend keeps before the outgoing stream ends. Enough for a stream that proves a little
-   * shorter than the length the player reports: with less, the song ended inside the blend, the
-   * player jumped to the next one from its start and the mixer gave up ("mix dropped").
-   */
-    /** Beat-matched blends between the two players (off: filtered blends only). */
-    /** How many of the next songs "Pick the best next song" chooses from. */
-    /** How much of the queue "pick the best next song" looks at: all of a normal one, up to this. */
-    /** Times per song the next song may be chosen again as the analysis lands. */
-    /** A death this soon after a track call is taken for a crash inside Beat This!, not the system. */
-    /** Deaths inside the model after which it is left off (it would kill the app every time). */
-    /**
-     * How far before the blend point the engine must still be to arm: less and the decoder's start
-     * lands past it, which left the engine no hand-over to ask for and started the next song at 0:00.
-     */
-    /** How long the song a mix showed may stay up while the player catches up with it. */
-
-    /**
-     * Cached YouTube bytes are stale when they were stored at another quality tier. Bytes cached
-     * before the tier was recorded (null) are kept, as their quality is unknown.
-     */
-    internal fun isYoutubeCacheStale(recordedTier: String?, wantedTier: String): Boolean =
-      recordedTier != null && recordedTier != wantedTier
-    /** A saved episode position is applied only while the episode is still at its start. */
-
-    private val YOUTUBE_VIDEO_ID = Regex("[A-Za-z0-9_-]{11}")
-
-    /** Upcoming queue items whose covers are kept ready for the car. */
-
-
-    // Wide enough for AGGRESSIVE preset (+700mB) stacked on top of positive
-    // loudness-normalization gain, without letting the two combine into distortion.
-
-    /** Fixed side-channel boost applied when the spatial-audio toggle is on. */
-
-
-    @Volatile
-    var isRunning = false
-      private set
-
-    /** The running service, held weakly so the companion can't leak it. */
-    @Volatile private var instanceRef: java.lang.ref.WeakReference<MusicService>? = null
-
-    /**
-     * True when a media button can actually start playback: the service is running and has a
-     * queue. Otherwise Media3 would start the service in the foreground and wait for playback
-     * resumption, which Echo deliberately never provides outside Android Auto, so no notification
-     * appears and Android raises an ANR ("did not then call Service.startForeground()").
-     * Must be called on the main thread (the player is main-looper bound).
-     */
-    fun canHandleMediaButton(): Boolean {
-      if (!isRunning) return false
-      val service = instanceRef?.get() ?: return false
-      return runCatching { service.player.mediaItemCount > 0 }.getOrDefault(false)
-    }
     }
   }
 
@@ -9890,5 +9772,125 @@ scope.launch { database.likedSongs(echo.music.iad1tya.constants.SongSortType.CRE
           ?: 0L
 
       updateListenBrainz(title, artistNames, releaseName, durationMs, isFinished = false)
+    }
+    companion object {
+        const val ROOT = "root"
+        const val SONG = "song"
+        const val ARTIST = "artist"
+        const val ALBUM = "album"
+        const val PLAYLIST = "playlist"
+        const val YOUTUBE_PLAYLIST = "youtube_playlist"
+        const val YOUTUBE_ARTIST = "youtube_artist"
+        const val HOME = "home"
+        const val HOME_SECTION = "home_section"
+        const val LIBRARY = "library"
+        const val HISTORY = "history"
+        const val PODCAST = "podcast"
+        const val SEARCH = "search"
+        const val SHUFFLE_ACTION = "__shuffle__"
+        const val CHUNK_LENGTH = 512 * 1024L
+    /** Android Auto controllers (systemui is left out: on phones it is always connected). */
+    private val AUTOMOTIVE_PACKAGES =
+      setOf("com.google.android.projection.gearhead", "com.google.android.gms.car")
+
+    /** Songs left in a page-less queue at which related songs are appended. */
+    /** Throughput from which an addon's lossless stream is used (FLAC averages ~1 Mbit/s). */
+    /** Below this, "Auto" takes YouTube's low quality. */
+    /** How long lossless pauses after playback stalled on it. */
+    /** How long a song whose addon stream failed plays from YouTube. */
+    /** 429/503 retries for one song before it counts as failed, and the base backoff. */
+    /** While the host paces us, prefetching stays off and playback waits instead of re-fetching. */
+    /**
+     * How much of an upcoming lossless file is pulled ahead. A four-minute FLAC is ~40 MB, so
+     * caching whole files for several upcoming songs was what got the host to answer 429; 8 MB is
+     * roughly a minute of audio, enough for an instant start.
+     */
+    /** Waiting for data this soon after a seek or a track change is not a stall. */
+    /** The mix engine starts decoding the next song this long before the blend. */
+    /**
+   * How long before the blend the preparation starts: fetching the next song's first megabytes and
+   * decoding both songs' windows to line the beats up takes seconds (measured ~25 s on the phone).
+   * With 25 s of lead the blend was armed too late and skipped every time. The whole render (both
+   * decodes, Beat This! on both, up to five checked tries) took 20-67 s on the phone, and with 70 s
+   * two blends in an evening were still rendering when they came ("could not be rendered").
+   */
+  /** The render stops refining this long before the blend and keeps its best try. */
+  /**
+   * After the render the look-ahead may run again while the blend is further than this: one
+   * analysis takes 30-60 s on the phone, and none may still be running in the blend.
+   */
+  /** The fade when a mix could not be rendered: long, not the quick crossfade at the very end. */
+  /** The fade at the end of a song that could not be planned: nothing is known about its voices. */
+  /** With less than this before the blend, lining the beats up is skipped (it takes seconds). */
+
+  /** Without its beats lined up, a blend longer than this drifts: it is not run (a short one holds). */
+    /** Beats after the blend over which the engine brings the next song back to its own tempo. */
+    /** A song whose analysis failed (no tempo stored) is tried again after this. */
+    /** Resolution of the stream the analysis reads: a resolution that hangs must not freeze it. */
+    /** The head of the next song fetched for a blend the prefetcher had not reached yet. */
+    /** An armed render is planned again on a new analysis only this far from its blend (a render takes ~20 s). */
+    /** The outgoing song fetched for its render: its blend is near its end, past what the player buffered. */
+    /** How long a blend waits for those bytes before falling back to a plain transition. */
+    /** Decodes of a song for a render before the transition goes plain. */
+    /** How much of a song is fetched for its analysis when it is not downloaded (network). */
+    /** A downloaded song is read from the phone: its whole file, whatever its size. */
+    /** How long a Mix press waits for its queue to start. */
+    /** Blend progress from which the screen shows the next song. */
+    /** Room after the blend (the tempo ramp, the player taking over) before the outgoing song ends. */
+    /**
+   * Room the blend keeps before the outgoing stream ends. Enough for a stream that proves a little
+   * shorter than the length the player reports: with less, the song ended inside the blend, the
+   * player jumped to the next one from its start and the mixer gave up ("mix dropped").
+   */
+    /** Beat-matched blends between the two players (off: filtered blends only). */
+    /** How many of the next songs "Pick the best next song" chooses from. */
+    /** How much of the queue "pick the best next song" looks at: all of a normal one, up to this. */
+    /** Times per song the next song may be chosen again as the analysis lands. */
+    /** A death this soon after a track call is taken for a crash inside Beat This!, not the system. */
+    /** Deaths inside the model after which it is left off (it would kill the app every time). */
+    /**
+     * How far before the blend point the engine must still be to arm: less and the decoder's start
+     * lands past it, which left the engine no hand-over to ask for and started the next song at 0:00.
+     */
+    /** How long the song a mix showed may stay up while the player catches up with it. */
+
+    /**
+     * Cached YouTube bytes are stale when they were stored at another quality tier. Bytes cached
+     * before the tier was recorded (null) are kept, as their quality is unknown.
+     */
+    internal fun isYoutubeCacheStale(recordedTier: String?, wantedTier: String): Boolean =
+      recordedTier != null && recordedTier != wantedTier
+    /** A saved episode position is applied only while the episode is still at its start. */
+
+    private val YOUTUBE_VIDEO_ID = Regex("[A-Za-z0-9_-]{11}")
+
+    /** Upcoming queue items whose covers are kept ready for the car. */
+
+
+    // Wide enough for AGGRESSIVE preset (+700mB) stacked on top of positive
+    // loudness-normalization gain, without letting the two combine into distortion.
+
+    /** Fixed side-channel boost applied when the spatial-audio toggle is on. */
+
+
+    @Volatile
+    var isRunning = false
+      private set
+
+    /** The running service, held weakly so the companion can't leak it. */
+    @Volatile private var instanceRef: java.lang.ref.WeakReference<MusicService>? = null
+
+    /**
+     * True when a media button can actually start playback: the service is running and has a
+     * queue. Otherwise Media3 would start the service in the foreground and wait for playback
+     * resumption, which Echo deliberately never provides outside Android Auto, so no notification
+     * appears and Android raises an ANR ("did not then call Service.startForeground()").
+     * Must be called on the main thread (the player is main-looper bound).
+     */
+    fun canHandleMediaButton(): Boolean {
+      if (!isRunning) return false
+      val service = instanceRef?.get() ?: return false
+      return runCatching { service.player.mediaItemCount > 0 }.getOrDefault(false)
+    }
     }
 }
