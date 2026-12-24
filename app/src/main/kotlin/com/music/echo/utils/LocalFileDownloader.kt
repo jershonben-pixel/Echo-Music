@@ -88,6 +88,9 @@ object LocalFileDownloader {
           withContext(Dispatchers.Main) {
             Toast.makeText(context, context.getString(R.string.download_failed_2, response.code), Toast.LENGTH_SHORT).show()
           }
+          notificationManager.cancel(notificationId)
+          return@withContext
+        }
 
         response.body?.let { body ->
           val contentLength = body.contentLength()

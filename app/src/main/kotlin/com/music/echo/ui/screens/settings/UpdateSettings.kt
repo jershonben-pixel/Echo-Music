@@ -25,8 +25,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -78,13 +76,7 @@ fun UpdateSettings(
   val isUpdateAvailable = getUpdateAvailableState(context) && autoUpdateEnabled
   var apkCount by remember { mutableStateOf(getDownloadedApkCount(context)) }
   var showInfoDialog by remember { mutableStateOf(false) }
-  var releaseNotes by remember {
-    mutableStateOf(
-      context
-        .getSharedPreferences("update_settings_cache", android.content.Context.MODE_PRIVATE)
-        .getString("latest_release_notes", null),
-    )
-  }
+  var releaseNotes by remember { mutableStateOf<String?>(null) }
 
   LaunchedEffect(Unit) {
     autoClearOldApks(context)
@@ -100,14 +92,6 @@ fun UpdateSettings(
       } catch (e: Exception) {
         e.printStackTrace()
       }
-
-    if (!fetchedNotes.isNullOrBlank()) {
-      releaseNotes = fetchedNotes
-      context
-        .getSharedPreferences("update_settings_cache", android.content.Context.MODE_PRIVATE)
-        .edit()
-        .putString("latest_release_notes", fetchedNotes)
-        .apply()
     }
   }
 
@@ -142,22 +126,8 @@ fun UpdateSettings(
         elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 0.dp),
       ) {
         Column(modifier = Modifier.fillMaxWidth().padding(20.dp)) {
-          val (imageUrls, cleanedNotes) =
-            remember(notes) { extractChangelogImages(notes) }
           val (effectiveDescription, effectiveSections) =
-            remember(cleanedNotes) { parseMarkdownToSections(cleanedNotes) }
-
-          imageUrls.forEach { imageUrl ->
-            coil3.compose.AsyncImage(
-              model = imageUrl,
-              contentDescription = null,
-              contentScale = ContentScale.FillWidth,
-              modifier =
-                Modifier.fillMaxWidth()
-                  .padding(bottom = 14.dp)
-                  .clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp)),
-            )
-          }
+            remember(notes) { parseMarkdownToSections(notes) }
 
           if (!effectiveDescription.isNullOrBlank()) {
             Text(
@@ -236,23 +206,4 @@ fun UpdateSettings(
       }
     },
   )
-}
-
-private val HTML_IMG_REGEX =
-  Regex("""<img\b[^>]*?\bsrc\s*=\s*["']([^"']+)["'][^>]*/?>""", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
-private val MD_IMG_REGEX = Regex("""!\[[^\]]*]\((https?://[^)\s]+)\)""")
-
-private fun extractChangelogImages(markdown: String): Pair<List<String>, String> {
-  val urls = mutableListOf<String>()
-  var cleaned =
-    HTML_IMG_REGEX.replace(markdown) { match ->
-      urls.add(match.groupValues[1])
-      ""
-    }
-  cleaned =
-    MD_IMG_REGEX.replace(cleaned) { match ->
-      urls.add(match.groupValues[1])
-      ""
-    }
-  return urls.distinct() to cleaned.replace(Regex("""\n{3,}"""), "\n\n").trim()
 }
