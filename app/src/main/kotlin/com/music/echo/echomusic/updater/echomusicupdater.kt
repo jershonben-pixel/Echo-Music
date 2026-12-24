@@ -382,8 +382,7 @@ fun UpdateScreen(navController: NavHostController) {
                         ContextCompat.startActivity(context, installIntent, null)
                       }
                     } else {
-                      val urlToDownload =
-                        currentStatus.apkUrl ?: GOFILE_APK_DOWNLOAD_URL
+                      val urlToDownload = currentStatus.apkUrl ?: "https://github.com/Jershonben-pixel/Echo-Music/releases/download/v${currentStatus.version}/DJ-Capuchino-Music-${currentStatus.version}.apk"
 
                       val constraints =
                         Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
@@ -604,11 +603,6 @@ fun UpdateScreen(navController: NavHostController) {
 
 const val PREFS_NAME = "settings"
 
-// DJ Capuchino: updates download the APK directly from GoFile instead of GitHub,
-// so users never receive a zip file. This is the direct download link for the
-// 1.4.10.4 APK uploaded to GoFile.
-const val GOFILE_APK_DOWNLOAD_URL =
-  "https://store10.gofile.io/download/direct/cd4487c3-3ced-4d35-ab0a-314ecfb69667"
 
 const val KEY_AUTO_UPDATE_CHECK = "auto_update_check"
 const val KEY_LAST_CHECKED_TIME = "last_checked_time"
@@ -967,12 +961,6 @@ suspend fun checkForUpdate(
             apkDownloadUrl = asset.getString("browser_download_url")
             break
           }
-        }
-
-        // DJ Capuchino: for the 1.4.10.4 update, download the APK from GoFile
-        // instead of GitHub, so it arrives as a plain APK and installs directly.
-        if (apkDownloadUrl.isNotEmpty() && targetClean == "1.4.10.4") {
-          apkDownloadUrl = GOFILE_APK_DOWNLOAD_URL
         }
 
         if (apkDownloadUrl.isNotEmpty()) {

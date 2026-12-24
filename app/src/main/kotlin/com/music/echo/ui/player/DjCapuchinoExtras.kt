@@ -40,7 +40,7 @@ object DjPrefs {
 }
 
 class DjVoice(context: Context) {
- private var ready = false; var onSpeechFinished: (() -> Unit)? = null; private var utteranceSeq = 0; private var activeUtteranceId: String? = null; private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
+ private var ready = false; var onSpeechFinished: (() -> Unit)? = null; var onSpeechStarted: (() -> Unit)? = null; private var utteranceSeq = 0; private var activeUtteranceId: String? = null; private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
  private var pending: String? = null; private var pendingNormalMale: Boolean = false
  private val tts = TextToSpeech(context.applicationContext) { s -> if (s == TextToSpeech.SUCCESS) { ready = true; pending?.let { val p = it; val n = pendingNormalMale; pending = null; speakNow(p, n) } } else { pending = null; mainHandler.post { onSpeechFinished?.invoke() } } }
  private fun speakNow(text: String, normalMale: Boolean = false) {
@@ -48,7 +48,7 @@ class DjVoice(context: Context) {
   val r = tts.setLanguage(mx)
   if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) tts.setLanguage(Locale("es"))
   if (normalMale) selectSpanishMaleVoice(); tts.setPitch(if (normalMale) 1.0f else 0.55f); tts.setSpeechRate(if (normalMale) 1.0f else 0.78f)
-  val utteranceId = "dj_capuchino_${++utteranceSeq}"; activeUtteranceId = utteranceId; tts.setOnUtteranceProgressListener(object : android.speech.tts.UtteranceProgressListener() { override fun onStart(id: String?) {} override fun onDone(id: String?) { notifySpeechFinished(id) } override fun onError(id: String?) { notifySpeechFinished(id) } override fun onError(id: String?, errorCode: Int) { notifySpeechFinished(id) } override fun onStop(id: String?, interrupted: Boolean) { notifySpeechFinished(id) } }); val speakResult = tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, utteranceId); if (speakResult == TextToSpeech.ERROR) notifySpeechFinished(utteranceId)
+  val utteranceId = "dj_capuchino_${++utteranceSeq}"; activeUtteranceId = utteranceId; tts.setOnUtteranceProgressListener(object : android.speech.tts.UtteranceProgressListener() { override fun onStart(id: String?) { if (id == activeUtteranceId) mainHandler.post { onSpeechStarted?.invoke() } } override fun onDone(id: String?) { notifySpeechFinished(id) } override fun onError(id: String?) { notifySpeechFinished(id) } override fun onError(id: String?, errorCode: Int) { notifySpeechFinished(id) } override fun onStop(id: String?, interrupted: Boolean) { notifySpeechFinished(id) } }); val speakResult = tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, utteranceId); if (speakResult == TextToSpeech.ERROR) notifySpeechFinished(utteranceId)
  }
  fun speak(text: String) { if (ready) speakNow(text) else { pending = text; pendingNormalMale = false } }; fun speakInfo(text: String) { if (ready) speakNow(text, true) else { pending = text; pendingNormalMale = true } }
  private fun selectSpanishMaleVoice() { runCatching { val spanish = tts.voices.orEmpty().filter { it.locale?.language.equals("es", ignoreCase = true) }; val male = spanish.firstOrNull { v -> val n = (v.name + " " + v.features.joinToString(" ")).lowercase(Locale.ROOT); !n.contains("female") && !n.contains("woman") && !n.contains("mujer") && !n.contains("femenin") && listOf("male", "man", "hombre", "masculin").any { n.contains(it) } }; if (male != null) tts.voice = male } }; fun stop() { pending = null; activeUtteranceId = null; runCatching { tts.stop() }; onSpeechFinished?.invoke() }
@@ -143,7 +143,34 @@ fun djFlagColors(code: String?): List<Color> = when (code?.uppercase()) {
  var party by remember { androidx.compose.runtime.mutableStateOf(DjPrefs.get(ctx, DjPrefs.PARTY, false)) }
  var speaking by remember { androidx.compose.runtime.mutableStateOf(false) }
  val voice = rememberDjVoice()
- voice.onSpeechFinished = { speaking = false }; androidx.compose.foundation.layout.Box(modifier) {
+ var infoDucking by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    voice.onSpeechStarted = { infoDucking = true }
+    voice.onSpeechFinished = { speaking = false; infoDucking = false }
+    // Ducking: mientras la voz da la información, la canción queda de fondo al 20%.
+    val playerConnection = echo.music.iad1tya.LocalPlayerConnection.current
+    var volumeBeforeInfo by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<Float?>(null) }
+    androidx.compose.runtime.LaunchedEffect(infoDucking, playerConnection) {
+        val player = playerConnection?.player ?: return@LaunchedEffect
+        if (infoDucking) {
+            if (volumeBeforeInfo == null) {
+                val normalVolume = player.volume
+                volumeBeforeInfo = normalVolume
+                player.volume = normalVolume * 0.2f
+            }
+        } else {
+            volumeBeforeInfo?.let { player.volume = it }
+            volumeBeforeInfo = null
+        }
+    }
+    androidx.compose.runtime.DisposableEffect(playerConnection) {
+        onDispose {
+            val player = playerConnection?.player
+            val normalVolume = volumeBeforeInfo
+            if (player != null && normalVolume != null) player.volume = normalVolume
+            voice.stop()
+        }
+    }
+    androidx.compose.foundation.layout.Box(modifier) {
   SpaceBrickGraphInner(isPlaying = isPlaying, positionMs = positionMs, modifier = Modifier, countryCode = countryCode, flagEmoji = flagEmoji)
   if (party) DjPartyLights(countryCode, isPlaying)
   DjFlagConfetti(flagEmoji, isPlaying)
