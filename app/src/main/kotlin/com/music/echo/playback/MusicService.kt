@@ -262,9 +262,6 @@ import timber.log.Timber
 private const val INSTANT_SILENCE_SKIP_STEP_MS = 15_000L
 private const val INSTANT_SILENCE_SKIP_SETTLE_MS = 350L
 
-@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
-@androidx.annotation.OptIn(UnstableApi::class)
-@AndroidEntryPoint
 private const val QUEUE_EXTEND_THRESHOLD = 3
 private const val SKIP_FADE_OUT_MS = 250L
 private const val SKIP_FADE_IN_MS = 500L
@@ -335,6 +332,9 @@ private const val MIN_GAIN_MB = -1500
 private const val SPATIAL_AUDIO_WIDTH = 1.4f
 private const val TAG = "MusicService"
 
+@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
+@androidx.annotation.OptIn(UnstableApi::class)
+@AndroidEntryPoint
 class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListener.Callback {
   @Inject lateinit var database: MusicDatabase
   @Inject lateinit var downloadUtil: DownloadUtil
