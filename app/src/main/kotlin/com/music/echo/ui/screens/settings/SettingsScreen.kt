@@ -482,6 +482,7 @@ fun SettingsScreen(
     }
 
     echo.music.iad1tya.ui.player.DjGreetingSetting()
+                    echo.music.iad1tya.ui.player.DjOpinionesSetting()
     TextField(
       value = searchQuery,
       onValueChange = { searchQuery = it },

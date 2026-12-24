@@ -228,3 +228,51 @@ private object DjGreetingState { var greeted = false }
   androidx.compose.material3.Switch(checked = enabled, onCheckedChange = { enabled = it; DjPrefs.set(ctx, DjPrefs.GREETING, it) })
  }
 }
+
+@Composable fun DjOpinionesSetting() {
+    val ctx = LocalContext.current
+    var showDialog by remember { androidx.compose.runtime.mutableStateOf(false) }
+    var opinion by remember { androidx.compose.runtime.mutableStateOf("") }
+    var savedCount by remember { androidx.compose.runtime.mutableStateOf(0) }
+    fun prefs() = ctx.getSharedPreferences("dj_capuchino_opiniones", android.content.Context.MODE_PRIVATE)
+    androidx.compose.runtime.LaunchedEffect(Unit) { savedCount = prefs().getStringSet("opiniones", emptySet())?.size ?: 0 }
+    androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+        androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
+            Text("💬 Opiniones", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Text(if (savedCount > 0) "Cuéntanos qué te gusta o qué mejorar. Guardadas en la app: $savedCount" else "Cuéntanos qué te gusta o qué mejorar", fontSize = 13.sp)
+        }
+        androidx.compose.material3.Button(onClick = { showDialog = true }) { Text("Opiniones") }
+    }
+    if (showDialog) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showDialog = false },
+            title = { Text("Opiniones") },
+            text = {
+                androidx.compose.foundation.layout.Column {
+                    Text("Escribe tu opinión sobre DJ Capuchino Music. Al enviarla se guardará en la app y se abrirá tu correo para mandarla.")
+                    androidx.compose.foundation.layout.Spacer(Modifier.padding(6.dp))
+                    androidx.compose.material3.OutlinedTextField(value = opinion, onValueChange = { opinion = it }, placeholder = { Text("Escribe tu opinión…") }, minLines = 4, modifier = Modifier.fillMaxWidth())
+                }
+            },
+            confirmButton = {
+                androidx.compose.material3.Button(enabled = opinion.isNotBlank(), onClick = {
+                    val text = opinion.trim()
+                    val stamp = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.getDefault()).format(java.util.Date())
+                    val all = (prefs().getStringSet("opiniones", emptySet()) ?: emptySet()).toMutableSet()
+                    all.add("$stamp\n$text")
+                    prefs().edit().putStringSet("opiniones", all).putString("ultima_opinion", text).apply()
+                    savedCount = all.size
+                    val intent = android.content.Intent(android.content.Intent.ACTION_SENDTO).apply {
+                        data = android.net.Uri.parse("mailto:jershonben@gmail.com")
+                        putExtra(android.content.Intent.EXTRA_EMAIL, arrayOf("jershonben@gmail.com"))
+                        putExtra(android.content.Intent.EXTRA_SUBJECT, "Opinión DJ Capuchino Music")
+                        putExtra(android.content.Intent.EXTRA_TEXT, text)
+                    }
+                    try { ctx.startActivity(intent) } catch (e: Exception) { android.widget.Toast.makeText(ctx, "Opinión guardada en la app. No se encontró una app de correo.", android.widget.Toast.LENGTH_LONG).show() }
+                    opinion = ""; showDialog = false
+                }) { Text("Enviar") }
+            },
+            dismissButton = { androidx.compose.material3.TextButton(onClick = { showDialog = false }) { Text("Cancelar") } }
+        )
+    }
+}
