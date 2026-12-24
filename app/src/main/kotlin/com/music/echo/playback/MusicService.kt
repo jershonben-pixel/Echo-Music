@@ -9969,11 +9969,8 @@ scope.launch { database.likedSongs(echo.music.iad1tya.constants.SongSortType.CRE
      * Cached YouTube bytes are stale when they were stored at another quality tier. Bytes cached
      * before the tier was recorded (null) are kept, as their quality is unknown.
      */
-    internal fun isYoutubeCacheStale(recordedTier: String?, wantedTier: String): Boolean =
-      recordedTier != null && recordedTier != wantedTier
     /** A saved episode position is applied only while the episode is still at its start. */
 
-    private val YOUTUBE_VIDEO_ID = Regex("[A-Za-z0-9_-]{11}")
 
     /** Upcoming queue items whose covers are kept ready for the car. */
 
