@@ -4289,6 +4289,7 @@ fun PlayerTopPill(
     )
 
   val tokens = MaterialTheme.nothing
+    val isNothing = MaterialTheme.isNothingTheme
   val isCyberpunk = MaterialTheme.isCyberpunkTheme
   val cyber = MaterialTheme.cyberpunk
   val pillContainerColor =
