@@ -9174,7 +9174,6 @@ scope.launch { database.likedSongs(echo.music.iad1tya.constants.SongSortType.CRE
   companion object {
     /** Android Auto controllers (systemui is left out: on phones it is always connected). */
     private val AUTOMOTIVE_PACKAGES =
-      setOf("com.google.android.projection.gearhead", "com.google.android.gms.car")
 
     /** Songs left in a page-less queue at which related songs are appended. */
     private const val QUEUE_EXTEND_THRESHOLD = 3
@@ -9902,7 +9901,6 @@ scope.launch { database.likedSongs(echo.music.iad1tya.constants.SongSortType.CRE
     }
     /** Android Auto controllers (systemui is left out: on phones it is always connected). */
 }
-      setOf("com.google.android.projection.gearhead", "com.google.android.gms.car")
 
     /** Songs left in a page-less queue at which related songs are appended. */
     /** Throughput from which an addon's lossless stream is used (FLAC averages ~1 Mbit/s). */
