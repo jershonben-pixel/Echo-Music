@@ -1,7 +1,5 @@
 package echo.music.iad1tya.playback
 
-import com.music.echo.playback.MusicService
-
 import android.content.ContentResolver
 import android.content.Context
 import android.content.pm.PackageManager
