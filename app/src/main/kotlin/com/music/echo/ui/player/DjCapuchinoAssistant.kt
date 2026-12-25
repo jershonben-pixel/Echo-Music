@@ -97,7 +97,7 @@ fun DjCapuchinoAssistantButton(
 
     fun infoText(): String {
         val meta = currentMetadata ?: return "Todavía no hay ninguna canción sonando. Dime, por ejemplo: pon una canción de Luis Miguel."
-        val bio = currentBio?.description?.replace(Regex("\\s+"), " ")?.trim().orEmpty()
+        val bio = currentBio?.biography?.replace(Regex("\\s+"), " ")?.trim().orEmpty()
         val countryCode = currentBio?.countryCode
         val country = if (!countryCode.isNullOrBlank()) Locale("", countryCode).getDisplayCountry(Locale("es", "MX")) else ""
         val base = StringBuilder("Estás escuchando ${meta.title}, de ${artistName()}.")
@@ -146,7 +146,7 @@ fun DjCapuchinoAssistantButton(
                 val code = currentBio?.countryCode
                 val country = if (!code.isNullOrBlank()) Locale("", code).getDisplayCountry(Locale("es", "MX")) else ""
                 if (country.isNotBlank()) speak("${artistName()} es de $country.")
-                else if (!currentBio?.description.isNullOrBlank()) speak("No tengo registrado el país, pero te cuento: " + currentBio!!.description!!.replace(Regex("\\s+"), " ").take(450))
+                else if (!currentBio?.biography.isNullOrBlank()) speak("No tengo registrado el país, pero te cuento: " + currentBio!!.biography!!.replace(Regex("\\s+"), " ").take(450))
                 else speak("Perdón, la app no tiene registrado el país de ${artistName()} en este momento.")
             }
             text.contains("informacion") || text.contains("biografia") || text.contains("hablame del artista") || text.contains("cuentame del artista") || text.contains("dime de la cancion") -> speak(infoText())
