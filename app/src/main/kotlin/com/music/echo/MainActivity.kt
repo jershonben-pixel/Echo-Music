@@ -13,7 +13,10 @@ import android.util.Log
 import android.view.View
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
+import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -47,6 +50,8 @@ import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -55,6 +60,8 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialogDefaults
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -1502,6 +1509,36 @@ class MainActivity : ComponentActivity() {
           LocalListenTogetherManager provides listenTogetherManager,
           LocalExpandPlayer provides expandPlayer,
         ) {
+          // Botón grande de escucha en inicio: un toque prende/apaga,
+          // sincronizado con Ajustes y la notificación.
+          var capuchinoListenOn by remember {
+            mutableStateOf(
+              VoiceListenPrefs.isEnabled(context) && VoiceListenPrefs.hasMicPermission(context),
+            )
+          }
+          LaunchedEffect(Unit) {
+            while (true) {
+              delay(1000L)
+              capuchinoListenOn =
+                VoiceListenPrefs.isEnabled(context) && VoiceListenPrefs.hasMicPermission(context)
+            }
+          }
+          val capuchinoPermissionLauncher =
+            rememberLauncherForActivityResult(
+              ActivityResultContracts.RequestMultiplePermissions(),
+            ) { result ->
+              if (result[Manifest.permission.RECORD_AUDIO] == true) {
+                VoiceListenPrefs.start(context, greet = true)
+                capuchinoListenOn = true
+              } else {
+                capuchinoListenOn = false
+                Toast.makeText(
+                  context,
+                  "Acepta el permiso de micrófono para que Capuchino te escuche.",
+                  Toast.LENGTH_LONG,
+                ).show()
+              }
+            }
           Scaffold(
             snackbarHost = { SnackbarHost(snackbarHostState) },
             topBar = {
@@ -1510,7 +1547,8 @@ class MainActivity : ComponentActivity() {
                 enter = fadeIn(animationSpec = tween(durationMillis = 300)),
                 exit = fadeOut(animationSpec = tween(durationMillis = 200)),
               ) {
-                Row {
+                Column {
+                  Row {
                   TopAppBar(
                     title = {
                       if (isNothingTheme) {
@@ -1666,6 +1704,70 @@ class MainActivity : ComponentActivity() {
                         },
                       ),
                   )
+                  }
+                  // Botón grande y claro, con texto, sin pasos escondidos.
+                  val capuchinoPulse =
+                    rememberInfiniteTransition(label = "CapuchinoListenPulse")
+                  val capuchinoAlpha by capuchinoPulse.animateFloat(
+                    initialValue = 0.55f,
+                    targetValue = 1f,
+                    animationSpec =
+                      infiniteRepeatable(
+                        animation = tween(900, easing = FastOutSlowInEasing),
+                        repeatMode = RepeatMode.Reverse,
+                      ),
+                    label = "capuchinoAlpha",
+                  )
+                  Button(
+                    onClick = {
+                      if (capuchinoListenOn) {
+                        VoiceListenPrefs.stop(context)
+                        capuchinoListenOn = false
+                        Toast.makeText(context, "Capuchino dejó de escuchar.", Toast.LENGTH_SHORT)
+                          .show()
+                      } else if (VoiceListenPrefs.hasMicPermission(context)) {
+                        VoiceListenPrefs.start(context, greet = true)
+                        capuchinoListenOn = true
+                      } else {
+                        val permissions = mutableListOf(Manifest.permission.RECORD_AUDIO)
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                          permissions.add(Manifest.permission.POST_NOTIFICATIONS)
+                        }
+                        capuchinoPermissionLauncher.launch(permissions.toTypedArray())
+                      }
+                    },
+                    modifier =
+                      Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)
+                        .height(52.dp),
+                    shape = RoundedCornerShape(26.dp),
+                    colors =
+                      ButtonDefaults.buttonColors(
+                        containerColor =
+                          if (capuchinoListenOn) {
+                            Color(0xFF00B8A9).copy(alpha = capuchinoAlpha)
+                          } else {
+                            Color(0xFF5A5A5A)
+                          },
+                        contentColor = Color.White,
+                      ),
+                  ) {
+                    Icon(
+                      painter = painterResource(R.drawable.mic),
+                      contentDescription = null,
+                      modifier = Modifier.size(24.dp),
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    Text(
+                      text =
+                        if (capuchinoListenOn) {
+                          "🎤 Capuchino escucha · Di: «Capuchino, pon música»"
+                        } else {
+                          "🎤 Prender escucha · Habla con Capuchino"
+                        },
+                      fontWeight = FontWeight.Bold,
+                      fontSize = 16.sp,
+                    )
+                  }
                 }
               }
             },

@@ -6,6 +6,8 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import android.speech.tts.TextToSpeech
+import java.util.Locale
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -212,19 +214,57 @@ fun SettingsScreen(
   var voiceStyle by remember { mutableStateOf(VoiceListenPrefs.voiceStyle(context)) }
   var showVoiceExplain by remember { mutableStateOf(false) }
   var showVoicePicker by remember { mutableStateOf(false) }
+  var voiceHasMic by remember { mutableStateOf(VoiceListenPrefs.hasMicPermission(context)) }
+  var voiceStatus by remember { mutableStateOf(VoiceListenPrefs.status(context)) }
+  var voiceLastHeard by remember { mutableStateOf(VoiceListenPrefs.lastHeard(context)) }
+  var voiceLastError by remember { mutableStateOf(VoiceListenPrefs.lastError(context)) }
   LaunchedEffect(Unit) {
     while (true) {
-      delay(2000L)
-      voiceListenOn =
-        VoiceListenPrefs.isEnabled(context) && VoiceListenPrefs.hasMicPermission(context)
+      delay(1000L)
+      voiceHasMic = VoiceListenPrefs.hasMicPermission(context)
+      voiceListenOn = VoiceListenPrefs.isEnabled(context) && voiceHasMic
       voiceStyle = VoiceListenPrefs.voiceStyle(context)
+      voiceStatus = VoiceListenPrefs.status(context)
+      voiceLastHeard = VoiceListenPrefs.lastHeard(context)
+      voiceLastError = VoiceListenPrefs.lastError(context)
+    }
+  }
+  // Prueba de voz al tocar Hombre/Mujer/Perruno en el selector.
+  var voicePreviewTts by remember { mutableStateOf<TextToSpeech?>(null) }
+  fun previewVoice(style: String) {
+    val sample = when (style) {
+      VoiceListenPrefs.VOICE_HOMBRE -> "Hola, soy Capuchino. Di: Capuchino, pon música."
+      VoiceListenPrefs.VOICE_MUJER -> "Hola, soy Capuchino. Di: Capuchino, pon música."
+      else -> "¡Guau! ¡Guau! Soy Capuchino. Di: Capuchino, pon música."
+    }
+    val pitch = when (style) {
+      VoiceListenPrefs.VOICE_HOMBRE -> 0.85f
+      VoiceListenPrefs.VOICE_MUJER -> 1.2f
+      else -> 1.65f
+    }
+    val existing = voicePreviewTts
+    if (existing != null) {
+      existing.setLanguage(Locale("es", "MX"))
+      existing.setPitch(pitch)
+      existing.speak(sample, TextToSpeech.QUEUE_FLUSH, null, "voice_preview")
+    } else {
+      var engine: TextToSpeech? = null
+      engine = TextToSpeech(context.applicationContext) { status ->
+        if (status == TextToSpeech.SUCCESS) {
+          engine?.setLanguage(Locale("es", "MX"))
+          engine?.setPitch(pitch)
+          engine?.speak(sample, TextToSpeech.QUEUE_FLUSH, null, "voice_preview")
+        }
+      }
+      voicePreviewTts = engine
     }
   }
   val voicePermissionLauncher =
     rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
       if (result[Manifest.permission.RECORD_AUDIO] == true) {
-        VoiceListenPrefs.start(context)
+        VoiceListenPrefs.start(context, greet = true)
         voiceListenOn = true
+        voiceHasMic = true
         Toast.makeText(
           context,
           "DJ Capuchino te escucha. Di «Capuchino» y tu pedido.",
@@ -232,13 +272,21 @@ fun SettingsScreen(
         ).show()
       } else {
         voiceListenOn = false
+        voiceHasMic = false
         Toast.makeText(
           context,
-          "Sin permiso de micrófono no puedo escucharte.",
+          "Toca «Dar permiso al micrófono» para que Capuchino te escuche.",
           Toast.LENGTH_LONG,
         ).show()
       }
     }
+  fun requestVoicePermissionsAndStart() {
+    val permissions = mutableListOf(Manifest.permission.RECORD_AUDIO)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+      permissions.add(Manifest.permission.POST_NOTIFICATIONS)
+    }
+    voicePermissionLauncher.launch(permissions.toTypedArray())
+  }
   fun voiceStyleLabel(style: String): String = when (style) {
     VoiceListenPrefs.VOICE_HOMBRE -> "Hombre"
     VoiceListenPrefs.VOICE_MUJER -> "Mujer"
@@ -262,11 +310,7 @@ fun SettingsScreen(
         TextButton(
           onClick = {
             showVoiceExplain = false
-            val permissions = mutableListOf(Manifest.permission.RECORD_AUDIO)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-              permissions.add(Manifest.permission.POST_NOTIFICATIONS)
-            }
-            voicePermissionLauncher.launch(permissions.toTypedArray())
+            requestVoicePermissionsAndStart()
           },
         ) { Text("Autorizar y encender") }
       },
@@ -296,7 +340,7 @@ fun SettingsScreen(
                 onClick = {
                   voiceStyle = style
                   VoiceListenPrefs.setVoiceStyle(context, style)
-                  showVoicePicker = false
+                  previewVoice(style)
                 },
               )
               Text(label)
@@ -305,7 +349,7 @@ fun SettingsScreen(
         }
       },
       confirmButton = {
-        TextButton(onClick = { showVoicePicker = false }) { Text("Cerrar") }
+        TextButton(onClick = { showVoicePicker = false }) { Text("Listo") }
       },
     )
   }
@@ -318,10 +362,17 @@ fun SettingsScreen(
           title = { Text("Escucha por voz siempre activa") },
           description = {
             Text(
-              if (voiceListenOn) {
-                "Prendida: di «Capuchino» y tu pedido. Di «Capuchino, apágate» para apagarla."
-              } else {
-                "Apagada. Si la autorizas, quedará escuchando hasta que la apagues."
+              buildString {
+                if (voiceListenOn) {
+                  append("Prendida. Di: «Capuchino, pon música» · «Capuchino, pausa» · «Capuchino, siguiente»")
+                } else if (!voiceHasMic) {
+                  append("Sin permiso de micrófono. Toca el interruptor y acepta el permiso.")
+                } else {
+                  append("Apagada. Toca el interruptor para prenderla con un toque.")
+                }
+                append("\nEstado: ").append(voiceStatus)
+                if (voiceLastHeard.isNotBlank()) append("\nÚltimo que oí: «").append(voiceLastHeard).append("»")
+                if (voiceLastError.isNotBlank() && !voiceListenOn) append("\n").append(voiceLastError)
               },
             )
           },
@@ -331,10 +382,11 @@ fun SettingsScreen(
               onCheckedChange = { turnOn ->
                 if (turnOn) {
                   if (VoiceListenPrefs.hasMicPermission(context)) {
-                    VoiceListenPrefs.start(context)
+                    VoiceListenPrefs.start(context, greet = true)
                     voiceListenOn = true
                   } else {
-                    showVoiceExplain = true
+                    // Un solo toque: aparece el diálogo del sistema.
+                    requestVoicePermissionsAndStart()
                   }
                 } else {
                   VoiceListenPrefs.stop(context)
@@ -348,12 +400,47 @@ fun SettingsScreen(
               VoiceListenPrefs.stop(context)
               voiceListenOn = false
             } else if (VoiceListenPrefs.hasMicPermission(context)) {
-              VoiceListenPrefs.start(context)
+              VoiceListenPrefs.start(context, greet = true)
               voiceListenOn = true
             } else {
-              showVoiceExplain = true
+              requestVoicePermissionsAndStart()
             }
           },
+        ),
+      )
+      if (!voiceHasMic) {
+        add(
+          Material3SettingsItem(
+            icon = painterResource(R.drawable.mic),
+            title = { Text("Dar permiso al micrófono") },
+            description = {
+              Text("Sin este permiso Capuchino no te puede oír. Toca aquí y actívalo.")
+            },
+            onClick = {
+              runCatching {
+                context.startActivity(
+                  Intent(
+                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.fromParts("package", context.packageName, null),
+                  ),
+                )
+              }.onFailure { requestVoicePermissionsAndStart() }
+            },
+          ),
+        )
+      }
+      add(
+        Material3SettingsItem(
+          icon = painterResource(R.drawable.mic),
+          title = { Text("Ejemplos fáciles") },
+          description = {
+            Text(
+              "«Capuchino, pon música» · «Capuchino, pausa» · «Capuchino, siguiente» · " +
+                "«Capuchino, qué hora es» · «Capuchino, cuéntame un chiste» · " +
+                "«Capuchino, apágate»",
+            )
+          },
+          onClick = { showVoiceExplain = true },
         ),
       )
       add(

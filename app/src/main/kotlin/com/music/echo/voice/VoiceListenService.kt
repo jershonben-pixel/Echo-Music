@@ -12,6 +12,9 @@ import android.content.Intent
 import android.content.ServiceConnection
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -55,6 +58,9 @@ object VoiceListenPrefs {
   private const val PREFS = "dj_capuchino"
   private const val KEY_ENABLED = "dj_voice_always_on"
   private const val KEY_VOICE = "dj_voice_style"
+  private const val KEY_STATUS = "dj_voice_status"
+  private const val KEY_LAST_HEARD = "dj_voice_last_heard"
+  private const val KEY_LAST_ERROR = "dj_voice_last_error"
   const val VOICE_HOMBRE = "hombre"
   const val VOICE_MUJER = "mujer"
   const val VOICE_PERRUNO = "perruno"
@@ -80,16 +86,60 @@ object VoiceListenPrefs {
     ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
       PackageManager.PERMISSION_GRANTED
 
-  /** Enciende la escucha. Llamar solo con la app visible y permiso concedido. */
-  fun start(context: Context) {
+  fun hasNotificationPermission(context: Context): Boolean =
+    Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+      ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
+        PackageManager.PERMISSION_GRANTED
+
+  /** Estado visible de diagnóstico para Ajustes y el botón principal. */
+  fun status(context: Context): String =
+    context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+      .getString(KEY_STATUS, "Apagada") ?: "Apagada"
+
+  fun lastHeard(context: Context): String =
+    context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+      .getString(KEY_LAST_HEARD, "") ?: ""
+
+  fun lastError(context: Context): String =
+    context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+      .getString(KEY_LAST_ERROR, "") ?: ""
+
+  fun setStatus(context: Context, status: String, lastHeard: String? = null, lastError: String? = null) {
+    val editor = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+      .putString(KEY_STATUS, status)
+    if (lastHeard != null) editor.putString(KEY_LAST_HEARD, lastHeard)
+    if (lastError != null) editor.putString(KEY_LAST_ERROR, lastError)
+    editor.apply()
+  }
+
+  /**
+   * Enciende la escucha. Llamar solo con la app visible. Sin permiso de
+   * micrófono NO arranca el servicio ni finge que escucha: deja el estado
+   * visible «Sin permiso de micrófono» y regresa false.
+   */
+  fun start(context: Context, greet: Boolean = false): Boolean {
+    if (!hasMicPermission(context)) {
+      setEnabled(context, false)
+      setStatus(context, "Sin permiso de micrófono", lastError = "Falta el permiso de micrófono")
+      return false
+    }
     setEnabled(context, true)
+    setStatus(context, "Encendiendo…", lastError = "")
     val intent = Intent(context, VoiceListenService::class.java)
-    runCatching { ContextCompat.startForegroundService(context, intent) }
-      .onFailure { Timber.tag("VoiceListen").e(it, "No se pudo iniciar la escucha por voz") }
+    if (greet) intent.action = VoiceListenService.ACTION_GREET
+    val started = runCatching { ContextCompat.startForegroundService(context, intent) }
+      .onFailure {
+        Timber.tag("VoiceListen").e(it, "No se pudo iniciar la escucha por voz")
+        setStatus(context, "No se pudo encender la escucha", lastError = it.message ?: "Error al iniciar")
+      }
+      .isSuccess
+    if (!started) setEnabled(context, false)
+    return started
   }
 
   fun stop(context: Context) {
     setEnabled(context, false)
+    setStatus(context, "Apagada")
     runCatching { context.stopService(Intent(context, VoiceListenService::class.java)) }
   }
 
@@ -98,6 +148,7 @@ object VoiceListenPrefs {
     if (!isEnabled(context)) return
     if (!hasMicPermission(context)) {
       setEnabled(context, false)
+      setStatus(context, "Sin permiso de micrófono", lastError = "Falta el permiso de micrófono")
       return
     }
     val intent = Intent(context, VoiceListenService::class.java)
@@ -121,6 +172,10 @@ class VoiceListenService : Service() {
   private var musicService: MusicService? = null
   private var bound = false
   private var savedVolume: Float? = null
+  private var audioFocusRequest: AudioFocusRequest? = null
+  private var wakeBarkedAt = 0L
+  private var consecutiveErrors = 0
+  private var listenWatchdog: Runnable? = null
 
   private var tts: TextToSpeech? = null
   private var ttsReady = false
@@ -143,6 +198,7 @@ class VoiceListenService : Service() {
     super.onCreate()
     if (!VoiceListenPrefs.hasMicPermission(this)) {
       VoiceListenPrefs.setEnabled(this, false)
+      VoiceListenPrefs.setStatus(this, "Sin permiso de micrófono", lastError = "Falta el permiso de micrófono")
       stopSelf()
       return
     }
@@ -164,8 +220,16 @@ class VoiceListenService : Service() {
     }
     if (!VoiceListenPrefs.hasMicPermission(this)) {
       VoiceListenPrefs.setEnabled(this, false)
+      VoiceListenPrefs.setStatus(this, "Sin permiso de micrófono", lastError = "Falta el permiso de micrófono")
       stopSelf()
       return START_NOT_STICKY
+    }
+    if (recognizer == null) initRecognizer()
+    if (intent?.action == ACTION_GREET) {
+      if (VoiceListenPrefs.voiceStyle(this) == VoiceListenPrefs.VOICE_PERRUNO) bark()
+      speakL("¡Hola! Ya te escucho. Di: Capuchino, pon música.", "Hi! I am listening. Say Capuchino and your request.", "Hallo! Ich höre zu. Sag Capuchino und deinen Wunsch.", "Salut ! Je t'écoute. Dis Capuchino et ta demande.", "Ciao! Ti ascolto. Di Capuchino e la tua richiesta.", "Oi! Estou ouvindo. Diga Capuchino e o seu pedido.")
+    } else if (!listening && !speaking) {
+      scheduleListen(300L)
     }
     return START_STICKY
   }
@@ -189,9 +253,16 @@ class VoiceListenService : Service() {
   private fun startAsForeground() {
     val manager = getSystemService(NotificationManager::class.java)
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+      // Canal nuevo con importancia normal: el anterior quedó silencioso y
+      // oculto en la cortina; este se ve, sin sonido ni vibración.
       manager?.createNotificationChannel(
-        NotificationChannel(CHANNEL_ID, "Escucha por voz", NotificationManager.IMPORTANCE_LOW)
-          .apply { description = "DJ Capuchino te escucha hasta que lo apagues" },
+        NotificationChannel(CHANNEL_ID, "Escucha por voz", NotificationManager.IMPORTANCE_DEFAULT)
+          .apply {
+            description = "DJ Capuchino te escucha hasta que lo apagues"
+            setSound(null, null)
+            enableVibration(false)
+            setShowBadge(false)
+          },
       )
     }
     val stopIntent = PendingIntent.getService(
@@ -211,7 +282,8 @@ class VoiceListenService : Service() {
       .setContentIntent(openIntent)
       .addAction(0, "Apagar", stopIntent)
       .setOngoing(true)
-      .setSilent(true)
+      .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+      .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
       .setCategory(NotificationCompat.CATEGORY_SERVICE)
       .build()
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -246,6 +318,7 @@ class VoiceListenService : Service() {
   private fun onSpeechDone() {
     handler.post {
       speaking = false
+      abandonSpeechAudioFocus()
       restoreVolume()
       scheduleListen(500L)
     }
@@ -317,6 +390,7 @@ class VoiceListenService : Service() {
     }
     speaking = true
     applyVoiceStyle()
+    requestSpeechAudioFocus()
     runCatching { recognizer?.stopListening() }
     listening = false
     duckVolume()
@@ -327,6 +401,31 @@ class VoiceListenService : Service() {
     handler.postDelayed({
       if (speaking) onSpeechDone()
     }, (text.length * 110L + 4000L).coerceAtMost(30000L))
+  }
+
+  private fun requestSpeechAudioFocus() {
+    val manager = getSystemService(AudioManager::class.java) ?: return
+    val attributes = AudioAttributes.Builder()
+      .setUsage(AudioAttributes.USAGE_ASSISTANT)
+      .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+      .build()
+    runCatching { tts?.setAudioAttributes(attributes) }
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+      val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+        .setAudioAttributes(attributes)
+        .setOnAudioFocusChangeListener { }
+        .build()
+      audioFocusRequest = request
+      runCatching { manager.requestAudioFocus(request) }
+    }
+  }
+
+  private fun abandonSpeechAudioFocus() {
+    val manager = getSystemService(AudioManager::class.java) ?: return
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+      audioFocusRequest?.let { req -> runCatching { manager.abandonAudioFocusRequest(req) } }
+    }
+    audioFocusRequest = null
   }
 
   private fun duckVolume() {
@@ -347,25 +446,62 @@ class VoiceListenService : Service() {
     if (!SpeechRecognizer.isRecognitionAvailable(this)) {
       Timber.tag(TAG).w("Reconocimiento de voz no disponible en este teléfono")
       VoiceListenPrefs.setEnabled(this, false)
+      VoiceListenPrefs.setStatus(
+        this, "Este teléfono no tiene reconocimiento de voz",
+        lastError = "Instala o activa el reconocimiento de voz de Google en el teléfono",
+      )
       stopSelf()
       return
     }
     recognizer = SpeechRecognizer.createSpeechRecognizer(this).apply {
       setRecognitionListener(object : RecognitionListener {
-        override fun onReadyForSpeech(params: Bundle?) { listening = true }
-        override fun onBeginningOfSpeech() {}
+        override fun onReadyForSpeech(params: Bundle?) {
+          listening = true
+          VoiceListenPrefs.setStatus(this@VoiceListenService, "Escuchando… di «Capuchino»")
+        }
+        override fun onBeginningOfSpeech() {
+          VoiceListenPrefs.setStatus(this@VoiceListenService, "Te estoy oyendo…")
+        }
         override fun onRmsChanged(rmsdB: Float) {}
         override fun onBufferReceived(buffer: ByteArray?) {}
         override fun onEndOfSpeech() { listening = false }
         override fun onError(error: Int) {
           listening = false
           if (destroyed || speaking) return
+          consecutiveErrors++
+          val message = when (error) {
+            SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "Sin permiso de micrófono"
+            SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> "El reconocedor estaba ocupado, reintentando"
+            SpeechRecognizer.ERROR_NO_MATCH -> "No entendí nada, sigo escuchando"
+            SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "No oí nada, sigo escuchando"
+            SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT ->
+              "Sin conexión para reconocer la voz, reintentando"
+            SpeechRecognizer.ERROR_SERVER -> "El servidor de voz falló, reintentando"
+            SpeechRecognizer.ERROR_AUDIO -> "Problema con el micrófono, reintentando"
+            SpeechRecognizer.ERROR_CLIENT -> "El reconocedor se cerró, reintentando"
+            else -> "Error del reconocedor ($error), reintentando"
+          }
+          VoiceListenPrefs.setStatus(this@VoiceListenService, "Escuchando… di «Capuchino»", lastError = message)
+          // Si dijo «Capuchino» (ladrido en parcial) pero no llegó el
+          // comando completo, responde igual para que sepa que sí oyó.
+          if (System.currentTimeMillis() - wakeBarkedAt in 1..6000 &&
+            (error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT)
+          ) {
+            wakeBarkedAt = 0L
+            awaitingCommandUntil = System.currentTimeMillis() + 9000L
+            speakL("Dime, te escucho.", "Tell me, I am listening.", "Sag es mir, ich höre zu.", "Dis-moi, je t'écoute.", "Dimmi, ti ascolto.", "Diga, estou ouvindo.")
+            return
+          }
           when (error) {
             SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> {
               VoiceListenPrefs.setEnabled(this@VoiceListenService, false)
+              VoiceListenPrefs.setStatus(this@VoiceListenService, "Sin permiso de micrófono", lastError = message)
               stopSelf()
             }
-            SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> scheduleListen(1400L)
+            SpeechRecognizer.ERROR_RECOGNIZER_BUSY, SpeechRecognizer.ERROR_CLIENT -> {
+              if (consecutiveErrors >= 3) recreateRecognizer()
+              scheduleListen(1400L)
+            }
             SpeechRecognizer.ERROR_NO_MATCH,
             SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> scheduleListen(450L)
             SpeechRecognizer.ERROR_NETWORK,
@@ -376,16 +512,53 @@ class VoiceListenService : Service() {
         }
         override fun onResults(results: Bundle?) {
           listening = false
+          consecutiveErrors = 0
           if (destroyed || speaking) return
-          val heard = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
-            ?.firstOrNull().orEmpty()
-          if (heard.isNotBlank()) handleHeard(heard)
+          val alternatives = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+            .orEmpty().filter { it.isNotBlank() }
+          // Revisa todas las alternativas, no solo la primera: a veces
+          // «Capuchino» viene en la segunda o tercera opción.
+          val heard = alternatives.firstOrNull { findWake(normalize(it)) != null }
+            ?: alternatives.firstOrNull().orEmpty()
+          if (heard.isNotBlank()) {
+            VoiceListenPrefs.setStatus(
+              this@VoiceListenService, "Escuchando… di «Capuchino»",
+              lastHeard = heard, lastError = "",
+            )
+            handleHeard(heard)
+          }
           if (!destroyed && !speaking) scheduleListen(400L)
         }
-        override fun onPartialResults(partialResults: Bundle?) {}
+        override fun onPartialResults(partialResults: Bundle?) {
+          if (destroyed || speaking) return
+          val partial = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+            ?.firstOrNull().orEmpty()
+          if (partial.isBlank()) return
+          VoiceListenPrefs.setStatus(
+            this@VoiceListenService, "Te estoy oyendo…", lastHeard = partial,
+          )
+          // Detecta «Capuchino» en cuanto se oye, aunque la frase siga:
+          // ladra de inmediato para que el usuario sepa que sí lo oyó.
+          if (findWake(normalize(partial)) != null &&
+            System.currentTimeMillis() - wakeBarkedAt > 6000
+          ) {
+            wakeBarkedAt = System.currentTimeMillis()
+            if (VoiceListenPrefs.voiceStyle(this@VoiceListenService) ==
+              VoiceListenPrefs.VOICE_PERRUNO
+            ) bark()
+          }
+        }
         override fun onEvent(eventType: Int, params: Bundle?) {}
       })
     }
+  }
+
+  private fun recreateRecognizer() {
+    consecutiveErrors = 0
+    runCatching { recognizer?.destroy() }
+    recognizer = null
+    listening = false
+    initRecognizer()
   }
 
   private fun scheduleListen(delayMs: Long) {
@@ -397,25 +570,43 @@ class VoiceListenService : Service() {
     if (destroyed || listening || speaking) return
     if (!VoiceListenPrefs.hasMicPermission(this)) {
       VoiceListenPrefs.setEnabled(this, false)
+      VoiceListenPrefs.setStatus(this, "Sin permiso de micrófono", lastError = "Falta el permiso de micrófono")
       stopSelf()
       return
     }
-    val rec = recognizer ?: return
+    val rec = recognizer ?: run { initRecognizer(); recognizer } ?: return
     val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
       putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
       putExtra(RecognizerIntent.EXTRA_LANGUAGE, recognizerLang)
       putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, recognizerLang)
       putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
-      putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
-      putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+      putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+      // NO forzar sin conexión: en muchos teléfonos el modelo offline de
+      // es-MX no está descargado y el reconocedor falla en silencio.
+      putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, false)
+      putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
       putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1100L)
       putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 800L)
     }
+    listening = true
+    VoiceListenPrefs.setStatus(this, "Escuchando… di «Capuchino»")
     runCatching { rec.startListening(intent) }
       .onFailure {
         listening = false
+        VoiceListenPrefs.setStatus(this, "Escuchando… di «Capuchino»", lastError = "No pude arrancar el reconocedor, reintentando")
         scheduleListen(1500L)
       }
+    // Vigilancia: si en 14 s no llegó resultado ni error, reinicia el bucle.
+    listenWatchdog?.let { handler.removeCallbacks(it) }
+    val watchdog = Runnable {
+      if (!destroyed && listening && !speaking) {
+        runCatching { recognizer?.cancel() }
+        listening = false
+        scheduleListen(500L)
+      }
+    }
+    listenWatchdog = watchdog
+    handler.postDelayed(watchdog, 14000L)
   }
 
   private fun normalize(text: String): String {
@@ -425,28 +616,31 @@ class VoiceListenService : Service() {
       .replace(Regex("\\s+"), " ").trim()
   }
 
+  /** Busca «Capuchino» y variantes de transcripción en el texto normalizado. */
+  private fun findWake(text: String): MatchResult? = WAKE_REGEX.find(text)
+
   private fun handleHeard(raw: String) {
     val text = normalize(raw)
     if (text.isBlank()) return
     // Solo responde si le dicen "Capuchino": sin eso no ejecuta nada,
     // ni siquiera el apagado (salvo la continuación inmediata tras
     // decir "Capuchino" a secas, que entra por awaitingCommandUntil).
-    val wakeEarly = WAKE_PHRASES.firstOrNull { text.contains(it) }
-    if (wakeEarly != null && isOffCommand(translateCommand(text, detectLanguage(text)))) {
+    val wakeMatch = findWake(text)
+    if (wakeMatch != null && isOffCommand(translateCommand(text, detectLanguage(text)))) {
       VoiceListenPrefs.setEnabled(this, false)
       replyLang = detectLanguage(text); speakL("Listo, dejo de escuchar. Hasta luego.", "Okay, I will stop listening. See you later.", "Alles klar, ich höre auf zuzuhören. Bis später.", "D'accord, j'arrête d'écouter. À plus tard.", "Va bene, smetto di ascoltare. A presto.", "Pronto, vou parar de ouvir. Até logo.")
       handler.postDelayed({ stopSelf() }, 2600L)
       return
     }
-    val wake = WAKE_PHRASES.firstOrNull { text.contains(it) }
-    if (wake != null) {
+    if (wakeMatch != null) {
+      wakeBarkedAt = 0L
       if (VoiceListenPrefs.voiceStyle(this) == VoiceListenPrefs.VOICE_PERRUNO) bark()
       replyLang = detectLanguage(text)
       recognizerLang = when (replyLang) {
         "en" -> "en-US"; "de" -> "de-DE"; "fr" -> "fr-FR"
         "it" -> "it-IT"; "pt" -> "pt-BR"; else -> "es-MX"
       }
-      val rawCommand = text.substringAfter(wake).trim()
+      val rawCommand = text.substring(wakeMatch.range.last + 1).trim()
         .removePrefix("por favor").trim()
       val command = translateCommand(rawCommand, replyLang)
       if (command.isBlank()) {
@@ -539,7 +733,7 @@ class VoiceListenService : Service() {
         when {
           prefix != null -> playQuery(text.removePrefix(prefix).trim().removePrefix("de ").trim())
           text.split(" ").size >= 2 -> playQuery(text)
-          else -> speakL("Perdón, no te entendí. Dime, por ejemplo: Capuchino, pon una canción.", "Sorry, I did not understand. Say for example: Capuchino, play a song.", "Entschuldigung, ich habe dich nicht verstanden. Sag zum Beispiel: Capuchino, spiel ein Lied.", "Pardon, je n'ai pas compris. Dis par exemple : Capuchino, joue une chanson.", "Scusa, non ho capito. Di per esempio: Capuchino, riproduci una canzone.", "Desculpa, não entendi. Diga por exemplo: Capuchino, toca uma música.")
+          else -> speakL("¡Guau! No te entendí, repítemelo. Dime, por ejemplo: Capuchino, pon una canción.", "Sorry, I did not understand. Say for example: Capuchino, play a song.", "Entschuldigung, ich habe dich nicht verstanden. Sag zum Beispiel: Capuchino, spiel ein Lied.", "Pardon, je n'ai pas compris. Dis par exemple : Capuchino, joue une chanson.", "Scusa, non ho capito. Di per esempio: Capuchino, riproduci una canzone.", "Desculpa, não entendi. Diga por exemplo: Capuchino, toca uma música.")
         }
       }
     }
@@ -1214,12 +1408,15 @@ class VoiceListenService : Service() {
 
   companion object {
     private const val TAG = "VoiceListen"
-    private const val CHANNEL_ID = "dj_voice_listen"
+    private const val CHANNEL_ID = "dj_voice_listen_v2"
     private const val ALERT_CHANNEL_ID = "dj_voice_alerts"
     private const val NOTIFICATION_ID = 4711
     const val ACTION_STOP = "echo.music.iad1tya.voice.STOP_LISTENING"
-    private val WAKE_PHRASES = listOf(
-      "oye dj capuchino", "oye capuchino", "dj capuchino", "capuchino",
+    const val ACTION_GREET = "echo.music.iad1tya.voice.GREET"
+    // «Capuchino» con variantes que suele transcribir el reconocedor:
+    // cappuccino, capuccino, capuchina, capuchinos, capuchin…
+    private val WAKE_REGEX = Regex(
+      "\\b(?:oye\\s+|hey\\s+|dj\\s+)?(?:capuchin[oa]s?|cappuccino|capuccino|capuchin)\\b"
     )
   }
 }
