@@ -705,6 +705,9 @@
             android:name="echo.music.iad1tya.voice.VoiceListenService"
             android:exported="false"
             android:foregroundServiceType="microphone" />
+        <receiver
+            android:name="echo.music.iad1tya.voice.VoiceAlarmReceiver"
+            android:exported="false" />
         <!-- Music Recognizer Quick Settings Tile -->
         <service
             android:name=".quicksettings.MusicRecognizerTileService"

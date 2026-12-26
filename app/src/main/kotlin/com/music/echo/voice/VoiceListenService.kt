@@ -447,6 +447,24 @@ class VoiceListenService : Service() {
   private fun handleCommand(text: String) {
     val player = runCatching { musicService?.player }.getOrNull()
     when {
+      text.contains("que hora es") || text == "la hora" -> speakTime()
+      text.contains("que dia es") || text.contains("que fecha es") || text.contains("dia de hoy") -> speakDate()
+      text.contains("temporizador") && (text.contains("cancela") || text.contains("quita") || text.contains("deten")) -> cancelTimer()
+      text.contains("cuanto falta") -> speakTimerRemaining()
+      text.contains("temporizador") || text.contains("cuenta regresiva") -> startTimer(text)
+      text.contains("despiertame") || text.contains("pon una alarma") || text.contains("pon la alarma") -> handleAlarm(text)
+      text.contains("recuerdame") || text.contains("recordatorio") || text.contains("avisame en") -> handleReminder(text)
+      text.contains("clima") || text.contains("temperatura") || text.contains("va a llover") -> handleWeather(text)
+      text.contains("chiste") -> speakJoke()
+      text.contains("dato curioso") || text.contains("dato interesante") -> speakFact()
+      text.contains("como estas") -> speak("¡Muy bien, gracias! Con la cola moviéndose y listo para poner música. ¿Y tú?")
+      text.contains("que puedes hacer") || text == "ayuda" || text.contains("que sabes hacer") -> speakHelp()
+      text.contains("lista") -> handleList(text)
+      text.startsWith("cuanto es") || text.startsWith("calcula") || text.contains(" a millas") ||
+        text.contains(" a kilometros") || text.contains(" a fahrenheit") || text.contains(" a libras") ||
+        text.contains(" a pies") -> {
+        if (!handleCalculator(text)) speak("Perdón, no entendí la cuenta. Dime, por ejemplo: cuánto es 15 por 4.")
+      }
       text.contains("que cancion es") || text.contains("quien canta") ||
         text.contains("como se llama") || text.contains("que esta sonando") -> {
         val meta = player?.currentMediaItem?.mediaMetadata
@@ -499,6 +517,454 @@ class VoiceListenService : Service() {
     }
   }
 
+
+  // ---------- Funciones tipo asistente (hora, temporizador, clima, lista…) ----------
+
+  private val numberWords = mapOf(
+    "cero" to 0.0, "un" to 1.0, "una" to 1.0, "uno" to 1.0, "dos" to 2.0, "tres" to 3.0,
+    "cuatro" to 4.0, "cinco" to 5.0, "seis" to 6.0, "siete" to 7.0, "ocho" to 8.0,
+    "nueve" to 9.0, "diez" to 10.0, "once" to 11.0, "doce" to 12.0, "trece" to 13.0,
+    "catorce" to 14.0, "quince" to 15.0, "dieciseis" to 16.0, "diecisiete" to 17.0,
+    "dieciocho" to 18.0, "diecinueve" to 19.0, "veinte" to 20.0, "veintiuno" to 21.0,
+    "veintidos" to 22.0, "veintitres" to 23.0, "veinticuatro" to 24.0, "veinticinco" to 25.0,
+    "treinta" to 30.0, "cuarenta" to 40.0, "cincuenta" to 50.0, "sesenta" to 60.0,
+    "setenta" to 70.0, "ochenta" to 80.0, "noventa" to 90.0, "cien" to 100.0,
+    "ciento" to 100.0, "media" to 0.5, "medio" to 0.5,
+  )
+
+  private fun parseNumber(token: String): Double? =
+    token.replace(',', '.').toDoubleOrNull() ?: numberWords[token]
+
+  /** Busca la primera cantidad (dígitos o palabra) en el texto. */
+  private fun firstNumber(text: String): Double? =
+    text.split(" ").firstNotNullOfOrNull { parseNumber(it) }
+
+  private fun formatNumber(value: Double): String =
+    if (value == value.toLong().toDouble()) value.toLong().toString()
+    else String.format(Locale("es", "MX"), "%.2f", value).trimEnd('0').trimEnd('.', ',')
+
+  private fun speakTime() {
+    val now = java.util.Calendar.getInstance()
+    var hour = now.get(java.util.Calendar.HOUR)
+    if (hour == 0) hour = 12
+    val minute = now.get(java.util.Calendar.MINUTE)
+    val ampm = if (now.get(java.util.Calendar.AM_PM) == java.util.Calendar.AM) "de la mañana" else "de la tarde"
+    speak(
+      if (minute == 0) "Son las $hour en punto $ampm."
+      else "Son las $hour y $minute $ampm.",
+    )
+  }
+
+  private fun speakDate() {
+    val format = java.text.SimpleDateFormat("EEEE d 'de' MMMM 'de' yyyy", Locale("es", "MX"))
+    speak("Hoy es ${format.format(java.util.Date())}.")
+  }
+
+  private var timerEndAt = 0L
+  private var timerRunnable: Runnable? = null
+
+  private fun startTimer(text: String) {
+    val amount = firstNumber(text)
+    if (amount == null || amount <= 0) {
+      speak("Claro, ¿de cuánto tiempo pongo el temporizador? Por ejemplo: 5 minutos.")
+      return
+    }
+    val millis = when {
+      text.contains("hora") -> (amount * 3600_000).toLong()
+      text.contains("segundo") -> (amount * 1000).toLong()
+      else -> (amount * 60_000).toLong() // minutos por defecto
+    }
+    cancelTimer(silent = true)
+    timerEndAt = System.currentTimeMillis() + millis
+    val runnable = Runnable {
+      timerEndAt = 0L
+      beep()
+      speak("¡Tiempo! Tu temporizador terminó.")
+      notifyAlert("⏰ Temporizador", "Tu temporizador de DJ Capuchino terminó.")
+    }
+    timerRunnable = runnable
+    handler.postDelayed(runnable, millis)
+    val unit = when {
+      text.contains("hora") -> if (amount == 1.0) "hora" else "horas"
+      text.contains("segundo") -> "segundos"
+      else -> if (amount == 1.0) "minuto" else "minutos"
+    }
+    speak("Listo, temporizador de ${formatNumber(amount)} $unit.")
+  }
+
+  private fun cancelTimer(silent: Boolean = false) {
+    timerRunnable?.let { handler.removeCallbacks(it) }
+    timerRunnable = null
+    val had = timerEndAt > 0L
+    timerEndAt = 0L
+    if (!silent) speak(if (had) "Listo, cancelé el temporizador." else "No tienes ningún temporizador activo.")
+  }
+
+  private fun speakTimerRemaining() {
+    val remaining = timerEndAt - System.currentTimeMillis()
+    if (timerEndAt == 0L || remaining <= 0) {
+      speak("No tienes ningún temporizador activo.")
+      return
+    }
+    val totalSeconds = remaining / 1000
+    val minutes = totalSeconds / 60
+    val seconds = totalSeconds % 60
+    speak(
+      when {
+        minutes >= 60 -> "Faltan ${minutes / 60} horas y ${minutes % 60} minutos."
+        minutes > 0 -> "Faltan $minutes minutos y $seconds segundos."
+        else -> "Faltan $seconds segundos."
+      },
+    )
+  }
+
+  private fun beep() {
+    runCatching {
+      val tone = android.media.ToneGenerator(android.media.AudioManager.STREAM_ALARM, 90)
+      tone.startTone(android.media.ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 900)
+      handler.postDelayed({ runCatching { tone.release() } }, 1200L)
+    }
+  }
+
+  private fun notifyAlert(title: String, body: String) {
+    val manager = getSystemService(NotificationManager::class.java) ?: return
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+      manager.createNotificationChannel(
+        NotificationChannel(ALERT_CHANNEL_ID, "Avisos de DJ Capuchino", NotificationManager.IMPORTANCE_HIGH)
+          .apply { description = "Temporizadores, alarmas y recordatorios por voz" },
+      )
+    }
+    val openIntent = PendingIntent.getActivity(
+      this, 7, Intent(this, MainActivity::class.java),
+      PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
+    val notification = NotificationCompat.Builder(this, ALERT_CHANNEL_ID)
+      .setSmallIcon(R.drawable.ic_launcher_monochrome)
+      .setContentTitle(title)
+      .setContentText(body)
+      .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+      .setContentIntent(openIntent)
+      .setAutoCancel(true)
+      .setPriority(NotificationCompat.PRIORITY_HIGH)
+      .setDefaults(NotificationCompat.DEFAULT_ALL)
+      .build()
+    runCatching { manager.notify((System.currentTimeMillis() % 100000).toInt() + 5000, notification) }
+  }
+
+  /** Programa alarma/recordatorio local con AlarmManager (exacta si el sistema lo permite). */
+  private fun scheduleAlarm(triggerAt: Long, title: String, body: String) {
+    val alarmManager = getSystemService(android.app.AlarmManager::class.java) ?: return
+    val intent = Intent(this, VoiceAlarmReceiver::class.java).apply {
+      putExtra(VoiceAlarmReceiver.EXTRA_TITLE, title)
+      putExtra(VoiceAlarmReceiver.EXTRA_BODY, body)
+    }
+    val pending = PendingIntent.getBroadcast(
+      this, (triggerAt % 100000).toInt() + 9000, intent,
+      PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
+    val canExact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+      runCatching { alarmManager.canScheduleExactAlarms() }.getOrDefault(false)
+    runCatching {
+      if (canExact) {
+        alarmManager.setExactAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, triggerAt, pending)
+      } else {
+        alarmManager.setAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, triggerAt, pending)
+      }
+    }.onFailure {
+      runCatching {
+        alarmManager.setAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, triggerAt, pending)
+      }
+    }
+  }
+
+  /** Interpreta "a las 7", "a las 7 30", "a las 7 de la noche" → próxima ocurrencia. */
+  private fun parseClockTime(text: String): Long? {
+    val match = Regex("a las? ([a-z0-9]+)(?: y ([a-z0-9]+))?").find(text) ?: return null
+    var hour = parseNumber(match.groupValues[1])?.toInt() ?: return null
+    val minute = match.groupValues.getOrNull(2)?.takeIf { it.isNotBlank() }
+      ?.let { parseNumber(it)?.toInt() } ?: 0
+    when {
+      text.contains("de la tarde") || text.contains("de la noche") -> if (hour < 12) hour += 12
+      text.contains("de la manana") || text.contains("de la madrugada") -> if (hour == 12) hour = 0
+    }
+    if (hour !in 0..23 || minute !in 0..59) return null
+    val cal = java.util.Calendar.getInstance().apply {
+      set(java.util.Calendar.HOUR_OF_DAY, hour)
+      set(java.util.Calendar.MINUTE, minute)
+      set(java.util.Calendar.SECOND, 0)
+      set(java.util.Calendar.MILLISECOND, 0)
+    }
+    if (cal.timeInMillis <= System.currentTimeMillis()) cal.add(java.util.Calendar.DAY_OF_YEAR, 1)
+    return cal.timeInMillis
+  }
+
+  private fun handleAlarm(text: String) {
+    val triggerAt = parseClockTime(text)
+    if (triggerAt == null) {
+      speak("Claro, ¿a qué hora te despierto? Por ejemplo: despiértame a las 7 de la mañana.")
+      return
+    }
+    scheduleAlarm(triggerAt, "⏰ ¡A despertar!", "Tu alarma de DJ Capuchino está sonando.")
+    val format = java.text.SimpleDateFormat("h:mm a", Locale("es", "MX"))
+    speak("Listo, alarma puesta para las ${format.format(java.util.Date(triggerAt))}.")
+  }
+
+  private fun handleReminder(text: String) {
+    val note = text
+      .replace(Regex("^(recuerdame|recordatorio|avisame)"), "")
+      .replace(Regex("en [a-z0-9]+ (minutos|minuto|horas|hora|segundos)"), "")
+      .replace(Regex("a las? [a-z0-9]+( y [a-z0-9]+)?( de la (manana|tarde|noche|madrugada))?"), "")
+      .trim().removePrefix("que ").trim()
+    val body = if (note.isBlank()) "Tu recordatorio de DJ Capuchino." else note.replaceFirstChar { it.uppercase() }
+    val inMatch = Regex("en ([a-z0-9]+) (minutos|minuto|horas|hora|segundos)").find(text)
+    if (inMatch != null) {
+      val amount = parseNumber(inMatch.groupValues[1]) ?: 0.0
+      val millis = when {
+        inMatch.groupValues[2].startsWith("hora") -> (amount * 3600_000).toLong()
+        inMatch.groupValues[2] == "segundos" -> (amount * 1000).toLong()
+        else -> (amount * 60_000).toLong()
+      }
+      if (millis <= 0) { speak("Perdón, no entendí en cuánto tiempo."); return }
+      scheduleAlarm(System.currentTimeMillis() + millis, "🔔 Recordatorio", body)
+      speak("Listo, te recuerdo en ${formatNumber(amount)} ${inMatch.groupValues[2]}: $body")
+      return
+    }
+    val triggerAt = parseClockTime(text)
+    if (triggerAt == null) {
+      speak("Claro, dime cuándo: por ejemplo, recuérdame en 10 minutos comprar leche.")
+      return
+    }
+    scheduleAlarm(triggerAt, "🔔 Recordatorio", body)
+    val format = java.text.SimpleDateFormat("h:mm a", Locale("es", "MX"))
+    speak("Listo, te recuerdo a las ${format.format(java.util.Date(triggerAt))}: $body")
+  }
+
+  private fun handleWeather(text: String) {
+    val city = Regex("(?:clima|tiempo|temperatura)(?: hace| hay)? en (.+)").find(text)
+      ?.groupValues?.get(1)?.trim()?.removeSuffix("por favor")?.trim()
+    scope.launch {
+      val coords: Pair<Double, Double>?
+      val placeName: String
+      if (!city.isNullOrBlank()) {
+        val found = withContext(Dispatchers.IO) { geocodeCity(city) }
+        if (found == null) {
+          speak("Perdón, no encontré la ciudad $city.")
+          return@launch
+        }
+        coords = found.first to found.second
+        placeName = found.third
+      } else {
+        val location = lastKnownLocation()
+        if (location == null) {
+          speak("Dime la ciudad, por ejemplo: Capuchino, clima en Ciudad de México. O concede el permiso de ubicación a la app.")
+          return@launch
+        }
+        coords = location.first to location.second
+        placeName = "tu zona"
+      }
+      val report = withContext(Dispatchers.IO) { fetchWeather(coords.first, coords.second) }
+      if (report == null) speak("Perdón, no pude consultar el clima ahorita.")
+      else speak("En $placeName $report")
+    }
+  }
+
+  private fun lastKnownLocation(): Pair<Double, Double>? {
+    val granted = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) ==
+      PackageManager.PERMISSION_GRANTED ||
+      ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) ==
+      PackageManager.PERMISSION_GRANTED
+    if (!granted) return null
+    val manager = getSystemService(android.location.LocationManager::class.java) ?: return null
+    return runCatching {
+      listOf(
+        android.location.LocationManager.NETWORK_PROVIDER,
+        android.location.LocationManager.GPS_PROVIDER,
+        android.location.LocationManager.PASSIVE_PROVIDER,
+      ).firstNotNullOfOrNull { provider ->
+        @Suppress("MissingPermission")
+        manager.getLastKnownLocation(provider)?.let { it.latitude to it.longitude }
+      }
+    }.getOrNull()
+  }
+
+  private fun httpGetJson(url: String): org.json.JSONObject? = runCatching {
+    val connection = (java.net.URL(url).openConnection() as java.net.HttpURLConnection).apply {
+      connectTimeout = 8000
+      readTimeout = 8000
+      setRequestProperty("User-Agent", "DJCapuchinoMusic")
+    }
+    connection.inputStream.bufferedReader().use { org.json.JSONObject(it.readText()) }
+  }.getOrNull()
+
+  private fun geocodeCity(city: String): Triple<Double, Double, String>? {
+    val encoded = java.net.URLEncoder.encode(city, "UTF-8")
+    val json = httpGetJson(
+      "https://geocoding-api.open-meteo.com/v1/search?name=$encoded&count=1&language=es&format=json",
+    ) ?: return null
+    val results = json.optJSONArray("results") ?: return null
+    if (results.length() == 0) return null
+    val first = results.optJSONObject(0) ?: return null
+    val name = first.optString("name").ifBlank { city }
+    val country = first.optString("country")
+    return Triple(
+      first.optDouble("latitude"),
+      first.optDouble("longitude"),
+      if (country.isBlank()) name else "$name, $country",
+    )
+  }
+
+  private fun fetchWeather(lat: Double, lon: Double): String? {
+    val json = httpGetJson(
+      "https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon" +
+        "&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&timezone=auto",
+    ) ?: return null
+    val current = json.optJSONObject("current") ?: return null
+    val temp = current.optDouble("temperature_2m")
+    val humidity = current.optInt("relative_humidity_2m", -1)
+    val wind = current.optDouble("wind_speed_10m")
+    val code = current.optInt("weather_code", -1)
+    val condition = when (code) {
+      0 -> "está despejado"
+      1, 2 -> "está mayormente despejado"
+      3 -> "está nublado"
+      45, 48 -> "hay niebla"
+      51, 53, 55 -> "hay llovizna"
+      56, 57 -> "hay llovizna helada"
+      61, 63, 65 -> "está lloviendo"
+      66, 67 -> "hay lluvia helada"
+      71, 73, 75, 77 -> "está nevando"
+      80, 81, 82 -> "hay chubascos"
+      85, 86 -> "hay chubascos de nieve"
+      95 -> "hay tormenta"
+      96, 99 -> "hay tormenta con granizo"
+      else -> "así está el clima"
+    }
+    val extra = buildString {
+      if (humidity >= 0) append(", humedad del $humidity por ciento")
+      if (!wind.isNaN()) append(", viento de ${formatNumber(wind)} kilómetros por hora")
+    }
+    return "$condition, con ${formatNumber(temp)} grados$extra."
+  }
+
+  private var jokeIndex = 0
+  private var factIndex = 0
+
+  private fun speakJoke() {
+    val jokes = listOf(
+      "¿Por qué el perro DJ nunca se pierde? Porque siempre sigue el ritmo. ¡Guau!",
+      "¿Qué le dice una bocina a la otra? ¡Qué buen bajo tienes!",
+      "¿Por qué el capuchino fue al estudio? Para grabar su primer ladrido en estéreo.",
+      "¿Cuál es el colmo de un DJ? Que se le raye el disco… y también la tarea.",
+      "¿Qué hace una abeja en el gimnasio? ¡Zum-ba!",
+      "¿Por qué la computadora fue al doctor? Porque tenía un virus… y no era de música.",
+      "¿Qué le dice el semáforo al coche? No me mires, me estoy cambiando.",
+      "¿Cuál es el animal más antiguo? La cebra, porque está en blanco y negro.",
+    )
+    speak(jokes[jokeIndex % jokes.size])
+    jokeIndex++
+  }
+
+  private fun speakFact() {
+    val facts = listOf(
+      "Dato curioso: el corazón de una ballena azul late tan fuerte que se puede escuchar a kilómetros.",
+      "Dato curioso: hay más combinaciones posibles en una baraja de cartas que átomos en la Tierra.",
+      "Dato curioso: la miel nunca se echa a perder; se ha encontrado miel comestible de miles de años.",
+      "Dato curioso: los pulpos tienen tres corazones y sangre azul.",
+      "Dato curioso: el primer instrumento musical conocido es una flauta de hueso de hace unos 40 mil años.",
+      "Dato curioso: tu nariz puede recordar hasta 50 mil olores diferentes.",
+      "Dato curioso: en Venus un día dura más que un año.",
+      "Dato curioso: los perros pueden oler sonidos… bueno, casi: escuchan frecuencias que nosotros no.",
+    )
+    speak(facts[factIndex % facts.size])
+    factIndex++
+  }
+
+  private fun voiceList(): MutableList<String> {
+    val raw = getSharedPreferences("dj_capuchino", MODE_PRIVATE)
+      .getString("dj_voice_list", "").orEmpty()
+    return if (raw.isBlank()) mutableListOf() else raw.split("\n").toMutableList()
+  }
+
+  private fun saveVoiceList(items: List<String>) {
+    getSharedPreferences("dj_capuchino", MODE_PRIVATE).edit()
+      .putString("dj_voice_list", items.joinToString("\n")).apply()
+  }
+
+  private fun handleList(text: String) {
+    when {
+      text.contains("borra la lista") || text.contains("vacia la lista") ||
+        text.contains("limpia la lista") -> {
+        saveVoiceList(emptyList())
+        speak("Listo, borré tu lista.")
+      }
+      text.contains("que hay en mi lista") || text.contains("que tengo en la lista") ||
+        text.contains("lee mi lista") || text.contains("mi lista") -> {
+        val items = voiceList()
+        if (items.isEmpty()) speak("Tu lista está vacía. Dime: Capuchino, agrega leche a la lista.")
+        else speak("En tu lista tienes: ${items.joinToString(", ")}.")
+      }
+      else -> {
+        val item = Regex("(?:agrega|anade|pon|apunta) (.+?) (?:a la lista|en la lista|a mi lista)$")
+          .find(text)?.groupValues?.get(1)?.trim()
+          ?: Regex("(?:agrega|anade|apunta) (.+)").find(text)?.groupValues?.get(1)?.trim()
+        if (item.isNullOrBlank()) {
+          speak("Claro, ¿qué agrego a tu lista?")
+        } else {
+          val items = voiceList()
+          items.add(item)
+          saveVoiceList(items)
+          speak("Listo, agregué $item a tu lista. Tienes ${items.size} cosas.")
+        }
+      }
+    }
+  }
+
+  private fun handleCalculator(text: String): Boolean {
+    val conversion = Regex("([a-z0-9.]+) (kilometros|km|millas|grados|kilos|kilogramos|metros) a (millas|kilometros|km|fahrenheit|libras|pies)")
+      .find(text)
+    if (conversion != null) {
+      val value = parseNumber(conversion.groupValues[1]) ?: return false
+      val from = conversion.groupValues[2]
+      val to = conversion.groupValues[3]
+      val result = when {
+        (from == "kilometros" || from == "km") && to == "millas" -> value * 0.621371
+        from == "millas" && (to == "kilometros" || to == "km") -> value * 1.60934
+        from == "grados" && to == "fahrenheit" -> value * 9 / 5 + 32
+        (from == "kilos" || from == "kilogramos") && to == "libras" -> value * 2.20462
+        from == "metros" && to == "pies" -> value * 3.28084
+        else -> return false
+      }
+      speak("${formatNumber(value)} $from son ${formatNumber(result)} $to.")
+      return true
+    }
+    val match = Regex("(?:cuanto es |calcula )?([a-z0-9.]+) (por|mas|menos|entre|dividido entre|x) ([a-z0-9.]+)")
+      .find(text) ?: return false
+    val a = parseNumber(match.groupValues[1]) ?: return false
+    val b = parseNumber(match.groupValues[3]) ?: return false
+    val op = match.groupValues[2]
+    if ((op == "entre" || op == "dividido entre") && b == 0.0) {
+      speak("Eso no se puede: no se divide entre cero.")
+      return true
+    }
+    val result = when (op) {
+      "por", "x" -> a * b
+      "mas" -> a + b
+      "menos" -> a - b
+      else -> a / b
+    }
+    speak("${formatNumber(a)} $op ${formatNumber(b)} es ${formatNumber(result)}.")
+    return true
+  }
+
+  private fun speakHelp() {
+    speak(
+      "Puedo poner música, pausar, siguiente, anterior y volumen. También decirte la hora y la fecha, " +
+        "poner temporizadores, alarmas y recordatorios, decirte el clima, contar chistes y datos curiosos, " +
+        "guardar tu lista de compras y hacer cuentas. Solo di Capuchino y tu pedido. " +
+        "Para apagarme di: Capuchino, apágate.",
+    )
+  }
+
   private fun playQuery(query: String) {
     if (query.isBlank()) {
       awaitingCommandUntil = System.currentTimeMillis() + 9000L
@@ -533,6 +999,7 @@ class VoiceListenService : Service() {
   companion object {
     private const val TAG = "VoiceListen"
     private const val CHANNEL_ID = "dj_voice_listen"
+    private const val ALERT_CHANNEL_ID = "dj_voice_alerts"
     private const val NOTIFICATION_ID = 4711
     const val ACTION_STOP = "echo.music.iad1tya.voice.STOP_LISTENING"
     private val WAKE_PHRASES = listOf(
