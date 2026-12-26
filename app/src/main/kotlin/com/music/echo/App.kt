@@ -28,6 +28,7 @@ import echo.music.iad1tya.di.ApplicationScope
 import echo.music.iad1tya.extensions.toEnum
 import echo.music.iad1tya.extensions.toInetSocketAddress
 import echo.music.iad1tya.utils.AppContextHolder
+import echo.music.iad1tya.utils.CacheAutoCleaner
 import echo.music.iad1tya.utils.CrashHandler
 import echo.music.iad1tya.utils.LocalAlbumArtFetcher
 import echo.music.iad1tya.utils.NewEpisodesWorker
@@ -113,6 +114,10 @@ class App : Application(), SingletonImageLoader.Factory, Configuration.Provider 
     if (!isMainProcess()) {
       return
     }
+
+    // Si la caché llegó a 1.6 GB, se borra en silencio antes de reproducir
+    // nada, para que la música no se quede en "cargando".
+    CacheAutoCleaner.cleanIfNeeded(this)
 
     AppContextHolder.initialize(this)
     NewEpisodesWorker.schedule(this)
