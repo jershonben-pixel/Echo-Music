@@ -115,6 +115,9 @@ class VoiceListenService : Service() {
   private var speaking = false
   private var destroyed = false
   private var awaitingCommandUntil = 0L
+  private var replyLang = "es"
+  private var recognizerLang = "es-MX"
+  private var ttsLangMissingNotified = false
   private var musicService: MusicService? = null
   private var bound = false
   private var savedVolume: Float? = null
@@ -257,8 +260,26 @@ class VoiceListenService : Service() {
   private fun applyVoiceStyle() {
     val engine = tts ?: return
     val style = VoiceListenPrefs.voiceStyle(this)
+    val locale = when (replyLang) {
+      "en" -> Locale.US
+      "de" -> Locale.GERMANY
+      "fr" -> Locale.FRANCE
+      "it" -> Locale.ITALY
+      "pt" -> Locale("pt", "BR")
+      else -> Locale("es", "MX")
+    }
+    val langResult = engine.setLanguage(locale)
+    if (langResult == TextToSpeech.LANG_MISSING_DATA || langResult == TextToSpeech.LANG_NOT_SUPPORTED) {
+      engine.setLanguage(Locale("es", "MX"))
+      if (!ttsLangMissingNotified) {
+        ttsLangMissingNotified = true
+        handler.post {
+          speak("Tu teléfono no tiene voz en ese idioma, te respondo en español.")
+        }
+      }
+    }
     val spanish = runCatching { engine.voices.orEmpty() }.getOrDefault(emptySet())
-      .filter { it.locale?.language.equals("es", ignoreCase = true) }
+      .filter { it.locale?.language.equals(replyLang, ignoreCase = true) }
     fun genderOf(name: String): String? {
       val n = name.lowercase(Locale.ROOT)
       return when {
@@ -271,7 +292,7 @@ class VoiceListenService : Service() {
     val chosen = wanted?.let { w ->
       spanish.firstOrNull { v ->
         genderOf(v.name + " " + v.features.joinToString(" ")) == w &&
-          v.locale?.country.equals("MX", ignoreCase = true)
+          v.locale?.country.equals(locale.country, ignoreCase = true)
       } ?: spanish.firstOrNull { v ->
         genderOf(v.name + " " + v.features.joinToString(" ")) == w
       }
@@ -382,8 +403,8 @@ class VoiceListenService : Service() {
     val rec = recognizer ?: return
     val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
       putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-      putExtra(RecognizerIntent.EXTRA_LANGUAGE, "es-MX")
-      putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "es-MX")
+      putExtra(RecognizerIntent.EXTRA_LANGUAGE, recognizerLang)
+      putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, recognizerLang)
       putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
       putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
       putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
@@ -411,19 +432,26 @@ class VoiceListenService : Service() {
     // ni siquiera el apagado (salvo la continuación inmediata tras
     // decir "Capuchino" a secas, que entra por awaitingCommandUntil).
     val wakeEarly = WAKE_PHRASES.firstOrNull { text.contains(it) }
-    if (wakeEarly != null && isOffCommand(text)) {
+    if (wakeEarly != null && isOffCommand(translateCommand(text, detectLanguage(text)))) {
       VoiceListenPrefs.setEnabled(this, false)
-      speak("Listo, dejo de escuchar. Hasta luego.")
+      replyLang = detectLanguage(text); speakL("Listo, dejo de escuchar. Hasta luego.", "Okay, I will stop listening. See you later.", "Alles klar, ich höre auf zuzuhören. Bis später.", "D'accord, j'arrête d'écouter. À plus tard.", "Va bene, smetto di ascoltare. A presto.", "Pronto, vou parar de ouvir. Até logo.")
       handler.postDelayed({ stopSelf() }, 2600L)
       return
     }
     val wake = WAKE_PHRASES.firstOrNull { text.contains(it) }
     if (wake != null) {
-      val command = text.substringAfter(wake).trim()
+      if (VoiceListenPrefs.voiceStyle(this) == VoiceListenPrefs.VOICE_PERRUNO) bark()
+      replyLang = detectLanguage(text)
+      recognizerLang = when (replyLang) {
+        "en" -> "en-US"; "de" -> "de-DE"; "fr" -> "fr-FR"
+        "it" -> "it-IT"; "pt" -> "pt-BR"; else -> "es-MX"
+      }
+      val rawCommand = text.substringAfter(wake).trim()
         .removePrefix("por favor").trim()
+      val command = translateCommand(rawCommand, replyLang)
       if (command.isBlank()) {
         awaitingCommandUntil = System.currentTimeMillis() + 9000L
-        speak("Dime, te escucho.")
+        speakL("Dime, te escucho.", "Tell me, I am listening.", "Sag es mir, ich höre zu.", "Dis-moi, je t'écoute.", "Dimmi, ti ascolto.", "Diga, estou ouvindo.")
       } else {
         awaitingCommandUntil = 0L
         handleCommand(command)
@@ -478,21 +506,21 @@ class VoiceListenService : Service() {
       }
       text == "pausa" || text.startsWith("pausa ") || text.contains("pausa la") ||
         text == "para" || text == "deten" -> {
-        player?.pause(); speak("Listo, pausé la canción.")
+        player?.pause(); speakL("Listo, pausé la canción.", "Done, I paused the song.", "Fertig, ich habe das Lied pausiert.", "C'est fait, j'ai mis la chanson en pause.", "Fatto, ho messo in pausa la canzone.", "Pronto, pausei a música.")
       }
       text == "sigue" || text == "continua" || text == "reanuda" ||
         text.contains("sigue la") || text.contains("continua la") -> {
-        player?.play(); speak("Claro, sigue la música.")
+        player?.play(); speakL("Claro, sigue la música.", "Sure, the music goes on.", "Klar, die Musik läuft weiter.", "Bien sûr, la musique continue.", "Certo, la musica continua.", "Claro, a música continua.")
       }
-      text.contains("siguiente") -> { player?.seekToNextMediaItem(); speak("Va, la siguiente.") }
-      text.contains("anterior") -> { player?.seekToPreviousMediaItem(); speak("Va, la anterior.") }
+      text.contains("siguiente") -> { player?.seekToNextMediaItem(); speakL("Va, la siguiente.", "Okay, next one.", "Alles klar, das nächste Lied.", "D'accord, la suivante.", "Va bene, la prossima.", "Certo, a próxima.") }
+      text.contains("anterior") -> { player?.seekToPreviousMediaItem(); speakL("Va, la anterior.", "Okay, previous one.", "Alles klar, das vorherige Lied.", "D'accord, la précédente.", "Va bene, la precedente.", "Certo, a anterior.") }
       text.contains("sube") && text.contains("volumen") -> {
         player?.let { it.volume = (it.volume + 0.2f).coerceIn(0f, 1f) }
-        speak("Listo, subí el volumen.")
+        speakL("Listo, subí el volumen.", "Done, volume up.", "Fertig, lauter gestellt.", "C'est fait, volume augmenté.", "Fatto, volume alzato.", "Pronto, aumentei o volume.")
       }
       text.contains("baja") && text.contains("volumen") -> {
         player?.let { it.volume = (it.volume - 0.2f).coerceIn(0f, 1f) }
-        speak("Listo, bajé el volumen.")
+        speakL("Listo, bajé el volumen.", "Done, volume down.", "Fertig, leiser gestellt.", "C'est fait, volume baissé.", "Fatto, volume abbassato.", "Pronto, abaixei o volume.")
       }
       text.contains("silencio") || text.contains("silencia") -> {
         player?.let { savedVolume = it.volume; it.volume = 0f }
@@ -511,7 +539,7 @@ class VoiceListenService : Service() {
         when {
           prefix != null -> playQuery(text.removePrefix(prefix).trim().removePrefix("de ").trim())
           text.split(" ").size >= 2 -> playQuery(text)
-          else -> speak("Perdón, no te entendí. Dime, por ejemplo: Capuchino, pon una canción.")
+          else -> speakL("Perdón, no te entendí. Dime, por ejemplo: Capuchino, pon una canción.", "Sorry, I did not understand. Say for example: Capuchino, play a song.", "Entschuldigung, ich habe dich nicht verstanden. Sag zum Beispiel: Capuchino, spiel ein Lied.", "Pardon, je n'ai pas compris. Dis par exemple : Capuchino, joue une chanson.", "Scusa, non ho capito. Di per esempio: Capuchino, riproduci una canzone.", "Desculpa, não entendi. Diga por exemplo: Capuchino, toca uma música.")
         }
       }
     }
@@ -549,10 +577,17 @@ class VoiceListenService : Service() {
     if (hour == 0) hour = 12
     val minute = now.get(java.util.Calendar.MINUTE)
     val ampm = if (now.get(java.util.Calendar.AM_PM) == java.util.Calendar.AM) "de la mañana" else "de la tarde"
-    speak(
-      if (minute == 0) "Son las $hour en punto $ampm."
-      else "Son las $hour y $minute $ampm.",
-    )
+    when (replyLang) {
+      "en" -> speak("It is $hour:${minute.toString().padStart(2, '0')} ${if (now.get(java.util.Calendar.AM_PM) == java.util.Calendar.AM) "AM" else "PM"}.")
+      "de" -> speak("Es ist ${now.get(java.util.Calendar.HOUR_OF_DAY)} Uhr $minute.")
+      "fr" -> speak("Il est ${now.get(java.util.Calendar.HOUR_OF_DAY)} heures $minute.")
+      "it" -> speak("Sono le ${now.get(java.util.Calendar.HOUR_OF_DAY)} e $minute.")
+      "pt" -> speak("São ${now.get(java.util.Calendar.HOUR_OF_DAY)} horas e $minute minutos.")
+      else -> speak(
+        if (minute == 0) "Son las $hour en punto $ampm."
+        else "Son las $hour y $minute $ampm.",
+      )
+    }
   }
 
   private fun speakDate() {
@@ -850,6 +885,17 @@ class VoiceListenService : Service() {
   private var factIndex = 0
 
   private fun speakJoke() {
+    if (replyLang != "es") {
+      speakL(
+        "",
+        "Why does the DJ dog never get lost? Because he always follows the beat. Woof!",
+        "Warum verirrt sich der DJ-Hund nie? Weil er immer dem Rhythmus folgt. Wuff!",
+        "Pourquoi le chien DJ ne se perd-il jamais ? Parce qu'il suit toujours le rythme. Ouaf !",
+        "Perché il cane DJ non si perde mai? Perché segue sempre il ritmo. Bau!",
+        "Por que o cachorro DJ nunca se perde? Porque ele sempre segue o ritmo. Au au!",
+      )
+      return
+    }
     val jokes = listOf(
       "¿Por qué el perro DJ nunca se pierde? Porque siempre sigue el ritmo. ¡Guau!",
       "¿Qué le dice una bocina a la otra? ¡Qué buen bajo tienes!",
@@ -963,6 +1009,176 @@ class VoiceListenService : Service() {
         "guardar tu lista de compras y hacer cuentas. Solo di Capuchino y tu pedido. " +
         "Para apagarme di: Capuchino, apágate.",
     )
+  }
+
+
+  /** Responde en el idioma detectado del comando. */
+  private fun speakL(es: String, en: String, de: String, fr: String, it: String, pt: String) {
+    speak(
+      when (replyLang) {
+        "en" -> en; "de" -> de; "fr" -> fr; "it" -> it; "pt" -> pt; else -> es
+      },
+    )
+  }
+
+  /** Detecta idioma por palabras clave (es, en, de, fr, it, pt). */
+  private fun detectLanguage(text: String): String {
+    val scores = mutableMapOf("es" to 0, "en" to 0, "de" to 0, "fr" to 0, "it" to 0, "pt" to 0)
+    fun hit(lang: String, vararg words: String) {
+      words.forEach { if (text.contains(it)) scores[lang] = (scores[lang] ?: 0) + 1 }
+    }
+    hit("es", "pon", "pausa", "siguiente", "que hora", "temporizador", "chiste", "clima", "apagate", "cancion", "gracias", "hola")
+    hit("en", "play", "pause", "next", "what time", "timer", "joke", "weather", "turn off", "song", "thank", "hello", "volume")
+    hit("de", "spiel", "nachster", "wie spat", "witz", "wetter", "ausschalten", "lied", "danke", "hallo", "lautstarke", "wecker")
+    hit("fr", "joue", "suivant", "quelle heure", "minuteur", "blague", "meteo", "eteins", "chanson", "merci", "bonjour", "reveille")
+    hit("it", "riproduci", "successivo", "che ora", "barzelletta", "meteo", "spegniti", "canzone", "grazie", "ciao", "sveglia")
+    hit("pt", "toca", "proxima", "que horas", "piada", "desliga", "musica", "obrigado", "ola", "despertador")
+    val best = scores.maxByOrNull { it.value }
+    return if (best == null || best.value == 0) "es" else best.key
+  }
+
+  /** Traduce comandos básicos de en/de/fr/it/pt a la forma interna en español. */
+  private fun translateCommand(text: String, lang: String): String {
+    if (lang == "es") return text
+    var t = " $text "
+    val table: List<Pair<String, String>> = when (lang) {
+      "en" -> listOf(
+        "what time is it" to "que hora es", "what day is it" to "que dia es",
+        "turn yourself off" to "apagate", "turn off" to "apagate", "stop listening" to "deja de escuchar",
+        "set a timer" to "pon un temporizador", "timer" to "temporizador",
+        "how much time is left" to "cuanto falta", "cancel the timer" to "cancela el temporizador",
+        "tell me a joke" to "cuentame un chiste", "joke" to "chiste",
+        "weather in" to "clima en", "weather" to "clima",
+        "wake me up" to "despiertame", "remind me" to "recuerdame",
+        "volume up" to "sube el volumen", "volume down" to "baja el volumen",
+        "next song" to "siguiente", "next" to "siguiente", "previous" to "anterior",
+        "pause" to "pausa", "resume" to "continua", "play" to "pon",
+        "minutes" to "minutos", "minute" to "minuto", "seconds" to "segundos",
+        "what can you do" to "que puedes hacer", "how are you" to "como estas",
+        "thank you" to "gracias", "hello" to "hola",
+      )
+      "de" -> listOf(
+        "wie spat ist es" to "que hora es", "welcher tag ist heute" to "que dia es",
+        "schalte dich aus" to "apagate", "ausschalten" to "apagate", "hor auf zuzuhoren" to "deja de escuchar",
+        "stelle einen timer" to "pon un temporizador", "timer" to "temporizador",
+        "wie viel zeit bleibt" to "cuanto falta", "timer abbrechen" to "cancela el temporizador",
+        "erzahl einen witz" to "cuentame un chiste", "witz" to "chiste",
+        "wetter in" to "clima en", "wetter" to "clima",
+        "weck mich" to "despiertame", "erinnere mich" to "recuerdame",
+        "lauter" to "sube el volumen", "leiser" to "baja el volumen",
+        "nachstes lied" to "siguiente", "nachster" to "siguiente", "vorheriges" to "anterior",
+        "pause" to "pausa", "weiter" to "continua", "spiel" to "pon",
+        "minuten" to "minutos", "minute" to "minuto", "sekunden" to "segundos",
+        "was kannst du" to "que puedes hacer", "wie geht es dir" to "como estas",
+        "danke" to "gracias", "hallo" to "hola",
+      )
+      "fr" -> listOf(
+        "quelle heure est il" to "que hora es", "quel jour sommes nous" to "que dia es",
+        "eteins toi" to "apagate", "arrete d ecouter" to "deja de escuchar",
+        "mets un minuteur" to "pon un temporizador", "minuteur" to "temporizador",
+        "combien de temps reste" to "cuanto falta", "annule le minuteur" to "cancela el temporizador",
+        "raconte une blague" to "cuentame un chiste", "blague" to "chiste",
+        "meteo a" to "clima en", "meteo" to "clima",
+        "reveille moi" to "despiertame", "rappelle moi" to "recuerdame",
+        "monte le volume" to "sube el volumen", "baisse le volume" to "baja el volumen",
+        "chanson suivante" to "siguiente", "suivant" to "siguiente", "precedent" to "anterior",
+        "pause" to "pausa", "reprends" to "continua", "joue" to "pon",
+        "minutes" to "minutos", "minute" to "minuto", "secondes" to "segundos",
+        "que sais tu faire" to "que puedes hacer", "comment vas tu" to "como estas",
+        "merci" to "gracias", "bonjour" to "hola",
+      )
+      "it" -> listOf(
+        "che ora e" to "que hora es", "che giorno e oggi" to "que dia es",
+        "spegniti" to "apagate", "smetti di ascoltare" to "deja de escuchar",
+        "imposta un timer" to "pon un temporizador", "timer" to "temporizador",
+        "quanto manca" to "cuanto falta", "annulla il timer" to "cancela el temporizador",
+        "racconta una barzelletta" to "cuentame un chiste", "barzelletta" to "chiste",
+        "meteo a" to "clima en", "meteo" to "clima",
+        "svegliami" to "despiertame", "ricordami" to "recuerdame",
+        "alza il volume" to "sube el volumen", "abbassa il volume" to "baja el volumen",
+        "prossima canzone" to "siguiente", "successivo" to "siguiente", "precedente" to "anterior",
+        "pausa" to "pausa", "riprendi" to "continua", "riproduci" to "pon",
+        "minuti" to "minutos", "minuto" to "minuto", "secondi" to "segundos",
+        "cosa sai fare" to "que puedes hacer", "come stai" to "como estas",
+        "grazie" to "gracias", "ciao" to "hola",
+      )
+      else -> listOf( // pt
+        "que horas sao" to "que hora es", "que dia e hoje" to "que dia es",
+        "desliga te" to "apagate", "desliga" to "apagate", "para de ouvir" to "deja de escuchar",
+        "poe um temporizador" to "pon un temporizador", "temporizador" to "temporizador",
+        "quanto falta" to "cuanto falta", "cancela o temporizador" to "cancela el temporizador",
+        "conta uma piada" to "cuentame un chiste", "piada" to "chiste",
+        "clima em" to "clima en", "clima" to "clima",
+        "acorda me" to "despiertame", "lembra me" to "recuerdame",
+        "aumenta o volume" to "sube el volumen", "abaixa o volume" to "baja el volumen",
+        "proxima musica" to "siguiente", "proxima" to "siguiente", "anterior" to "anterior",
+        "pausa" to "pausa", "continua" to "continua", "toca" to "pon", "reproduz" to "pon",
+        "minutos" to "minutos", "minuto" to "minuto", "segundos" to "segundos",
+        "o que voce sabe fazer" to "que puedes hacer", "como voce esta" to "como estas",
+        "obrigado" to "gracias", "ola" to "hola",
+      )
+    }
+    for ((from, to) in table) {
+      t = t.replace(" $from ", " $to ")
+    }
+    return t.trim().replace(Regex("\\s+"), " ")
+  }
+
+  /**
+   * Ladrido sintetizado en la app (sin archivos): dos ladridos cortos con
+   * barrido de tono y ruido, como gesto perruno al activarse/responder.
+   */
+  private fun bark() {
+    Thread {
+      runCatching {
+        val sampleRate = 44100
+        val barkMs = 160
+        val gapMs = 90
+        val totalMs = barkMs * 2 + gapMs
+        val samples = ShortArray(sampleRate * totalMs / 1000)
+        val random = java.util.Random(42)
+        fun addBark(startMs: Int) {
+          val start = sampleRate * startMs / 1000
+          val count = sampleRate * barkMs / 1000
+          var phase = 0.0
+          for (i in 0 until count) {
+            val t = i.toDouble() / count
+            val freq = 620.0 - 340.0 * t
+            phase += 2.0 * Math.PI * freq / sampleRate
+            val envelope = kotlin.math.sin(Math.PI * t).coerceAtLeast(0.0)
+            val tone = kotlin.math.sin(phase) * 0.75 + kotlin.math.sin(phase * 2) * 0.25
+            val noise = (random.nextDouble() * 2 - 1) * 0.18 * (1 - t)
+            val value = ((tone + noise) * envelope * 0.85).coerceIn(-1.0, 1.0)
+            val index = start + i
+            if (index in samples.indices) samples[index] = (value * Short.MAX_VALUE).toInt().toShort()
+          }
+        }
+        addBark(0)
+        addBark(barkMs + gapMs)
+        val track = android.media.AudioTrack.Builder()
+          .setAudioAttributes(
+            android.media.AudioAttributes.Builder()
+              .setUsage(android.media.AudioAttributes.USAGE_ASSISTANT)
+              .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH)
+              .build(),
+          )
+          .setAudioFormat(
+            android.media.AudioFormat.Builder()
+              .setSampleRate(sampleRate)
+              .setEncoding(android.media.AudioFormat.ENCODING_PCM_16BIT)
+              .setChannelMask(android.media.AudioFormat.CHANNEL_OUT_MONO)
+              .build(),
+          )
+          .setBufferSizeInBytes(samples.size * 2)
+          .setTransferMode(android.media.AudioTrack.MODE_STATIC)
+          .build()
+        track.write(samples, 0, samples.size)
+        track.play()
+        Thread.sleep((totalMs + 120).toLong())
+        track.stop()
+        track.release()
+      }
+    }.start()
   }
 
   private fun playQuery(query: String) {
