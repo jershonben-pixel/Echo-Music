@@ -172,6 +172,10 @@ class VoiceListenService : Service() {
   private var musicService: MusicService? = null
   private var bound = false
   private var savedVolume: Float? = null
+  // Si la música sonaba (o el comando fue poner música), al terminar de
+  // hablar debe seguir sonando: nunca quedarse pausada por el audio focus
+  // del reconocedor/TTS. Solo pausa si el comando fue pausa/silencio/apagar.
+  private var resumeMusicAfterSpeech = false
   private var audioFocusRequest: AudioFocusRequest? = null
   private var wakeBarkedAt = 0L
   private var consecutiveErrors = 0
@@ -320,6 +324,17 @@ class VoiceListenService : Service() {
       speaking = false
       abandonSpeechAudioFocus()
       restoreVolume()
+      if (resumeMusicAfterSpeech) {
+        resumeMusicAfterSpeech = false
+        handler.postDelayed({
+          runCatching {
+            val player = musicService?.player
+            if (player != null && !player.isPlaying && player.currentMediaItem != null) {
+              player.play()
+            }
+          }
+        }, 350L)
+      }
       scheduleListen(500L)
     }
   }
@@ -668,6 +683,12 @@ class VoiceListenService : Service() {
 
   private fun handleCommand(text: String) {
     val player = runCatching { musicService?.player }.getOrNull()
+    val wantsPause = text == "pausa" || text.startsWith("pausa ") || text.contains("pausa la") ||
+      text == "para" || text == "deten" || text.contains("silencio") || text.contains("silencia")
+    resumeMusicAfterSpeech = !wantsPause &&
+      (player?.isPlaying == true || player?.playWhenReady == true ||
+        text.startsWith("pon") || text.startsWith("reproduce") || text.startsWith("toca") ||
+        text == "sigue" || text == "continua" || text == "reanuda")
     when {
       text.contains("que hora es") || text == "la hora" -> speakTime()
       text.contains("que dia es") || text.contains("que fecha es") || text.contains("dia de hoy") -> speakDate()
@@ -1395,6 +1416,7 @@ class VoiceListenService : Service() {
         if (song == null) {
           speak("Perdón, no encontré $query.")
         } else {
+          resumeMusicAfterSpeech = true
           musicService?.playQueue(YouTubeQueue.radio(song.toMediaMetadata()))
           val by = song.artists.joinToString(", ") { it.name }
           speak(if (by.isBlank()) "Claro, pongo ${song.title}." else "Claro, pongo ${song.title}, de $by.")

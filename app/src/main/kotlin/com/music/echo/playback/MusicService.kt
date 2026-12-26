@@ -100,6 +100,7 @@ import echo.music.iad1tya.constants.CrossmixLengthKey
 import echo.music.iad1tya.constants.CrossmixStuntsKey
 import echo.music.iad1tya.constants.CrossmixStyleKey
 import echo.music.iad1tya.playback.smart.CrossmixLength
+import echo.music.iad1tya.voice.VoiceListenPrefs
 import echo.music.iad1tya.playback.smart.CrossmixPlanner
 import echo.music.iad1tya.playback.smart.CrossmixSettings
 import echo.music.iad1tya.playback.smart.CrossmixStyle
@@ -2807,7 +2808,13 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
       AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
         hasAudioFocus = false
         wasPlayingBeforeAudioFocusLoss = player.isPlaying
-        if (player.isPlaying) {
+        if (player.isPlaying && VoiceListenPrefs.isEnabled(this)) {
+          // DJ Capuchino escucha: el reconocedor pide el audio en cada
+          // ciclo de escucha. Pausar aquí dejaba la canción pausada tras
+          // decir «Capuchino, pon música»; mejor bajar el volumen
+          // (ducking) mientras escucha/responde y seguir sonando.
+          player.volume = if (isMuted.value) 0f else (playerVolume.value * 0.2f)
+        } else if (player.isPlaying) {
           player.pause()
         }
         lastAudioFocusState = focusChange

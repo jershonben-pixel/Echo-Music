@@ -667,9 +667,9 @@ fun HomeScreen(
               context.getString(R.string.download_failed),
               Toast.LENGTH_SHORT,
             ).show()
-            // DJ Capuchino: if the in-app download fails, open the direct
-            // APK link in the browser so the update can still be installed.
-            echo.music.iad1tya.echomusic.updater.openUpdateInBrowser(context, fallbackUrl)
+            // DJ Capuchino: updates stay inside the app. A browser download
+            // can end up partial and Android then shows a package-parse
+            // error, so on failure the user simply retries the red button.
           }
           WorkInfo.State.CANCELLED -> {
             isUpdateDownloading = false

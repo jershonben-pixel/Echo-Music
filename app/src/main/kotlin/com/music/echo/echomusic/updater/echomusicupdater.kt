@@ -204,7 +204,7 @@ fun UpdateScreen(navController: NavHostController) {
             scope.launch {
               snackbarHostState.showSnackbar(context.getString(R.string.download_failed))
             }
-            openUpdateInBrowser(context, fallbackUrl)
+            // Sin salto al navegador: la actualización se reintenta en la app.
           }
           WorkInfo.State.CANCELLED -> {
             isDownloading = false

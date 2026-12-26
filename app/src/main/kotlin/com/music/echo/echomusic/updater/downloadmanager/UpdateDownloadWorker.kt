@@ -17,6 +17,7 @@ import java.io.FileOutputStream
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.zip.ZipFile
 import java.util.zip.ZipInputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -119,10 +120,24 @@ class UpdateDownloadWorker(private val context: Context, workerParams: WorkerPar
         downloadDir.mkdirs()
       }
 
+      // DJ Capuchino: never download over the previous version's file and
+      // never hand the installer a partial file. Each version downloads to
+      // its own .part file; only a validated APK is renamed to the final
+      // per-version name. Stale partials from earlier attempts are removed.
+      downloadDir.listFiles()?.forEach { stale ->
+        if (stale.name.endsWith(".part") || stale.name == "DJ-Capuchino-Music.apk") stale.delete()
+      }
+      if (fileLength > 0 && downloadDir.usableSpace < fileLength + 32L * 1024 * 1024) {
+        throw IOException(
+          "No hay espacio suficiente en el teléfono para descargar la actualización. " +
+            "Libera espacio y vuelve a tocar Actualizar."
+        )
+      }
+      val safeVersion = version.replace(Regex("[^A-Za-z0-9._-]"), "_")
       val isZip = apkUrl.contains("nightly.link") || apkUrl.endsWith(".zip")
       val downloadFile =
-        if (isZip) File(downloadDir, "dj_capuchino_temp.zip")
-        else File(downloadDir, "DJ-Capuchino-Music.apk")
+        if (isZip) File(downloadDir, "dj_capuchino_temp.zip.part")
+        else File(downloadDir, "DJ-Capuchino-Music-$safeVersion.apk.part")
 
       var totalBytesRead: Long = 0
       connection.inputStream.use { inputStream ->
@@ -173,9 +188,18 @@ class UpdateDownloadWorker(private val context: Context, workerParams: WorkerPar
         throw RetryableDownloadException("Empty download")
       }
 
-      if (!isZip) return downloadFile
+      if (!isZip) {
+        val finalApk = File(downloadDir, "DJ-Capuchino-Music-$safeVersion.apk")
+        validateApkOrThrow(downloadFile)
+        if (finalApk.exists()) finalApk.delete()
+        if (!downloadFile.renameTo(finalApk)) {
+          downloadFile.copyTo(finalApk, overwrite = true)
+          downloadFile.delete()
+        }
+        return finalApk
+      }
 
-      val targetApkFile = File(downloadDir, "DJ-Capuchino-Music.apk")
+      val targetApkFile = File(downloadDir, "DJ-Capuchino-Music-$safeVersion.apk.part")
       var extracted = false
       try {
         ZipInputStream(downloadFile.inputStream()).use { zis ->
@@ -193,9 +217,52 @@ class UpdateDownloadWorker(private val context: Context, workerParams: WorkerPar
         if (downloadFile.exists()) downloadFile.delete()
       }
       if (!extracted) throw IOException("Could not find APK in zip")
-      return targetApkFile
+      validateApkOrThrow(targetApkFile)
+      val finalZipApk = File(downloadDir, "DJ-Capuchino-Music-$safeVersion.apk")
+      if (finalZipApk.exists()) finalZipApk.delete()
+      if (!targetApkFile.renameTo(finalZipApk)) {
+        targetApkFile.copyTo(finalZipApk, overwrite = true)
+        targetApkFile.delete()
+      }
+      return finalZipApk
     } finally {
       connection.disconnect()
+    }
+  }
+
+
+  /**
+   * DJ Capuchino: a download that merely has the right byte count can still
+   * be unusable on the device (truncated by a proxy, wrong file, corrupted
+   * storage). Verify it really is an installable, newer DJ Capuchino APK
+   * before the installer ever sees it; otherwise delete it and retry clean
+   * instead of showing Android's package-parse error.
+   */
+  private fun validateApkOrThrow(file: File) {
+    fun invalid(reason: String): Nothing {
+      if (file.exists()) file.delete()
+      throw RetryableDownloadException("Descarga no válida ($reason); reintentando")
+    }
+    if (file.length() < 10L * 1024 * 1024) invalid("archivo demasiado pequeño")
+    try {
+      ZipFile(file).use { zip ->
+        if (zip.getEntry("AndroidManifest.xml") == null) invalid("sin AndroidManifest")
+        if (zip.entries().asSequence().none { it.name.endsWith(".dex") }) invalid("sin código")
+      }
+    } catch (e: RetryableDownloadException) {
+      throw e
+    } catch (e: Exception) {
+      invalid("no es un APK íntegro")
+    }
+    val archiveInfo =
+      context.packageManager.getPackageArchiveInfo(file.absolutePath, 0)
+        ?: invalid("Android no pudo leer el paquete")
+    if (archiveInfo.packageName != context.packageName) invalid("paquete distinto")
+    val archiveVersion =
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) archiveInfo.longVersionCode
+      else @Suppress("DEPRECATION") archiveInfo.versionCode.toLong()
+    if (archiveVersion <= BuildConfig.VERSION_CODE.toLong()) {
+      invalid("versión no es más nueva")
     }
   }
 
