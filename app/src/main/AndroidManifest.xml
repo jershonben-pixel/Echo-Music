@@ -700,6 +700,11 @@
             android:name=".recognition.RecognitionForegroundService"
             android:exported="false"
             android:foregroundServiceType="microphone" />
+        <!-- Escucha por voz siempre activa de DJ Capuchino (solo si el usuario la autoriza) -->
+        <service
+            android:name="echo.music.iad1tya.voice.VoiceListenService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
         <!-- Music Recognizer Quick Settings Tile -->
         <service
             android:name=".quicksettings.MusicRecognizerTileService"

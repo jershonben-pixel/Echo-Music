@@ -1,5 +1,6 @@
 package echo.music.iad1tya.ui.screens.settings
 
+import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -30,7 +31,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.*
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -69,6 +73,8 @@ import echo.music.iad1tya.ui.theme.isNothingTheme
 import echo.music.iad1tya.ui.theme.nothing
 import echo.music.iad1tya.ui.utils.backToMain
 import echo.music.iad1tya.utils.rememberPreference
+import echo.music.iad1tya.voice.VoiceListenPrefs
+import kotlinx.coroutines.delay
 
 private enum class SettingsCategory(val label: String) {
   ALL("All"),
@@ -197,7 +203,168 @@ fun SettingsScreen(
     }
   }
 
+
+  // Escucha por voz siempre activa de DJ Capuchino: solo se enciende si el
+  // usuario la autoriza; queda prendida hasta que la apague.
+  var voiceListenOn by remember {
+    mutableStateOf(VoiceListenPrefs.isEnabled(context) && VoiceListenPrefs.hasMicPermission(context))
+  }
+  var voiceStyle by remember { mutableStateOf(VoiceListenPrefs.voiceStyle(context)) }
+  var showVoiceExplain by remember { mutableStateOf(false) }
+  var showVoicePicker by remember { mutableStateOf(false) }
+  LaunchedEffect(Unit) {
+    while (true) {
+      delay(2000L)
+      voiceListenOn =
+        VoiceListenPrefs.isEnabled(context) && VoiceListenPrefs.hasMicPermission(context)
+      voiceStyle = VoiceListenPrefs.voiceStyle(context)
+    }
+  }
+  val voicePermissionLauncher =
+    rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+      if (result[Manifest.permission.RECORD_AUDIO] == true) {
+        VoiceListenPrefs.start(context)
+        voiceListenOn = true
+        Toast.makeText(
+          context,
+          "DJ Capuchino te escucha. Di «Capuchino» y tu pedido.",
+          Toast.LENGTH_LONG,
+        ).show()
+      } else {
+        voiceListenOn = false
+        Toast.makeText(
+          context,
+          "Sin permiso de micrófono no puedo escucharte.",
+          Toast.LENGTH_LONG,
+        ).show()
+      }
+    }
+  fun voiceStyleLabel(style: String): String = when (style) {
+    VoiceListenPrefs.VOICE_HOMBRE -> "Hombre"
+    VoiceListenPrefs.VOICE_MUJER -> "Mujer"
+    else -> "Perruno 🐶"
+  }
+
+  if (showVoiceExplain) {
+    AlertDialog(
+      onDismissRequest = { showVoiceExplain = false },
+      title = { Text("🎤 Escucha por voz siempre activa") },
+      text = {
+        Text(
+          "Si lo autorizas, DJ Capuchino quedará escuchando hasta que tú lo apagues: " +
+            "desde este interruptor, desde la notificación o diciendo «Capuchino, apágate».\n\n" +
+            "Solo responderá si le dices «Capuchino». Ejemplos: «Capuchino, pon una canción», " +
+            "«Capuchino, pausa», «Capuchino, siguiente».\n\n" +
+            "Quedará una notificación visible mientras escuche y gastará algo más de batería.",
+        )
+      },
+      confirmButton = {
+        TextButton(
+          onClick = {
+            showVoiceExplain = false
+            val permissions = mutableListOf(Manifest.permission.RECORD_AUDIO)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+              permissions.add(Manifest.permission.POST_NOTIFICATIONS)
+            }
+            voicePermissionLauncher.launch(permissions.toTypedArray())
+          },
+        ) { Text("Autorizar y encender") }
+      },
+      dismissButton = {
+        TextButton(onClick = { showVoiceExplain = false }) { Text("Ahora no") }
+      },
+    )
+  }
+
+  if (showVoicePicker) {
+    AlertDialog(
+      onDismissRequest = { showVoicePicker = false },
+      title = { Text("Voz de DJ Capuchino") },
+      text = {
+        Column {
+          listOf(
+            VoiceListenPrefs.VOICE_HOMBRE to "Voz de hombre",
+            VoiceListenPrefs.VOICE_MUJER to "Voz de mujer",
+            VoiceListenPrefs.VOICE_PERRUNO to "Perruno 🐶 (juguetón, con ¡guau!)",
+          ).forEach { (style, label) ->
+            Row(
+              verticalAlignment = Alignment.CenterVertically,
+              modifier = Modifier.fillMaxWidth(),
+            ) {
+              RadioButton(
+                selected = voiceStyle == style,
+                onClick = {
+                  voiceStyle = style
+                  VoiceListenPrefs.setVoiceStyle(context, style)
+                  showVoicePicker = false
+                },
+              )
+              Text(label)
+            }
+          }
+        }
+      },
+      confirmButton = {
+        TextButton(onClick = { showVoicePicker = false }) { Text("Cerrar") }
+      },
+    )
+  }
+
   val audioItems = buildList {
+    if (matches("escucha por voz", "capuchino", "microfono", "voz", "voice")) {
+      add(
+        Material3SettingsItem(
+          icon = painterResource(R.drawable.mic),
+          title = { Text("Escucha por voz siempre activa") },
+          description = {
+            Text(
+              if (voiceListenOn) {
+                "Prendida: di «Capuchino» y tu pedido. Di «Capuchino, apágate» para apagarla."
+              } else {
+                "Apagada. Si la autorizas, quedará escuchando hasta que la apagues."
+              },
+            )
+          },
+          trailingContent = {
+            Switch(
+              checked = voiceListenOn,
+              onCheckedChange = { turnOn ->
+                if (turnOn) {
+                  if (VoiceListenPrefs.hasMicPermission(context)) {
+                    VoiceListenPrefs.start(context)
+                    voiceListenOn = true
+                  } else {
+                    showVoiceExplain = true
+                  }
+                } else {
+                  VoiceListenPrefs.stop(context)
+                  voiceListenOn = false
+                }
+              },
+            )
+          },
+          onClick = {
+            if (voiceListenOn) {
+              VoiceListenPrefs.stop(context)
+              voiceListenOn = false
+            } else if (VoiceListenPrefs.hasMicPermission(context)) {
+              VoiceListenPrefs.start(context)
+              voiceListenOn = true
+            } else {
+              showVoiceExplain = true
+            }
+          },
+        ),
+      )
+      add(
+        Material3SettingsItem(
+          icon = painterResource(R.drawable.mic),
+          title = { Text("Voz de DJ Capuchino") },
+          description = { Text("Te responde con voz de: " + voiceStyleLabel(voiceStyle)) },
+          onClick = { showVoicePicker = true },
+        ),
+      )
+    }
     if (matches(playerText, playerDesc, "crossfade", "crossmix", "automix", "quality")) {
       add(
         Material3SettingsItem(
