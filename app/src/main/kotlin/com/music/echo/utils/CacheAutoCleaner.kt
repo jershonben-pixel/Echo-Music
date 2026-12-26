@@ -29,7 +29,7 @@ import timber.log.Timber
 object CacheAutoCleaner {
 
   /** 1.6 GB en bytes. */
-  const val MAX_CACHE_BYTES: Long = (1.6 * 1024 * 1024 * 1024).toLong()
+  const val MAX_CACHE_BYTES: Long = 1717986918L // 1.6 * 1024^3
 
   fun cleanIfNeeded(context: Context) {
     try {
