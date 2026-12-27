@@ -34,7 +34,7 @@ jobs:
           }
           
           class VoiceListenService''')
-          rep(V,'import java.net.URLEncoder','import java.net.URLEncoder\nimport java.io.File\nimport java.io.FileOutputStream\nimport java.util.zip.ZipInputStream')
+          rep(V,'import android.Manifest','import android.Manifest\nimport java.io.File\nimport java.io.FileOutputStream\nimport java.util.zip.ZipInputStream')
           rep(V,'    private var listening = false','''    private var listening = false
               private var voskModel: org.vosk.Model? = null
               private var voskRecognizer: org.vosk.Recognizer? = null
