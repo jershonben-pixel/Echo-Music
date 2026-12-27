@@ -1,0 +1,316 @@
+name: Patch 1.4.13.8
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Aplicar parche
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, sys
+          def read(p): return pathlib.Path(p).read_text()
+          def write(p,s): pathlib.Path(p).write_text(s)
+          def rep(p,old,new,cnt=1):
+              s=read(p); assert old in s, (p,old[:80]); write(p,s.replace(old,new,cnt))
+          def repre(p,pat,new):
+              s=read(p); s2,n=re.subn(pat,new,s,count=1,flags=re.S); assert n==1,(p,pat[:80]); write(p,s2)
+          V='app/src/main/kotlin/com/music/echo/voice/VoiceListenService.kt'
+          S='app/src/main/kotlin/com/music/echo/ui/screens/settings/SettingsScreen.kt'
+          M='app/src/main/AndroidManifest.xml'
+          B='app/build.gradle.kts'
+          rep(B,'versionCode = 205','versionCode = 206')
+          rep(B,'versionName = "1.4.13.7"','versionName = "1.4.13.8"')
+          rep(B,'implementation(libs.media3.exoplayer)','implementation(libs.media3.exoplayer)\n    implementation("com.alphacephei:vosk-android:0.3.47")')
+          d=read('docs/index.html'); assert '1.4.13.7' in d; write('docs/index.html',d.replace('1.4.13.7','1.4.13.8'))
+          rep(V,'\n}\n\nclass VoiceListenService',r'''
+              fun isHourlyEnabled(context: Context): Boolean = prefs(context).getBoolean("hourly_enabled", false)
+              fun setHourlyEnabled(context: Context, enabled: Boolean) { prefs(context).edit().putBoolean("hourly_enabled", enabled).apply() }
+              fun tempUnit(context: Context): String = prefs(context).getString("temp_unit", "C") ?: "C"
+              fun setTempUnit(context: Context, unit: String) { prefs(context).edit().putString("temp_unit", unit).apply() }
+          }
+          
+          class VoiceListenService''')
+          rep(V,'import java.net.URLEncoder','import java.net.URLEncoder\nimport java.io.File\nimport java.io.FileOutputStream\nimport java.util.zip.ZipInputStream')
+          rep(V,'    private var listening = false','''    private var listening = false
+              private var voskModel: org.vosk.Model? = null
+              private var voskRecognizer: org.vosk.Recognizer? = null
+              private var voskService: org.vosk.android.SpeechService? = null
+              @Volatile private var wakeListening = false
+              @Volatile private var wakePreparing = false
+              @Volatile private var lastWakeAt = 0L''')
+          rep(V,'''    private fun startListening() {
+          if (destroyed || listening || speaking) return''','''    private fun startListening() {
+          if (destroyed || listening || speaking) return
+          if (System.currentTimeMillis() > awaitingCommandUntil) { startSilentWake(); return }''')
+          s=read(V); write(V,s.replace('runCatching { recognizer?.stop() }','runCatching { recognizer?.stop() }; stopSilentWake()'))
+          rep(V,'        destroyed = true','        destroyed = true\n        runCatching { voskModel?.close() }; voskModel = null')
+          wake=r'''
+              private fun startSilentWake() {
+                  if (destroyed || speaking || listening || wakeListening) return
+                  if (System.currentTimeMillis() <= awaitingCommandUntil) { scheduleListen(200); return }
+                  val model = voskModel
+                  if (model == null) { prepareWakeModel(); return }
+                  try {
+                      val rec = org.vosk.Recognizer(model, 16000f, "[\"capuchino\", \"capuccino\", \"cappuccino\", \"[unk]\"]")
+                      rec.setWords(false)
+                      voskRecognizer = rec
+                      val svc = org.vosk.android.SpeechService(rec, 16000f)
+                      voskService = svc
+                      wakeListening = true
+                      setStatus("Escuchando en silencio… di «Capuchino»")
+                      svc.startListening(object : org.vosk.android.RecognitionListener {
+                          override fun onPartialResult(hypothesis: String?) { checkWake(hypothesis) }
+                          override fun onResult(hypothesis: String?) { checkWake(hypothesis) }
+                          override fun onFinalResult(hypothesis: String?) { checkWake(hypothesis) }
+                          override fun onError(exception: Exception?) { handler.post { wakeListening = false; if (!destroyed) scheduleListen(5000) } }
+                          override fun onTimeout() {}
+                      })
+                  } catch (e: Exception) {
+                      wakeListening = false
+                      setStatus("Escuchando en silencio… di «Capuchino»", lastError = e.message)
+                      handler.postDelayed({ if (!destroyed) startSilentWake() }, 30000)
+                  }
+              }
+              private fun checkWake(hypothesis: String?) {
+                  val h = hypothesis?.lowercase() ?: return
+                  if (h.contains("capuchin") || h.contains("capuccino") || h.contains("cappuccino")) onWakeDetected()
+              }
+              private fun onWakeDetected() {
+                  val now = System.currentTimeMillis()
+                  if (!wakeListening || now - lastWakeAt < 3000) return
+                  lastWakeAt = now
+                  handler.post {
+                      if (destroyed || speaking) return@post
+                      stopSilentWake()
+                      wakeBarkedAt = now
+                      awaitingCommandUntil = now + 9000
+                      pauseMusicForCommand()
+                      if (VoiceListenPrefs.voiceStyle(this) == VoiceListenPrefs.VOICE_PERRUNO) bark()
+                      setStatus("Te escucho…")
+                      scheduleListen(250)
+                  }
+              }
+              private fun stopSilentWake() {
+                  wakeListening = false
+                  runCatching { voskService?.stop() }
+                  runCatching { voskService?.shutdown() }
+                  voskService = null
+                  runCatching { voskRecognizer?.close() }
+                  voskRecognizer = null
+              }
+              private fun prepareWakeModel() {
+                  if (wakePreparing) return
+                  wakePreparing = true
+                  setStatus("Preparando escucha silenciosa de Capuchino…")
+                  Thread {
+                      try {
+                          val dir = File(filesDir, "vosk-model-small-es-0.42")
+                          if (!File(dir, "am/final.mdl").exists()) {
+                              if (dir.exists()) dir.deleteRecursively()
+                              val zip = File(cacheDir, "vosk-model-small-es-0.42.zip")
+                              java.net.URL("https://alphacephei.com/vosk/models/vosk-model-small-es-0.42.zip").openStream().use { input -> FileOutputStream(zip).use { input.copyTo(it) } }
+                              ZipInputStream(zip.inputStream()).use { zis ->
+                                  var entry = zis.nextEntry
+                                  while (entry != null) {
+                                      val out = File(filesDir, entry.name)
+                                      if (out.canonicalPath.startsWith(filesDir.canonicalPath)) {
+                                          if (entry.isDirectory) out.mkdirs() else { out.parentFile?.mkdirs(); FileOutputStream(out).use { zis.copyTo(it) } }
+                                      }
+                                      entry = zis.nextEntry
+                                  }
+                              }
+                              zip.delete()
+                          }
+                          val model = org.vosk.Model(dir.absolutePath)
+                          handler.post { wakePreparing = false; voskModel = model; if (!destroyed && !speaking && System.currentTimeMillis() > awaitingCommandUntil) startSilentWake() }
+                      } catch (e: Exception) {
+                          handler.post { wakePreparing = false; setStatus("Preparando escucha silenciosa… revisa tu conexión", lastError = e.message); handler.postDelayed({ if (!destroyed) startSilentWake() }, 60000) }
+                      }
+                  }.start()
+              }
+          '''
+          rep(V,'    private fun normalize(',wake+'    private fun normalize(')
+          rep(M,'<application','<uses-permission android:name="android.permission.USE_EXACT_ALARM" />\n    <application')
+          rep(M,'</application>',r'''<receiver android:name="echo.music.iad1tya.voice.HourlyReceiver" android:exported="true">
+              <intent-filter>
+                  <action android:name="android.intent.action.BOOT_COMPLETED" />
+                  <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+              </intent-filter>
+          </receiver>
+      </application>''')
+          rep(S,'import echo.music.iad1tya.voice.VoiceListenPrefs','import echo.music.iad1tya.voice.VoiceListenPrefs\nimport echo.music.iad1tya.voice.HourlyAnnouncer')
+          repre(S,r'(var voiceStyle by remember \{ mutableStateOf\(VoiceListenPrefs\.voiceStyle\(context\)\) \})',r'\1\n    var hourlyEnabled by remember { mutableStateOf(VoiceListenPrefs.isHourlyEnabled(context)) }\n    var tempUnit by remember { mutableStateOf(VoiceListenPrefs.tempUnit(context)) }')
+          rep(S,'    fun voiceStyleLabel(): String {',r'''
+      val locationPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { }
+      fun voiceStyleLabel(): String {''')
+          hourly_items=r'''
+                  add(
+                      SettingsItem(
+                          title = "Aviso cada hora",
+                          description = "Capuchino te informa la hora y el clima de tu ciudad",
+                          icon = Icons.AutoMirrored.Rounded.VolumeUp,
+                          trailingContent = {
+                              Switch(checked = hourlyEnabled, onCheckedChange = { checked ->
+                                  hourlyEnabled = checked
+                                  VoiceListenPrefs.setHourlyEnabled(context, checked)
+                                  if (checked) {
+                                      if (!VoiceListenPrefs.hasLocationPermission(context)) locationPermissionLauncher.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION))
+                                      HourlyAnnouncer.schedule(context)
+                                  } else HourlyAnnouncer.cancel(context)
+                              })
+                          },
+                          onClick = {
+                              val checked = !hourlyEnabled
+                              hourlyEnabled = checked
+                              VoiceListenPrefs.setHourlyEnabled(context, checked)
+                              if (checked) HourlyAnnouncer.schedule(context) else HourlyAnnouncer.cancel(context)
+                          },
+                      ),
+                  )
+                  add(
+                      SettingsItem(
+                          title = "Temperatura del aviso",
+                          description = if (tempUnit == "F") "Grados Fahrenheit (°F)" else "Grados centígrados (°C)",
+                          icon = Icons.AutoMirrored.Rounded.VolumeUp,
+                          trailingContent = { Text(text = "°$tempUnit", style = MaterialTheme.typography.titleMedium) },
+                          onClick = {
+                              tempUnit = if (tempUnit == "F") "C" else "F"
+                              VoiceListenPrefs.setTempUnit(context, tempUnit)
+                          },
+                      ),
+                  )'''
+          repre(S,r'(onClick = \{ showVoicePicker = true \},\s*\),\s*\))',lambda m: m.group(1)+hourly_items)
+          A='app/src/main/kotlin/com/music/echo/MainActivity.kt'
+          rep(A,'import echo.music.iad1tya.voice.VoiceListenPrefs','import echo.music.iad1tya.voice.VoiceListenPrefs\nimport echo.music.iad1tya.voice.HourlyAnnouncer')
+          rep(A,'VoiceListenPrefs.ensureRunning(this)','VoiceListenPrefs.ensureRunning(this)\n        HourlyAnnouncer.scheduleIfEnabled(this)')
+          print('parche ok')
+          PY
+      - name: Escribir aviso cada hora
+        run: |
+          cat > app/src/main/kotlin/com/music/echo/voice/HourlyAnnouncer.kt <<'KT'
+          package echo.music.iad1tya.voice
+          import android.Manifest
+          import android.app.AlarmManager
+          import android.app.PendingIntent
+          import android.content.BroadcastReceiver
+          import android.content.Context
+          import android.content.Intent
+          import android.content.pm.PackageManager
+          import android.location.Geocoder
+          import android.location.LocationManager
+          import android.media.AudioAttributes
+          import android.media.AudioFocusRequest
+          import android.media.AudioManager
+          import android.os.Build
+          import android.os.Handler
+          import android.os.Looper
+          import android.speech.tts.TextToSpeech
+          import android.speech.tts.UtteranceProgressListener
+          import androidx.core.content.ContextCompat
+          import org.json.JSONObject
+          import java.net.URL
+          import java.util.Calendar
+          import java.util.Locale
+          import java.util.concurrent.atomic.AtomicBoolean
+          import kotlin.math.roundToInt
+          object HourlyAnnouncer {
+              fun scheduleIfEnabled(context: Context) { if (VoiceListenPrefs.isHourlyEnabled(context)) schedule(context) }
+              private fun pending(context: Context): PendingIntent = PendingIntent.getBroadcast(context, 1388, Intent(context, HourlyReceiver::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+              fun schedule(context: Context) {
+                  val cal = Calendar.getInstance().apply { add(Calendar.HOUR_OF_DAY, 1); set(Calendar.MINUTE, 0); set(Calendar.SECOND, 2); set(Calendar.MILLISECOND, 0) }
+                  val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+                  try {
+                      if (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, cal.timeInMillis, pending(context))
+                      else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, cal.timeInMillis, pending(context))
+                  } catch (_: Exception) { runCatching { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, cal.timeInMillis, pending(context)) } }
+              }
+              fun cancel(context: Context) { runCatching { (context.getSystemService(Context.ALARM_SERVICE) as AlarmManager).cancel(pending(context)) } }
+              fun announce(context: Context, done: () -> Unit) {
+                  Thread {
+                      val phrase = runCatching { buildPhrase(context) }.getOrNull()
+                      if (phrase == null) { done(); return@Thread }
+                      Handler(Looper.getMainLooper()).post { speak(context, phrase, done) }
+                  }.start()
+              }
+              private fun buildPhrase(context: Context): String? {
+                  val prefs = context.getSharedPreferences("dj_capuchino", Context.MODE_PRIVATE)
+                  var lat = prefs.getString("last_lat", null)?.toDoubleOrNull()
+                  var lon = prefs.getString("last_lon", null)?.toDoubleOrNull()
+                  var city = prefs.getString("last_city", null)
+                  val hasPerm = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED || ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                  if (hasPerm) {
+                      val lm = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
+                      val loc = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER, LocationManager.PASSIVE_PROVIDER).mapNotNull { p -> runCatching { lm.getLastKnownLocation(p) }.getOrNull() }.maxByOrNull { it.time }
+                      if (loc != null) {
+                          lat = loc.latitude; lon = loc.longitude
+                          city = runCatching { @Suppress("DEPRECATION") Geocoder(context, Locale("es", "MX")).getFromLocation(loc.latitude, loc.longitude, 1)?.firstOrNull()?.let { it.locality ?: it.subAdminArea ?: it.adminArea } }.getOrNull() ?: city
+                          prefs.edit().putString("last_lat", lat.toString()).putString("last_lon", lon.toString()).putString("last_city", city).apply()
+                      }
+                  }
+                  if (lat == null || lon == null) return null
+                  val unit = VoiceListenPrefs.tempUnit(context)
+                  val unitParam = if (unit == "F") "fahrenheit" else "celsius"
+                  val url = "https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon&current=temperature_2m,weather_code&temperature_unit=$unitParam"
+                  val json = JSONObject(URL(url).readText())
+                  val current = json.getJSONObject("current")
+                  val temp = current.getDouble("temperature_2m").roundToInt()
+                  val desc = weatherDesc(current.optInt("weather_code", -1))
+                  val hour24 = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+                  val hour12 = when { hour24 == 0 -> 12; hour24 > 12 -> hour24 - 12; else -> hour24 }
+                  val part = when (hour24) { in 0..5 -> "de la madrugada"; in 6..11 -> "de la mañana"; in 12..18 -> "de la tarde"; else -> "de la noche" }
+                  val verb = if (hour12 == 1) "es la 1" else "son las $hour12"
+                  val where = if (city.isNullOrBlank()) "en tu ciudad" else "en $city"
+                  val unitName = if (unit == "F") "grados Fahrenheit" else "grados centígrados"
+                  return "Capuchino te informa que: $verb $part y $where hay $temp $unitName, $desc."
+              }
+              private fun weatherDesc(code: Int): String = when (code) {
+                  0 -> "despejado"; 1, 2 -> "parcialmente nublado"; 3 -> "nublado"; 45, 48 -> "con niebla"
+                  51, 53, 55, 56, 57 -> "con llovizna"; 61, 63, 65, 66, 67, 80, 81, 82 -> "con lluvia"
+                  71, 73, 75, 77, 85, 86 -> "con nieve"; 95, 96, 99 -> "con tormenta"; else -> "con clima variable"
+              }
+              private fun speak(context: Context, phrase: String, done: () -> Unit) {
+                  val finished = AtomicBoolean(false)
+                  val am = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+                  var focus: AudioFocusRequest? = null
+                  var tts: TextToSpeech? = null
+                  fun finish() { if (finished.compareAndSet(false, true)) { VoiceListenPrefs.wakeCommandActive = false; runCatching { focus?.let { am.abandonAudioFocusRequest(it) } }; runCatching { tts?.shutdown() }; done() } }
+                  VoiceListenPrefs.wakeCommandActive = true
+                  focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK).setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()).build()
+                  runCatching { am.requestAudioFocus(focus!!) }
+                  Handler(Looper.getMainLooper()).postDelayed({ finish() }, 40000)
+                  tts = TextToSpeech(context.applicationContext) { status ->
+                      if (status != TextToSpeech.SUCCESS) { finish(); return@TextToSpeech }
+                      val engine = tts ?: return@TextToSpeech
+                      engine.language = Locale("es", "MX")
+                      runCatching { engine.voices?.firstOrNull { it.locale.language == "es" && (it.name.contains("male", true) || it.name.contains("-esd", true)) }?.let { engine.voice = it } }
+                      engine.setPitch(0.85f); engine.setSpeechRate(0.95f)
+                      engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                          override fun onStart(id: String?) {}
+                          override fun onDone(id: String?) { Handler(Looper.getMainLooper()).post { finish() } }
+                          @Deprecated("deprecated") override fun onError(id: String?) { Handler(Looper.getMainLooper()).post { finish() } }
+                      })
+                      engine.speak(phrase, TextToSpeech.QUEUE_FLUSH, null, "capuchino-hourly")
+                  }
+              }
+          }
+          class HourlyReceiver : BroadcastReceiver() {
+              override fun onReceive(context: Context, intent: Intent?) {
+                  HourlyAnnouncer.scheduleIfEnabled(context)
+                  if (intent?.action == Intent.ACTION_BOOT_COMPLETED || intent?.action == Intent.ACTION_MY_PACKAGE_REPLACED) return
+                  if (!VoiceListenPrefs.isHourlyEnabled(context)) return
+                  val pending = goAsync()
+                  HourlyAnnouncer.announce(context.applicationContext) { runCatching { pending.finish() } }
+              }
+          }
+          KT
+      - name: Guardar cambios
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "1.4.13.8 escucha silenciosa Capuchino y aviso cada hora"
+          git push
