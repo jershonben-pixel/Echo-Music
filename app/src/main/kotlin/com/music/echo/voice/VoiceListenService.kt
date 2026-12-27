@@ -73,9 +73,11 @@ object VoiceListenPrefs {
       .putBoolean(KEY_ENABLED, enabled).apply()
   }
 
+  // Por defecto voz de mujer; quien ya eligió otra en Ajustes conserva
+  // su elección guardada (hombre/mujer/perruno).
   fun voiceStyle(context: Context): String =
     context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-      .getString(KEY_VOICE, VOICE_PERRUNO) ?: VOICE_PERRUNO
+      .getString(KEY_VOICE, VOICE_MUJER) ?: VOICE_MUJER
 
   fun setVoiceStyle(context: Context, style: String) {
     context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
