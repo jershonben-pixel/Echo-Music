@@ -178,6 +178,11 @@ class VoiceListenService : Service() {
   // hablar debe seguir sonando: nunca quedarse pausada por el audio focus
   // del reconocedor/TTS. Solo pausa si el comando fue pausa/silencio/apagar.
   private var resumeMusicAfterSpeech = false
+  // Comportamiento tipo Alexa pedido por Popocho: al oír «Capuchino» la
+  // música se pausa mientras escucha/responde y reanuda sola al terminar;
+  // si pidieron otra canción, arranca la nueva en vez de la anterior.
+  private var wasPlayingBeforeCommand = false
+  private var commandPauseActive = false
   private var audioFocusRequest: AudioFocusRequest? = null
   private var wakeBarkedAt = 0L
   private var consecutiveErrors = 0
@@ -321,22 +326,52 @@ class VoiceListenService : Service() {
     })
   }
 
+
+  /** Pausa temporal al oír «Capuchino»: la música espera mientras escucha/responde. */
+  private fun pauseMusicForCommand() {
+    val player = runCatching { musicService?.player }.getOrNull() ?: return
+    if (!commandPauseActive) {
+      wasPlayingBeforeCommand = player.isPlaying || player.playWhenReady
+      commandPauseActive = true
+    }
+    if (player.isPlaying) runCatching { player.pause() }
+  }
+
+  /** Al terminar de responder: reanuda la misma, o la nueva si pidieron otra. */
+  private fun resumeMusicAfterCommand() {
+    // Dijo «Capuchino» a secas y estamos esperando el pedido: la música
+    // sigue en pausa mientras escucha; si no llega pedido, reanuda sola.
+    if (System.currentTimeMillis() < awaitingCommandUntil) {
+      val waitMs = awaitingCommandUntil - System.currentTimeMillis() + 400L
+      handler.postDelayed({
+        if (System.currentTimeMillis() >= awaitingCommandUntil && !speaking) {
+          resumeMusicAfterCommand()
+        }
+      }, waitMs)
+      return
+    }
+    val shouldResume = resumeMusicAfterSpeech ||
+      (commandPauseActive && wasPlayingBeforeCommand)
+    resumeMusicAfterSpeech = false
+    commandPauseActive = false
+    wasPlayingBeforeCommand = false
+    if (!shouldResume) return
+    handler.postDelayed({
+      runCatching {
+        val player = musicService?.player
+        if (player != null && !player.isPlaying && player.currentMediaItem != null) {
+          player.play()
+        }
+      }
+    }, 350L)
+  }
+
   private fun onSpeechDone() {
     handler.post {
       speaking = false
       abandonSpeechAudioFocus()
       restoreVolume()
-      if (resumeMusicAfterSpeech) {
-        resumeMusicAfterSpeech = false
-        handler.postDelayed({
-          runCatching {
-            val player = musicService?.player
-            if (player != null && !player.isPlaying && player.currentMediaItem != null) {
-              player.play()
-            }
-          }
-        }, 350L)
-      }
+      resumeMusicAfterCommand()
       scheduleListen(500L)
     }
   }
@@ -560,6 +595,7 @@ class VoiceListenService : Service() {
             System.currentTimeMillis() - wakeBarkedAt > 6000
           ) {
             wakeBarkedAt = System.currentTimeMillis()
+            pauseMusicForCommand()
             if (VoiceListenPrefs.voiceStyle(this@VoiceListenService) ==
               VoiceListenPrefs.VOICE_PERRUNO
             ) bark()
@@ -651,6 +687,7 @@ class VoiceListenService : Service() {
     }
     if (wakeMatch != null) {
       wakeBarkedAt = 0L
+      pauseMusicForCommand()
       if (VoiceListenPrefs.voiceStyle(this) == VoiceListenPrefs.VOICE_PERRUNO) bark()
       replyLang = detectLanguage(text)
       recognizerLang = when (replyLang) {
@@ -688,9 +725,15 @@ class VoiceListenService : Service() {
     val wantsPause = text == "pausa" || text.startsWith("pausa ") || text.contains("pausa la") ||
       text == "para" || text == "deten" || text.contains("silencio") || text.contains("silencia")
     resumeMusicAfterSpeech = !wantsPause &&
-      (player?.isPlaying == true || player?.playWhenReady == true ||
+      (wasPlayingBeforeCommand || player?.isPlaying == true ||
+        player?.playWhenReady == true ||
         text.startsWith("pon") || text.startsWith("reproduce") || text.startsWith("toca") ||
         text == "sigue" || text == "continua" || text == "reanuda")
+    if (wantsPause) {
+      // Pausa pedida por el usuario: no reanudar al terminar de hablar.
+      wasPlayingBeforeCommand = false
+      commandPauseActive = false
+    }
     when {
       text.contains("que hora es") || text == "la hora" -> speakTime()
       text.contains("que dia es") || text.contains("que fecha es") || text.contains("dia de hoy") -> speakDate()
@@ -729,8 +772,8 @@ class VoiceListenService : Service() {
         text.contains("sigue la") || text.contains("continua la") -> {
         player?.play(); speakL("Claro, sigue la música.", "Sure, the music goes on.", "Klar, die Musik läuft weiter.", "Bien sûr, la musique continue.", "Certo, la musica continua.", "Claro, a música continua.")
       }
-      text.contains("siguiente") -> { player?.seekToNextMediaItem(); speakL("Va, la siguiente.", "Okay, next one.", "Alles klar, das nächste Lied.", "D'accord, la suivante.", "Va bene, la prossima.", "Certo, a próxima.") }
-      text.contains("anterior") -> { player?.seekToPreviousMediaItem(); speakL("Va, la anterior.", "Okay, previous one.", "Alles klar, das vorherige Lied.", "D'accord, la précédente.", "Va bene, la precedente.", "Certo, a anterior.") }
+      text.contains("siguiente") -> { resumeMusicAfterSpeech = true; player?.seekToNextMediaItem(); speakL("Va, la siguiente.", "Okay, next one.", "Alles klar, das nächste Lied.", "D'accord, la suivante.", "Va bene, la prossima.", "Certo, a próxima.") }
+      text.contains("anterior") -> { resumeMusicAfterSpeech = true; player?.seekToPreviousMediaItem(); speakL("Va, la anterior.", "Okay, previous one.", "Alles klar, das vorherige Lied.", "D'accord, la précédente.", "Va bene, la precedente.", "Certo, a anterior.") }
       text.contains("sube") && text.contains("volumen") -> {
         player?.let { it.volume = (it.volume + 0.2f).coerceIn(0f, 1f) }
         speakL("Listo, subí el volumen.", "Done, volume up.", "Fertig, lauter gestellt.", "C'est fait, volume augmenté.", "Fatto, volume alzato.", "Pronto, aumentei o volume.")
