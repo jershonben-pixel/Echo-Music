@@ -24,7 +24,7 @@ jobs:
           B='app/build.gradle.kts'
           rep(B,'versionCode = 205','versionCode = 206')
           rep(B,'versionName = "1.4.13.7"','versionName = "1.4.13.8"')
-          rep(B,'implementation(libs.media3.exoplayer)','implementation(libs.media3.exoplayer)\n    implementation("com.alphacephei:vosk-android:0.3.47")')
+          rep(B,'implementation(libs.media3)','implementation(libs.media3)\n    implementation("com.alphacephei:vosk-android:0.3.47")')
           d=read('docs/index.html'); assert '1.4.13.7' in d; write('docs/index.html',d.replace('1.4.13.7','1.4.13.8'))
           rep(V,'\n}\n\nclass VoiceListenService',r'''
               fun isHourlyEnabled(context: Context): Boolean = prefs(context).getBoolean("hourly_enabled", false)
