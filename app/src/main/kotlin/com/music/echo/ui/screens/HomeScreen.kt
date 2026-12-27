@@ -1224,7 +1224,7 @@ fun HomeScreen(
                       val braveIntent =
                         Intent(
                             Intent.ACTION_VIEW,
-                            Uri.parse("https://m.youtube.com/"),
+                            Uri.parse("https://m.youtube.com/feed/library"),
                           )
                           .apply {
                             setPackage("com.brave.browser")
