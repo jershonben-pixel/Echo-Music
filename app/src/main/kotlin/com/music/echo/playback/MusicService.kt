@@ -2772,6 +2772,7 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
   }
 
   private fun handleAudioFocusChange(focusChange: Int) {
+    if (VoiceListenPrefs.isEnabled(this) && !VoiceListenPrefs.wakeCommandActive && (focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT || focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK)) { player.volume = if (isMuted.value) 0f else playerVolume.value; return }
     diagLog("focus", "audio focus change $focusChange")
     when (focusChange) {
       AudioManager.AUDIOFOCUS_GAIN,

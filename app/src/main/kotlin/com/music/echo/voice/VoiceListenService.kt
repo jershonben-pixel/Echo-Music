@@ -65,6 +65,15 @@ object VoiceListenPrefs {
   const val VOICE_MUJER = "mujer"
   const val VOICE_PERRUNO = "perruno"
 
+  /**
+   * Solo es true desde que se oye "Capuchino" hasta que el asistente
+   * termina de obedecer/responder. Mientras solo escucha (sin la palabra
+   * Capuchino) es false y la musica conserva su volumen normal: el
+   * reconocedor pide foco de audio en cada ciclo y eso NO debe bajarla.
+   */
+  @Volatile
+  var wakeCommandActive: Boolean = false
+
   fun isEnabled(context: Context): Boolean =
     context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_ENABLED, false)
 
@@ -246,7 +255,7 @@ class VoiceListenService : Service() {
   }
 
   override fun onDestroy() {
-    destroyed = true
+    destroyed = true; VoiceListenPrefs.wakeCommandActive = false
     handler.removeCallbacksAndMessages(null)
     runCatching { recognizer?.stopListening() }
     runCatching { recognizer?.destroy() }
@@ -329,6 +338,8 @@ class VoiceListenService : Service() {
 
   /** Pausa temporal al oír «Capuchino»: la música espera mientras escucha/responde. */
   private fun pauseMusicForCommand() {
+    // Solo se llega aqui tras oir "Capuchino": ahora si baja la musica.
+    VoiceListenPrefs.wakeCommandActive = true
     val player = runCatching { musicService?.player }.getOrNull() ?: return
     if (!commandPauseActive) {
       wasPlayingBeforeCommand = player.isPlaying || player.playWhenReady
@@ -350,6 +361,9 @@ class VoiceListenService : Service() {
       }, waitMs)
       return
     }
+    // Termino de obedecer/responder: vuelve el volumen normal y, de ahi
+    // en adelante, solo escuchar ya no baja la musica.
+    VoiceListenPrefs.wakeCommandActive = false
     val shouldResume = resumeMusicAfterSpeech ||
       (commandPauseActive && wasPlayingBeforeCommand)
     resumeMusicAfterSpeech = false
@@ -441,6 +455,8 @@ class VoiceListenService : Service() {
       return
     }
     speaking = true
+    // Respondiendo: solo en este momento se baja la musica.
+    VoiceListenPrefs.wakeCommandActive = true
     applyVoiceStyle()
     requestSpeechAudioFocus()
     runCatching { recognizer?.stopListening() }
