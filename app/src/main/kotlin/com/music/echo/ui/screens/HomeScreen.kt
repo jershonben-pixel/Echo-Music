@@ -1,5 +1,6 @@
 package echo.music.iad1tya.ui.screens
 
+import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -7,6 +8,8 @@ import android.os.Build
 import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Canvas
@@ -131,6 +134,7 @@ import coil3.request.crossfade
 import com.music.echo.utils.hapticScrollEdge
 import com.music.innertube.YouTube
 import echo.music.iad1tya.ui.player.drawSpaceStars
+import echo.music.iad1tya.voice.VoiceListenPrefs
 import com.music.innertube.models.AlbumItem
 import com.music.innertube.models.ArtistItem
 import com.music.innertube.models.PlaylistItem
@@ -1582,6 +1586,109 @@ fun HomeScreen(
                         }
                     },
                 )
+            }
+        }
+        item(key = "dj_capuchino_listen") {
+            // Botón pequeño de escucha: debajo de Radio/TV/Chat/Maps y
+            // arriba del botón rojo Actualizar, alineado a la derecha,
+            // sin tapar el nombre de la app ni otros botones.
+            var capuchinoListenOn by remember {
+                mutableStateOf(
+                    VoiceListenPrefs.isEnabled(context) &&
+                        VoiceListenPrefs.hasMicPermission(context),
+                )
+            }
+            LaunchedEffect(Unit) {
+                while (true) {
+                    delay(1000L)
+                    capuchinoListenOn =
+                        VoiceListenPrefs.isEnabled(context) &&
+                            VoiceListenPrefs.hasMicPermission(context)
+                }
+            }
+            val capuchinoPermissionLauncher =
+                rememberLauncherForActivityResult(
+                    ActivityResultContracts.RequestMultiplePermissions(),
+                ) { result ->
+                    if (result[Manifest.permission.RECORD_AUDIO] == true) {
+                        VoiceListenPrefs.start(context, greet = true)
+                        capuchinoListenOn = true
+                    } else {
+                        capuchinoListenOn = false
+                        Toast.makeText(
+                            context,
+                            "Acepta el permiso de micrófono para que Capuchino te escuche.",
+                            Toast.LENGTH_LONG,
+                        ).show()
+                    }
+                }
+            val capuchinoPulse = rememberInfiniteTransition(label = "CapuchinoListenPulse")
+            val capuchinoAlpha by capuchinoPulse.animateFloat(
+                initialValue = 0.55f,
+                targetValue = 1f,
+                animationSpec =
+                    infiniteRepeatable(
+                        animation = tween(900),
+                        repeatMode = RepeatMode.Reverse,
+                    ),
+                label = "capuchinoAlpha",
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 2.dp),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "Escucha",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 13.sp,
+                    color = if (capuchinoListenOn) Color(0xFF00B8A9) else Color(0xFF9A9A9A),
+                )
+                Spacer(Modifier.width(8.dp))
+                IconButton(
+                    onClick = {
+                        if (capuchinoListenOn) {
+                            VoiceListenPrefs.stop(context)
+                            capuchinoListenOn = false
+                            Toast.makeText(
+                                context,
+                                "Capuchino dejó de escuchar.",
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                        } else if (VoiceListenPrefs.hasMicPermission(context)) {
+                            VoiceListenPrefs.start(context, greet = true)
+                            capuchinoListenOn = true
+                        } else {
+                            val permissions = mutableListOf(Manifest.permission.RECORD_AUDIO)
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                permissions.add(Manifest.permission.POST_NOTIFICATIONS)
+                            }
+                            capuchinoPermissionLauncher.launch(permissions.toTypedArray())
+                        }
+                    },
+                    modifier = Modifier
+                        .size(44.dp)
+                        .background(
+                            color =
+                                if (capuchinoListenOn) {
+                                    Color(0xFF00B8A9).copy(alpha = capuchinoAlpha)
+                                } else {
+                                    Color(0xFF5A5A5A)
+                                },
+                            shape = CircleShape,
+                        ),
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.mic),
+                        contentDescription =
+                            if (capuchinoListenOn) "Apagar escucha de Capuchino"
+                            else "Prender escucha de Capuchino",
+                        tint = Color.White,
+                        modifier = Modifier.size(22.dp),
+                    )
+                }
             }
         }
         item(key = "dj_capuchino_update") {

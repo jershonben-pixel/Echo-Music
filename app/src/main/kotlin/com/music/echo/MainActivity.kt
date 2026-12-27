@@ -1510,36 +1510,6 @@ class MainActivity : ComponentActivity() {
           LocalListenTogetherManager provides listenTogetherManager,
           LocalExpandPlayer provides expandPlayer,
         ) {
-          // Botón grande de escucha en inicio: un toque prende/apaga,
-          // sincronizado con Ajustes y la notificación.
-          var capuchinoListenOn by remember {
-            mutableStateOf(
-              VoiceListenPrefs.isEnabled(context) && VoiceListenPrefs.hasMicPermission(context),
-            )
-          }
-          LaunchedEffect(Unit) {
-            while (true) {
-              delay(1000L)
-              capuchinoListenOn =
-                VoiceListenPrefs.isEnabled(context) && VoiceListenPrefs.hasMicPermission(context)
-            }
-          }
-          val capuchinoPermissionLauncher =
-            rememberLauncherForActivityResult(
-              ActivityResultContracts.RequestMultiplePermissions(),
-            ) { result ->
-              if (result[Manifest.permission.RECORD_AUDIO] == true) {
-                VoiceListenPrefs.start(context, greet = true)
-                capuchinoListenOn = true
-              } else {
-                capuchinoListenOn = false
-                Toast.makeText(
-                  context,
-                  "Acepta el permiso de micrófono para que Capuchino te escuche.",
-                  Toast.LENGTH_LONG,
-                ).show()
-              }
-            }
           Scaffold(
             snackbarHost = { SnackbarHost(snackbarHostState) },
             topBar = {
@@ -1705,77 +1675,6 @@ class MainActivity : ComponentActivity() {
                         },
                       ),
                   )
-                  }
-                  // Botón pequeño circular de micrófono a la derecha: no tapa
-                  // el nombre DJ Capuchino Music ni los botones de inicio.
-                  val capuchinoPulse =
-                    rememberInfiniteTransition(label = "CapuchinoListenPulse")
-                  val capuchinoAlpha by capuchinoPulse.animateFloat(
-                    initialValue = 0.55f,
-                    targetValue = 1f,
-                    animationSpec =
-                      infiniteRepeatable(
-                        animation = tween(900, easing = FastOutSlowInEasing),
-                        repeatMode = RepeatMode.Reverse,
-                      ),
-                    label = "capuchinoAlpha",
-                  )
-                  Row(
-                    modifier =
-                      Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp),
-                    horizontalArrangement = Arrangement.End,
-                    verticalAlignment = Alignment.CenterVertically,
-                  ) {
-                    Text(
-                      text = if (capuchinoListenOn) "Escucha" else "Escucha",
-                      fontWeight = FontWeight.Bold,
-                      fontSize = 13.sp,
-                      color =
-                        if (capuchinoListenOn) Color(0xFF00B8A9) else Color(0xFF9A9A9A),
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    IconButton(
-                      onClick = {
-                        if (capuchinoListenOn) {
-                          VoiceListenPrefs.stop(context)
-                          capuchinoListenOn = false
-                          Toast.makeText(
-                            context,
-                            "Capuchino dejó de escuchar.",
-                            Toast.LENGTH_SHORT,
-                          ).show()
-                        } else if (VoiceListenPrefs.hasMicPermission(context)) {
-                          VoiceListenPrefs.start(context, greet = true)
-                          capuchinoListenOn = true
-                        } else {
-                          val permissions = mutableListOf(Manifest.permission.RECORD_AUDIO)
-                          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                            permissions.add(Manifest.permission.POST_NOTIFICATIONS)
-                          }
-                          capuchinoPermissionLauncher.launch(permissions.toTypedArray())
-                        }
-                      },
-                      modifier =
-                        Modifier.size(44.dp)
-                          .background(
-                            color =
-                              if (capuchinoListenOn) {
-                                Color(0xFF00B8A9).copy(alpha = capuchinoAlpha)
-                              } else {
-                                Color(0xFF5A5A5A)
-                              },
-                            shape = CircleShape,
-                          ),
-                    ) {
-                      Icon(
-                        painter = painterResource(R.drawable.mic),
-                        contentDescription =
-                          if (capuchinoListenOn) "Apagar escucha de Capuchino"
-                          else "Prender escucha de Capuchino",
-                        tint = Color.White,
-                        modifier = Modifier.size(22.dp),
-                      )
-                    }
                   }
                 }
               }
