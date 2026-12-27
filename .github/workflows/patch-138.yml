@@ -15,7 +15,7 @@ jobs:
           def read(p): return pathlib.Path(p).read_text()
           def write(p,s): pathlib.Path(p).write_text(s)
           def rep(p,old,new,cnt=1):
-              s=read(p); assert old in s, (p,old[:80]); write(p,s.replace(old,new,cnt))
+              s=read(p); pat=''.join('[ 	]*' if c==' ' else re.escape(c) for c in old); s2,n=re.subn(pat,lambda m:new,s,count=cnt); assert n,(p,old[:80]); write(p,s2)
           def repre(p,pat,new):
               s=read(p); s2,n=re.subn(pat,new,s,count=1,flags=re.S); assert n==1,(p,pat[:80]); write(p,s2)
           V='app/src/main/kotlin/com/music/echo/voice/VoiceListenService.kt'
