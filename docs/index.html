@@ -1,1 +1,33 @@
-<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DJ Capuchino Music 1.4.13.12</title><style>body{font-family:sans-serif;text-align:center;padding:40px 20px;background:#121212;color:#fff}a{display:inline-block;background:#e53935;color:#fff;padding:18px 34px;border-radius:30px;font-size:20px;font-weight:bold;text-decoration:none}</style></head><body><h1>🎵 DJ Capuchino Music</h1><p>Versión 1.4.13.12 — descarga directa, sin anuncios.</p><a href="https://github.com/jershonben-pixel/Echo-Music/releases/download/v1.4.13.12/DJ-Capuchino-Music-1.4.13.12.apk">⬇ Descargar 1.4.13.12</a></body></html>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Descargar DJ Capuchino Music</title>
+<style>
+body{font-family:sans-serif;text-align:center;padding:48px 20px;background:#121212;color:#fff;margin:0}
+h1{font-size:32px}
+p{color:#ccc;font-size:17px}
+a{display:inline-block;background:#e53935;color:#fff;padding:22px 40px;border-radius:34px;font-size:23px;font-weight:bold;text-decoration:none;margin-top:18px}
+.small{font-size:14px;color:#999;margin-top:22px}
+</style>
+</head>
+<body>
+<h1>🎵 DJ Capuchino Music</h1>
+<p id="ver">Descarga directa, sin cuenta y sin anuncios.</p>
+<a id="dl" href="https://github.com/jershonben-pixel/Echo-Music/releases/download/v1.4.13.11/DJ-Capuchino-Music-1.4.13.11.apk">⬇ Descargar DJ Capuchino Music</a>
+<p class="small">Toca el botón y la descarga empieza sola. No necesitas usuario ni contraseña.</p>
+<script>
+fetch('https://api.github.com/repos/jershonben-pixel/Echo-Music/releases/latest')
+  .then(function(r){return r.json();})
+  .then(function(rel){
+    var apk=(rel.assets||[]).filter(function(a){return a.name.slice(-4)==='.apk';})[0];
+    if(apk){
+      document.getElementById('dl').href=apk.browser_download_url;
+      document.getElementById('ver').textContent='Versión '+(rel.tag_name||'').replace(/^v/,'')+' — descarga directa, sin cuenta y sin anuncios.';
+    }
+  })
+  .catch(function(){});
+</script>
+</body>
+</html>
