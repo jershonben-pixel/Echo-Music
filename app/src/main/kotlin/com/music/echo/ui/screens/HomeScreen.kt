@@ -1746,16 +1746,19 @@ item(key = "dj_capuchino_update") {
                         )
                     isUpdateDownloading = true
                 }
-            LaunchedEffect(Unit) {
-          scope.launch(Dispatchers.IO) {
-              val r = runCatching { checkForUpdate(context) }.getOrNull()
-              if (r is UpdateCheckResult.Available) {
-                  val prefs = context.getSharedPreferences("capuchino_update_notice", 0)
-                  if (prefs.getString("shown_for", "") != r.tag) { prefs.edit().putString("shown_for", r.tag).apply(); avisoVersion = r.tag }
-              }
-          }
-      }
-      if (avisoVersion != null) {
+            var avisoVersion by remember { mutableStateOf<String?>(null) }
+LaunchedEffect(Unit) {
+    checkForUpdate(context = context, onSuccess = { tag, isAvailable, _, _, _, _, _, _ ->
+        if (isAvailable) {
+            val prefs = context.getSharedPreferences("capuchino_update_notice", android.content.Context.MODE_PRIVATE)
+            if (prefs.getString("shown_for", "") != tag) {
+                prefs.edit().putString("shown_for", tag).apply()
+                avisoVersion = tag
+            }
+        }
+    }, onError = { })
+}
+if (avisoVersion != null) {
           AlertDialog(onDismissRequest = { avisoVersion = null }, title = { Text("Nueva versión") }, text = { Text("🐶 Ya puedes actualizar a la nueva versión desde el botón rojo Actualizar") }, confirmButton = { TextButton(onClick = { avisoVersion = null }) { Text("Entendido") } })
       }
       Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
