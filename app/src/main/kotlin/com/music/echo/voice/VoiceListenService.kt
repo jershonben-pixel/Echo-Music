@@ -1,6 +1,9 @@
 package echo.music.iad1tya.voice
 
 import android.Manifest
+import java.io.File
+import java.io.FileOutputStream
+import java.util.zip.ZipInputStream
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -166,6 +169,10 @@ object VoiceListenPrefs {
     runCatching { ContextCompat.startForegroundService(context, intent) }
       .onFailure { Timber.tag("VoiceListen").e(it, "No se pudo reanudar la escucha por voz") }
   }
+    fun isHourlyEnabled(context: Context): Boolean = prefs(context).getBoolean("hourly_enabled", false)
+    fun setHourlyEnabled(context: Context, enabled: Boolean) { prefs(context).edit().putBoolean("hourly_enabled", enabled).apply() }
+    fun tempUnit(context: Context): String = prefs(context).getString("temp_unit", "C") ?: "C"
+    fun setTempUnit(context: Context, unit: String) { prefs(context).edit().putString("temp_unit", unit).apply() }
 }
 
 class VoiceListenService : Service() {
@@ -173,7 +180,13 @@ class VoiceListenService : Service() {
   private val handler = Handler(Looper.getMainLooper())
   private val scope = CoroutineScope(Dispatchers.Main + Job())
   private var recognizer: SpeechRecognizer? = null
-  private var listening = false
+    private var listening = false
+    private var voskModel: org.vosk.Model? = null
+    private var voskRecognizer: org.vosk.Recognizer? = null
+    private var voskService: org.vosk.android.SpeechService? = null
+    @Volatile private var wakeListening = false
+    @Volatile private var wakePreparing = false
+    @Volatile private var lastWakeAt = 0L
   private var speaking = false
   private var destroyed = false
   private var awaitingCommandUntil = 0L
@@ -255,7 +268,8 @@ class VoiceListenService : Service() {
   }
 
   override fun onDestroy() {
-    destroyed = true; VoiceListenPrefs.wakeCommandActive = false
+        destroyed = true
+        runCatching { voskModel?.close() }; voskModel = null; VoiceListenPrefs.wakeCommandActive = false
     handler.removeCallbacksAndMessages(null)
     runCatching { recognizer?.stopListening() }
     runCatching { recognizer?.destroy() }
@@ -635,8 +649,9 @@ class VoiceListenService : Service() {
     handler.postDelayed({ startListening() }, delayMs)
   }
 
-  private fun startListening() {
-    if (destroyed || listening || speaking) return
+    private fun startListening() {
+if (destroyed || listening || speaking) return
+if (System.currentTimeMillis() > awaitingCommandUntil) { startSilentWake(); return }
     if (!VoiceListenPrefs.hasMicPermission(this)) {
       VoiceListenPrefs.setEnabled(this, false)
       VoiceListenPrefs.setStatus(this, "Sin permiso de micrófono", lastError = "Falta el permiso de micrófono")
@@ -678,7 +693,91 @@ class VoiceListenService : Service() {
     handler.postDelayed(watchdog, 14000L)
   }
 
-  private fun normalize(text: String): String {
+
+    private fun startSilentWake() {
+        if (destroyed || speaking || listening || wakeListening) return
+        if (System.currentTimeMillis() <= awaitingCommandUntil) { scheduleListen(200); return }
+        val model = voskModel
+        if (model == null) { prepareWakeModel(); return }
+        try {
+            val rec = org.vosk.Recognizer(model, 16000f, "[\"capuchino\", \"capuccino\", \"cappuccino\", \"[unk]\"]")
+            rec.setWords(false)
+            voskRecognizer = rec
+            val svc = org.vosk.android.SpeechService(rec, 16000f)
+            voskService = svc
+            wakeListening = true
+            setStatus("Escuchando en silencio… di «Capuchino»")
+            svc.startListening(object : org.vosk.android.RecognitionListener {
+                override fun onPartialResult(hypothesis: String?) { checkWake(hypothesis) }
+                override fun onResult(hypothesis: String?) { checkWake(hypothesis) }
+                override fun onFinalResult(hypothesis: String?) { checkWake(hypothesis) }
+                override fun onError(exception: Exception?) { handler.post { wakeListening = false; if (!destroyed) scheduleListen(5000) } }
+                override fun onTimeout() {}
+            })
+        } catch (e: Exception) {
+            wakeListening = false
+            setStatus("Escuchando en silencio… di «Capuchino»", lastError = e.message)
+            handler.postDelayed({ if (!destroyed) startSilentWake() }, 30000)
+        }
+    }
+    private fun checkWake(hypothesis: String?) {
+        val h = hypothesis?.lowercase() ?: return
+        if (h.contains("capuchin") || h.contains("capuccino") || h.contains("cappuccino")) onWakeDetected()
+    }
+    private fun onWakeDetected() {
+        val now = System.currentTimeMillis()
+        if (!wakeListening || now - lastWakeAt < 3000) return
+        lastWakeAt = now
+        handler.post {
+            if (destroyed || speaking) return@post
+            stopSilentWake()
+            wakeBarkedAt = now
+            awaitingCommandUntil = now + 9000
+            pauseMusicForCommand()
+            if (VoiceListenPrefs.voiceStyle(this) == VoiceListenPrefs.VOICE_PERRUNO) bark()
+            setStatus("Te escucho…")
+            scheduleListen(250)
+        }
+    }
+    private fun stopSilentWake() {
+        wakeListening = false
+        runCatching { voskService?.stop() }
+        runCatching { voskService?.shutdown() }
+        voskService = null
+        runCatching { voskRecognizer?.close() }
+        voskRecognizer = null
+    }
+    private fun prepareWakeModel() {
+        if (wakePreparing) return
+        wakePreparing = true
+        setStatus("Preparando escucha silenciosa de Capuchino…")
+        Thread {
+            try {
+                val dir = File(filesDir, "vosk-model-small-es-0.42")
+                if (!File(dir, "am/final.mdl").exists()) {
+                    if (dir.exists()) dir.deleteRecursively()
+                    val zip = File(cacheDir, "vosk-model-small-es-0.42.zip")
+                    java.net.URL("https://alphacephei.com/vosk/models/vosk-model-small-es-0.42.zip").openStream().use { input -> FileOutputStream(zip).use { input.copyTo(it) } }
+                    ZipInputStream(zip.inputStream()).use { zis ->
+                        var entry = zis.nextEntry
+                        while (entry != null) {
+                            val out = File(filesDir, entry.name)
+                            if (out.canonicalPath.startsWith(filesDir.canonicalPath)) {
+                                if (entry.isDirectory) out.mkdirs() else { out.parentFile?.mkdirs(); FileOutputStream(out).use { zis.copyTo(it) } }
+                            }
+                            entry = zis.nextEntry
+                        }
+                    }
+                    zip.delete()
+                }
+                val model = org.vosk.Model(dir.absolutePath)
+                handler.post { wakePreparing = false; voskModel = model; if (!destroyed && !speaking && System.currentTimeMillis() > awaitingCommandUntil) startSilentWake() }
+            } catch (e: Exception) {
+                handler.post { wakePreparing = false; setStatus("Preparando escucha silenciosa… revisa tu conexión", lastError = e.message); handler.postDelayed({ if (!destroyed) startSilentWake() }, 60000) }
+            }
+        }.start()
+    }
+    private fun normalize(text: String): String {
     val map = mapOf('á' to 'a', 'é' to 'e', 'í' to 'i', 'ó' to 'o', 'ú' to 'u', 'ü' to 'u', 'ñ' to 'n')
     return text.lowercase(Locale("es", "MX")).map { map[it] ?: it }.joinToString("")
       .replace(Regex("[^a-z0-9 ]"), " ")

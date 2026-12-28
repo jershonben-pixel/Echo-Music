@@ -39,8 +39,8 @@ android {
     applicationId = "com.jershonzablov.djcapuchino"
     minSdk = 26
     targetSdk = 36
-        versionCode = 205
-        versionName = "1.4.13.7"
+        versionCode = 206
+        versionName = "1.4.13.8"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     vectorDrawables.useSupportLibrary = true
@@ -312,6 +312,7 @@ dependencies {
   implementation(libs.shimmer)
 
   implementation(libs.media3)
+    implementation("com.alphacephei:vosk-android:0.3.47")
   implementation(libs.media3.session)
   implementation(libs.media3.hls)
   implementation(libs.media3.ui)

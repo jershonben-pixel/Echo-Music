@@ -210,6 +210,7 @@ import echo.music.iad1tya.playback.DownloadUtil
 import echo.music.iad1tya.playback.MusicService
 import echo.music.iad1tya.playback.MusicService.MusicBinder
 import echo.music.iad1tya.voice.VoiceListenPrefs
+import echo.music.iad1tya.voice.HourlyAnnouncer
 import echo.music.iad1tya.playback.PlayerConnection
 import echo.music.iad1tya.playback.queues.ListQueue
 import echo.music.iad1tya.playback.queues.YouTubeQueue
@@ -366,6 +367,7 @@ class MainActivity : ComponentActivity() {
     // Si el usuario autorizó la escucha por voz siempre activa y la dejó
     // prendida, vuelve a encenderse al abrir la app.
     VoiceListenPrefs.ensureRunning(this)
+        HourlyAnnouncer.scheduleIfEnabled(this)
 
     bindService(Intent(this, MusicService::class.java), serviceConnection, BIND_AUTO_CREATE)
   }

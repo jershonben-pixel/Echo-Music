@@ -76,6 +76,7 @@ import echo.music.iad1tya.ui.theme.nothing
 import echo.music.iad1tya.ui.utils.backToMain
 import echo.music.iad1tya.utils.rememberPreference
 import echo.music.iad1tya.voice.VoiceListenPrefs
+import echo.music.iad1tya.voice.HourlyAnnouncer
 import kotlinx.coroutines.delay
 
 private enum class SettingsCategory(val label: String) {
@@ -212,7 +213,11 @@ fun SettingsScreen(
     mutableStateOf(VoiceListenPrefs.isEnabled(context) && VoiceListenPrefs.hasMicPermission(context))
   }
   var voiceStyle by remember { mutableStateOf(VoiceListenPrefs.voiceStyle(context)) }
-  var showVoiceExplain by remember { mutableStateOf(false) }
+    var hourlyEnabled by remember { mutableStateOf(VoiceListenPrefs.isHourlyEnabled(context)) }
+    var tempUnit by remember { mutableStateOf(VoiceListenPrefs.tempUnit(context)) }
+
+    val locationPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { }
+    var showVoiceExplain by remember { mutableStateOf(false) }
   var showVoicePicker by remember { mutableStateOf(false) }
   var voiceHasMic by remember { mutableStateOf(VoiceListenPrefs.hasMicPermission(context)) }
   var voiceStatus by remember { mutableStateOf(VoiceListenPrefs.status(context)) }
@@ -451,6 +456,41 @@ fun SettingsScreen(
           onClick = { showVoicePicker = true },
         ),
       )
+        add(
+            SettingsItem(
+                title = "Aviso cada hora",
+                description = "Capuchino te informa la hora y el clima de tu ciudad",
+                icon = Icons.AutoMirrored.Rounded.VolumeUp,
+                trailingContent = {
+                    Switch(checked = hourlyEnabled, onCheckedChange = { checked ->
+                        hourlyEnabled = checked
+                        VoiceListenPrefs.setHourlyEnabled(context, checked)
+                        if (checked) {
+                            if (!VoiceListenPrefs.hasLocationPermission(context)) locationPermissionLauncher.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION))
+                            HourlyAnnouncer.schedule(context)
+                        } else HourlyAnnouncer.cancel(context)
+                    })
+                },
+                onClick = {
+                    val checked = !hourlyEnabled
+                    hourlyEnabled = checked
+                    VoiceListenPrefs.setHourlyEnabled(context, checked)
+                    if (checked) HourlyAnnouncer.schedule(context) else HourlyAnnouncer.cancel(context)
+                },
+            ),
+        )
+        add(
+            SettingsItem(
+                title = "Temperatura del aviso",
+                description = if (tempUnit == "F") "Grados Fahrenheit (°F)" else "Grados centígrados (°C)",
+                icon = Icons.AutoMirrored.Rounded.VolumeUp,
+                trailingContent = { Text(text = "°$tempUnit", style = MaterialTheme.typography.titleMedium) },
+                onClick = {
+                    tempUnit = if (tempUnit == "F") "C" else "F"
+                    VoiceListenPrefs.setTempUnit(context, tempUnit)
+                },
+            ),
+        )
     }
     if (matches(playerText, playerDesc, "crossfade", "crossmix", "automix", "quality")) {
       add(
