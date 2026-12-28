@@ -78,7 +78,7 @@ jobs:
           '        VoiceListenPrefs.setStatus(this, "Listo. Di: Capuchino, pon música.")',
           '        scheduleListen(600L)',
           '    }'])
-          s2=re.sub(r'    private fun disableVosk\(e: Throwable\) \{.*?\n    \}(?=\n    private fun startSilentWake)',lambda m: dis,s,count=1,flags=re.S)
+          s2=re.sub(r'    private fun disableVosk\(e: Throwable\) \{.*?\n    \}(?=\n    private fun )',lambda m: dis,s,count=1,flags=re.S)
           if s2==s and 'escucha con la otra voz' not in s: sys.exit('NO ENCONTRADO: disableVosk')
           s=s2; print('aplicado: disableVosk con respaldo')
           # 6) Gramatica con ordenes en la misma frase
@@ -103,7 +103,7 @@ jobs:
           '            onWakeDetected()',
           '        }',
           '    }'])
-          s2=re.sub(r'    private fun checkWake\(hypothesis: String\?\) \{.*?\n    \}(?=\n    private fun onWakeDetected)',lambda m: cw,s,count=1,flags=re.S)
+          s2=re.sub(r'    private fun checkWake\(hypothesis: String\?\) \{.*?\n    \}(?=\n    private fun )',lambda m: cw,s,count=1,flags=re.S)
           if s2==s and 'substringAfter(clave)' not in s: print('AVISO: checkWake no reemplazado')
           s=s2; print('aplicado: checkWake con orden')
           # 8) Descarga con % , tiempos y comprobacion; al terminar pasa a silencio
@@ -167,7 +167,7 @@ jobs:
           '            }',
           '        }.start()',
           '    }'])
-          s2=re.sub(r'    private fun prepareWakeModel\(\) \{.*?\n    \}(?=\n    private fun normalize)',lambda m: prep,s,count=1,flags=re.S)
+          s2=re.sub(r'    private fun prepareWakeModel\(\) \{.*?\n    \}(?=\n    private fun )',lambda m: prep,s,count=1,flags=re.S)
           if s2==s and 'Bajando el archivo de voz de Capuchino: 0%' not in s: sys.exit('NO ENCONTRADO: prepareWakeModel')
           s=s2; print('aplicado: descarga con porcentaje')
           write(p,s)
