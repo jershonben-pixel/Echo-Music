@@ -557,6 +557,7 @@ class VoiceListenService : Service() {
     muteBeep()
         muteBeep()
         muteBeep()
+        muteBeep()
         runCatching { rec.startListening(intent) }
       .onFailure {
         listening = false
