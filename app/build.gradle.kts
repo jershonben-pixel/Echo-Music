@@ -253,6 +253,7 @@ tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach 
 }
 
 dependencies {
+    implementation("com.google.zxing:core:3.5.3")
   implementation("nl.dionsegijn:konfetti-compose:2.2.0")
 
   // ML Kit on-device chat translation (no API key, no account)

@@ -3,6 +3,10 @@ package echo.music.iad1tya.ui.screens
 import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import com.google.zxing.qrcode.QRCodeWriter
+import com.google.zxing.BarcodeFormat
+import androidx.compose.ui.graphics.asImageBitmap
+import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
@@ -1694,7 +1698,8 @@ fun HomeScreen(
         }
                         item(key = "dj_capuchino_qr") {
             Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Image(painter = painterResource(R.drawable.qr_download), contentDescription = "Codigo QR para descargar DJ Capuchino Music", modifier = Modifier.size(180.dp).clip(RoundedCornerShape(12.dp)).background(Color.White).padding(8.dp))
+                val qrBitmap = remember { runCatching { val v = context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "1.4.13.12"; val url = "https://github.com/Jershonben-pixel/Echo-Music/releases/download/v$v/DJ-Capuchino-Music-$v.apk"; val m = QRCodeWriter().encode(url, BarcodeFormat.QR_CODE, 512, 512); Bitmap.createBitmap(512, 512, Bitmap.Config.ARGB_8888).apply { for (x in 0 until 512) for (y in 0 until 512) setPixel(x, y, if (m[x, y]) android.graphics.Color.BLACK else android.graphics.Color.WHITE) } }.getOrNull() }
+    if (qrBitmap != null) Image(bitmap = qrBitmap.asImageBitmap(), contentDescription = "QR para descargar DJ Capuchino Music", modifier = Modifier.size(220.dp).clip(RoundedCornerShape(12.dp))) else Image(painter = painterResource(R.drawable.qr_download), contentDescription = "QR para descargar DJ Capuchino Music", modifier = Modifier.size(220.dp).clip(RoundedCornerShape(12.dp)))
                 Spacer(Modifier.height(6.dp))
                 Text("Escanea para descargar DJ Capuchino Music", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
             }
