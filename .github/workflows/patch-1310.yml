@@ -222,7 +222,7 @@ jobs:
           distribution: temurin
           java-version: '21'
       - name: Compilar APK universal
-        run: ./gradlew :app:assembleUniversalRelease --stacktrace
+        run: ./gradlew :app:assembleUniversalGmsRelease --stacktrace
       - name: Publicar 1.4.13.10 como Latest
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
