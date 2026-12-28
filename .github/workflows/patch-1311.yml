@@ -112,14 +112,14 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleGithubRelease --stacktrace
+          ./gradlew :app:assembleUniversalGmsRelease --stacktrace
           find app/build/outputs/apk -name '*.apk' -ls
       - name: Verificar firma igual a 10 y 7 y publicar pre-release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -e
-          APK=$(find app/build/outputs/apk/github/release -name '*.apk' | head -1)
+          APK=$(find app/build/outputs/apk -name '*.apk' | head -1)
           test -n "$APK"
           cp "$APK" DJ-Capuchino-Music-1.4.13.11.apk
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort | tail -1)
