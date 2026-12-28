@@ -1,0 +1,160 @@
+name: 1.4.13.11 para todos sin tic solo Capuchino aviso
+on:
+  push:
+    paths: ['.github/workflows/patch-1311-todos.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Sin tic, solo tras Capuchino, aviso una vez, versionCode 210
+        run: |
+          python3 <<'PY'
+          import pathlib, re
+          def read(p): return pathlib.Path(p).read_text(encoding='utf-8')
+          def write(p,s): pathlib.Path(p).write_text(s,encoding='utf-8')
+          p='app/build.gradle.kts'; s=read(p)
+          s=re.sub(r'versionCode\s*=\s*(209|210)','versionCode = 210',s)
+          assert 'versionCode = 210' in s and '1.4.13.11' in s
+          write(p,s)
+          p='app/src/main/kotlin/com/music/echo/voice/VoiceListenService.kt'; s=read(p)
+          if 'silentWaitSince' not in s:
+              s=s.replace('private var beepMuted = false','private var beepMuted = false\n    private var silentWaitSince = 0L\n    private val savedBeepVolumes = mutableMapOf<Int, Int>()',1)
+          nuevo='''private fun muteBeep() {
+              try {
+                  val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+                  if (!beepMuted) {
+                      val streams = mutableListOf(AudioManager.STREAM_NOTIFICATION, AudioManager.STREAM_SYSTEM, AudioManager.STREAM_RING, AudioManager.STREAM_ALARM)
+                      if (System.currentTimeMillis() <= awaitingCommandUntil) streams.add(AudioManager.STREAM_MUSIC)
+                      for (st in streams) { savedBeepVolumes[st] = am.getStreamVolume(st); try { am.setStreamVolume(st, 0, 0) } catch (_: Exception) {} }
+                      beepMuted = true
+                  }
+              } catch (_: Exception) {}
+          }
+          private fun unmuteBeep() {
+              try {
+                  val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+                  if (beepMuted) { for ((st, vol) in savedBeepVolumes) { try { am.setStreamVolume(st, vol, 0) } catch (_: Exception) {} }; savedBeepVolumes.clear(); beepMuted = false }
+              } catch (_: Exception) {}
+          }
+          '''
+          s=re.sub(r'private fun muteBeep\(\) \{.*?private fun startListening', nuevo+'private fun startListening', s, flags=re.S)
+          viejo='if (voskModel == null && !voskUnavailable) prepareWakeModel()'
+          nuevo2='''if (voskModel == null && !voskUnavailable) {
+              prepareWakeModel()
+              if (System.currentTimeMillis() > awaitingCommandUntil) {
+                  if (silentWaitSince == 0L) silentWaitSince = System.currentTimeMillis()
+                  if (System.currentTimeMillis() - silentWaitSince < 45000L) { scheduleListen(1500L); return }
+              }
+          } else { silentWaitSince = 0L }'''
+          if viejo in s: s=s.replace(viejo,nuevo2,1)
+          assert '45000L' in s and 'savedBeepVolumes[st]' in s
+          if 'EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS' not in s:
+              s=s.replace('putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)','putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5); putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 30000L); putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 10000L); putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 10000L)',1)
+          s=re.sub(r'\n\s*putExtra\(RecognizerIntent\.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1100L\)','',s)
+          s=re.sub(r'\n\s*putExtra\(RecognizerIntent\.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 800L\)','',s)
+          s=s.replace('VoiceListenPrefs.bark(this); VoiceListenPrefs.speak(this, "¡Hola! Ya te escucho. Di: Capuchino, pon música.", onDone = { scheduleListen(1200L) })','scheduleListen(300L)')
+          s=s.replace('override fun onReadyForSpeech(params: Bundle?) {\n                    unmuteBeep()','override fun onReadyForSpeech(params: Bundle?) {\n                    handler.postDelayed({ unmuteBeep() }, 900L)')
+          if 'solo tras Capuchino' not in s:
+              s=s.replace('private fun handleCommand(text: String) {','private fun handleCommand(text: String) {\n        // solo tras Capuchino: sin palabra clave no se obedece nada\n        if (!VoiceListenPrefs.wakeCommandActive && System.currentTimeMillis() > awaitingCommandUntil && !text.lowercase().contains("capuchino")) { scheduleListen(400L); return }',1)
+          assert 'solo tras Capuchino' in s
+          write(p,s)
+          for f in pathlib.Path('app/src/main/kotlin').rglob('*.kt'):
+              t=f.read_text(encoding='utf-8')
+              if 'greet = true' in t: f.write_text(t.replace('greet = true','greet = false'),encoding='utf-8')
+          # Aviso dentro de la app, una sola vez por version nueva
+          p='app/src/main/kotlin/com/music/echo/ui/screens/HomeScreen.kt'; s=read(p)
+          if 'capuchino_update_notice' not in s:
+              s=s.replace('var showUpdateDialog by remember { mutableStateOf(false) }','var showUpdateDialog by remember { mutableStateOf(false) }\n                var avisoVersion by remember { mutableStateOf<String?>(null) }',1)
+              i=s.find('item(key = "dj_capuchino_update")'); assert i>=0
+              j=s.find('Row(',i); assert j>=0
+              aviso='''LaunchedEffect(Unit) {
+                    scope.launch(Dispatchers.IO) {
+                        val r = runCatching { checkForUpdate() }.getOrNull()
+                        if (r is UpdateCheckResult.Available) {
+                            val prefs = context.getSharedPreferences("capuchino_update_notice", 0)
+                            if (prefs.getString("shown_for", "") != r.tag) { prefs.edit().putString("shown_for", r.tag).apply(); avisoVersion = r.tag }
+                        }
+                    }
+                }
+                if (avisoVersion != null) {
+                    AlertDialog(onDismissRequest = { avisoVersion = null }, title = { Text("Nueva versión") }, text = { Text("🐶 Ya puedes actualizar a la nueva versión desde el botón rojo Actualizar") }, confirmButton = { TextButton(onClick = { avisoVersion = null }) { Text("Entendido") } })
+                }
+                '''
+              s=s[:j]+aviso+s[j:]
+          assert 'capuchino_update_notice' in s and 'Ya puedes actualizar a la nueva versión desde el botón rojo Actualizar' in s
+          write(p,s)
+          print('PATCH OK')
+          PY
+          git diff --stat
+          grep -n 'versionCode' app/build.gradle.kts | head -2
+          grep -n 'solo tras Capuchino\|capuchino_update_notice' app/src/main/kotlin/com/music/echo/voice/VoiceListenService.kt app/src/main/kotlin/com/music/echo/ui/screens/HomeScreen.kt
+      - name: Guardar cambios en main
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A app/
+          if git diff --cached --quiet; then echo 'Sin cambios nuevos'; else git commit -m '1.4.13.11 (210): sin tic, solo tras Capuchino, aviso de actualizacion' && git push; fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Compilar release
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > keystore.jks
+          chmod +x gradlew
+          ./gradlew :app:assembleUniversalGmsRelease --stacktrace
+          find app/build/outputs/apk -name '*.apk' -ls
+      - name: Refimar v2+v3, verificar, publicar Latest para todos y docs .11
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -e
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          APK=$(find app/build/outputs/apk -name '*.apk' | head -1); echo "compilado: $APK"
+          echo "$KEYSTORE_BASE64" | base64 -d > /tmp/release.jks
+          $BT/zipalign -f -p 4 "$APK" /tmp/aligned.apk
+          $BT/apksigner sign --ks /tmp/release.jks --ks-key-alias "$KEY_ALIAS" --ks-pass env:STORE_PASSWORD --key-pass env:KEY_PASSWORD --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false --out DJ-Capuchino-Music-1.4.13.11.apk /tmp/aligned.apk
+          mkdir -p /tmp/a10 /tmp/a7
+          gh release download v1.4.13.10 -p '*.apk' -D /tmp/a10 --clobber
+          gh release download v1.4.13.7 -p '*.apk' -D /tmp/a7 --clobber
+          cert() { $BT/apksigner verify --print-certs "$1" | grep -i 'SHA-256 digest' | head -1 | awk '{print $NF}'; }
+          echo '=== APK FINAL ==='
+          ls -l DJ-Capuchino-Music-1.4.13.11.apk
+          sha256sum DJ-Capuchino-Music-1.4.13.11.apk
+          $BT/aapt dump badging DJ-Capuchino-Music-1.4.13.11.apk | head -8
+          $BT/apksigner verify --verbose --print-certs DJ-Capuchino-Music-1.4.13.11.apk
+          $BT/zipalign -c -v 4 DJ-Capuchino-Music-1.4.13.11.apk | tail -3
+          CF=$(cert DJ-Capuchino-Music-1.4.13.11.apk); C10=$(cert $(ls /tmp/a10/*.apk | head -1)); C7=$(cert $(ls /tmp/a7/*.apk | head -1))
+          echo "cert final: $CF"; echo "cert 10: $C10"; echo "cert 7: $C7"
+          test "$CF" = "$C10"; test "$CF" = "$C7"
+          test "$CF" = 'ca5c6d2e3b82a5598b8310f53d217491d0f030579ec830779e28b9e1b5e61ff4'
+          $BT/apksigner verify --verbose DJ-Capuchino-Music-1.4.13.11.apk | grep -q 'Verified using v2 scheme.*: true'
+          $BT/apksigner verify --verbose DJ-Capuchino-Music-1.4.13.11.apk | grep -q 'Verified using v3 scheme.*: true'
+          $BT/aapt dump badging DJ-Capuchino-Music-1.4.13.11.apk | grep -q "versionCode='210'"
+          $BT/aapt dump badging DJ-Capuchino-Music-1.4.13.11.apk | grep -q "versionName='1.4.13.11'"
+          echo 'CERT IDENTICO A .10/.7, v2+v3, versionCode 210 OK'
+          gh release upload v1.4.13.11 DJ-Capuchino-Music-1.4.13.11.apk --clobber
+          gh release edit v1.4.13.11 --prerelease=false --latest --title 'DJ Capuchino Music 1.4.13.11' --notes '🐶 Ya puedes actualizar a la nueva versión desde el botón rojo Actualizar. Escucha sin tic del micrófono y solo funciona cuando digas Capuchino y la orden o búsqueda. Escucha y aviso de la hora encendidos por defecto, botón Hora: sí/no al lado de Actualizar.'
+          git pull --rebase origin main
+          sed -i 's/1\.4\.13\.10/1.4.13.11/g' docs/index.html
+          grep -o '1.4.13.[0-9]*' docs/index.html | sort | uniq -c
+          git add docs/index.html
+          if git diff --cached --quiet; then echo 'docs ya en .11'; else git commit -m 'docs: ofrecer 1.4.13.11' && git push; fi
+          echo '=== LATEST ==='
+          gh release view --json tagName,url,isPrerelease,assets
+          gh release view v1.4.13.11 --json url,isPrerelease,assets
