@@ -23,7 +23,7 @@ jobs:
               assert old in s, 'no encontrado: '+old[:80]
               s=s.replace(old,new,cnt)
           def span(name):
-              i=s.index('fun '+name+'(')
+              i=s.index('private fun '+name+'(') if 'private fun '+name+'(' in s else s.index('fun '+name+'(')
               j=s.index('{',i); d=0; k=j; q=None; esc=False
               while k<len(s):
                   c=s[k]
