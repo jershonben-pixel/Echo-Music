@@ -82,8 +82,8 @@ jobs:
           if s2==s and 'escucha con la otra voz' not in s: sys.exit('NO ENCONTRADO: disableVosk')
           s=s2; print('aplicado: disableVosk con respaldo')
           # 6) Gramatica con ordenes en la misma frase
-          gram='Recognizer(model, 16000.0f, "[\\"capuchino\\", \\"capuchino pon música\\", \\"capuchino reproduce\\", \\"capuchino pausa\\", \\"capuchino para\\", \\"capuchino siguiente\\", \\"capuchino anterior\\", \\"capuchino sube el volumen\\", \\"capuchino baja el volumen\\", \\"capuchino qué hora es\\", \\"capuchina\\", \\"capuccino\\", \\"cappuccino\\", \\"[unk]\\"]")'
-          s2=re.sub(r'Recognizer\(model, 16000\.0f, "[^"]*"\)',lambda m: gram,s,count=1)
+          gram='org.vosk.Recognizer(model, 16000f, "[\\"capuchino\\", \\"capuchino pon música\\", \\"capuchino reproduce\\", \\"capuchino pausa\\", \\"capuchino para\\", \\"capuchino siguiente\\", \\"capuchino anterior\\", \\"capuchino sube el volumen\\", \\"capuchino baja el volumen\\", \\"capuchino qué hora es\\", \\"capuchina\\", \\"capuccino\\", \\"cappuccino\\", \\"[unk]\\"]")'
+          s2=re.sub(r'org\.vosk\.Recognizer\(model, 16000f, "[^"]*"\)',lambda m: gram,s,count=1)
           if s2==s and 'capuchino pon' not in s: print('AVISO: gramatica no reemplazada')
           s=s2
           # 7) checkWake: obedecer la orden de la misma frase
@@ -181,10 +181,10 @@ jobs:
           if 'voiceStatus' not in s:
               m=re.search(r'var listenOn by remember[^\n]*\n',s)
               if not m: sys.exit('NO ENCONTRADO: listenOn en Inicio')
-              insert='        var voiceStatus by remember { mutableStateOf(VoiceListenPrefs.status(context)) }\n        LaunchedEffect(listenOn) { while (true) { voiceStatus = VoiceListenPrefs.status(context); kotlinx.coroutines.delay(1000L) } }\n'
-              s=s[:m.end()]+insert+s[m.end():]
+              insert='        var voiceStatus by remember { mutableStateOf(VoiceListenPrefs.status(context)) }\n        LaunchedEffect(Unit) { while (true) { voiceStatus = VoiceListenPrefs.status(context); kotlinx.coroutines.delay(1000L) } }\n'
+              s=s[:m.start()]+insert+s[m.start():]
               print('aplicado: estado visible en Inicio')
-          s=rep(s,'text = "Escucha",','text = if (listenOn && voiceStatus.isNotBlank()) voiceStatus else "Escucha",\n                modifier = Modifier.weight(1f),\n                maxLines = 3,','texto de estado Escucha',required=False)
+          s=rep(s,'text = "Escucha",','text = if (capuchinoListenOn && voiceStatus.isNotBlank()) voiceStatus else "Escucha",\n                maxLines = 3,','texto de estado Escucha',required=False)
           write(p,s)
           print('parche 1.4.13.10 listo')
           PY
