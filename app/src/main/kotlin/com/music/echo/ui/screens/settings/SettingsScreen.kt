@@ -267,7 +267,7 @@ fun SettingsScreen(
   val voicePermissionLauncher =
     rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
       if (result[Manifest.permission.RECORD_AUDIO] == true) {
-        VoiceListenPrefs.start(context, greet = true)
+        VoiceListenPrefs.start(context, greet = false)
         voiceListenOn = true
         voiceHasMic = true
         Toast.makeText(
@@ -387,7 +387,7 @@ fun SettingsScreen(
               onCheckedChange = { turnOn ->
                 if (turnOn) {
                   if (VoiceListenPrefs.hasMicPermission(context)) {
-                    VoiceListenPrefs.start(context, greet = true)
+                    VoiceListenPrefs.start(context, greet = false)
                     voiceListenOn = true
                   } else {
                     // Un solo toque: aparece el diálogo del sistema.
@@ -405,7 +405,7 @@ fun SettingsScreen(
               VoiceListenPrefs.stop(context)
               voiceListenOn = false
             } else if (VoiceListenPrefs.hasMicPermission(context)) {
-              VoiceListenPrefs.start(context, greet = true)
+              VoiceListenPrefs.start(context, greet = false)
               voiceListenOn = true
             } else {
               requestVoicePermissionsAndStart()

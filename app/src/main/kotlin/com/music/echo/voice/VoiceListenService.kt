@@ -204,6 +204,8 @@ class VoiceListenService : Service() {
     @Volatile private var voskUnavailable = false
     @Volatile private var lastPrepareTry = 0L
     private var beepMuted = false
+    private var silentWaitSince = 0L
+    private val savedBeepVolumes = mutableMapOf<Int, Int>()
     @Volatile private var lastWakeAt = 0L
   private var speaking = false
   private var destroyed = false
@@ -667,27 +669,32 @@ class VoiceListenService : Service() {
   }
 
         private fun muteBeep() {
-      if (beepMuted) return
-      beepMuted = true
-      try {
+    try {
         val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
-        am.adjustStreamVolume(AudioManager.STREAM_NOTIFICATION, AudioManager.ADJUST_MUTE, 0)
-        am.adjustStreamVolume(AudioManager.STREAM_SYSTEM, AudioManager.ADJUST_MUTE, 0)
-      } catch (_: Throwable) {}
-    }
-    private fun unmuteBeep() {
-      if (!beepMuted) return
-      beepMuted = false
-      try {
+        if (!beepMuted) {
+            val streams = mutableListOf(AudioManager.STREAM_NOTIFICATION, AudioManager.STREAM_SYSTEM, AudioManager.STREAM_RING, AudioManager.STREAM_ALARM)
+            if (System.currentTimeMillis() <= awaitingCommandUntil) streams.add(AudioManager.STREAM_MUSIC)
+            for (st in streams) { savedBeepVolumes[st] = am.getStreamVolume(st); try { am.setStreamVolume(st, 0, 0) } catch (_: Exception) {} }
+            beepMuted = true
+        }
+    } catch (_: Exception) {}
+}
+private fun unmuteBeep() {
+    try {
         val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
-        am.adjustStreamVolume(AudioManager.STREAM_NOTIFICATION, AudioManager.ADJUST_UNMUTE, 0)
-        am.adjustStreamVolume(AudioManager.STREAM_SYSTEM, AudioManager.ADJUST_UNMUTE, 0)
-      } catch (_: Throwable) {}
-    }
-    private fun startListening() {
+        if (beepMuted) { for ((st, vol) in savedBeepVolumes) { try { am.setStreamVolume(st, vol, 0) } catch (_: Exception) {} }; savedBeepVolumes.clear(); beepMuted = false }
+    } catch (_: Exception) {}
+}
+private fun startListening() {
 if (destroyed || listening || speaking) return
         if (System.currentTimeMillis() > awaitingCommandUntil && voskModel != null && !voskUnavailable) { startSilentWake(); return }
-        if (voskModel == null && !voskUnavailable) prepareWakeModel()
+        if (voskModel == null && !voskUnavailable) {
+    prepareWakeModel()
+    if (System.currentTimeMillis() > awaitingCommandUntil) {
+        if (silentWaitSince == 0L) silentWaitSince = System.currentTimeMillis()
+        if (System.currentTimeMillis() - silentWaitSince < 45000L) { scheduleListen(1500L); return }
+    }
+} else { silentWaitSince = 0L }
         if (!SpeechRecognizer.isRecognitionAvailable(this)) { if (voskModel != null && !voskUnavailable) startSilentWake(); return }
     if (!VoiceListenPrefs.hasMicPermission(this)) {
       VoiceListenPrefs.setEnabled(this, false)
@@ -700,7 +707,7 @@ if (destroyed || listening || speaking) return
       putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
       putExtra(RecognizerIntent.EXTRA_LANGUAGE, recognizerLang)
       putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, recognizerLang)
-      putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
+      putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5); putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 30000L); putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 10000L); putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 10000L)
       putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
       // NO forzar sin conexión: en muchos teléfonos el modelo offline de
       // es-MX no está descargado y el reconocedor falla en silencio.

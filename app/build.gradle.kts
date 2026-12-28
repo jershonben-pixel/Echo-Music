@@ -39,7 +39,7 @@ android {
     applicationId = "com.jershonzablov.djcapuchino"
     minSdk = 26
     targetSdk = 36
-        versionCode = 209
+        versionCode = 210
         versionName = "1.4.13.11"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

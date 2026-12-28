@@ -1605,7 +1605,7 @@ fun HomeScreen(
                     ActivityResultContracts.RequestMultiplePermissions(),
                 ) { result ->
                     if (result[Manifest.permission.RECORD_AUDIO] == true) {
-                        VoiceListenPrefs.start(context, greet = true)
+                        VoiceListenPrefs.start(context, greet = false)
                         capuchinoListenOn = true
                     } else {
                         capuchinoListenOn = false
@@ -1659,7 +1659,7 @@ fun HomeScreen(
                                 Toast.LENGTH_SHORT,
                             ).show()
                         } else if (VoiceListenPrefs.hasMicPermission(context)) {
-                            VoiceListenPrefs.start(context, greet = true)
+                            VoiceListenPrefs.start(context, greet = false)
                             capuchinoListenOn = true
                         } else {
                             val permissions = mutableListOf(Manifest.permission.RECORD_AUDIO)
