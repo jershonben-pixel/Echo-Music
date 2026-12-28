@@ -1,0 +1,139 @@
+name: Patch 1.4.13.10 Capuchino escucha
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Corregir escucha Capuchino y subir version
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, sys
+          def read(p): return pathlib.Path(p).read_text(encoding='utf-8')
+          def write(p,s): pathlib.Path(p).write_text(s,encoding='utf-8')
+          def rep(s,old,new,name,required=True):
+              if new in s and old not in s:
+                  print('ya aplicado:',name); return s
+              if old not in s:
+                  if required: sys.exit('NO ENCONTRADO: '+name)
+                  print('opcional no encontrado:',name); return s
+              print('aplicado:',name); return s.replace(old,new,1)
+          p='app/build.gradle.kts'; s=read(p)
+          s=re.sub(r'versionCode\s*=\s*207','versionCode = 208',s)
+          s=s.replace('1.4.13.9','1.4.13.10')
+          assert 'versionCode = 208' in s and '1.4.13.10' in s
+          write(p,s)
+          p='docs/index.html'; s=read(p)
+          s=s.replace('1.4.13.7','1.4.13.10').replace('1.4.13.9','1.4.13.10')
+          s=s.replace('La 1.4.13.10 fue retirada mientras se corrige. Descarga la 1.4.13.10.','Di Capuchino y tu orden, por ejemplo: pon música.')
+          assert 'DJ-Capuchino-Music-1.4.13.10.apk' in s
+          write(p,s)
+          p='app/src/main/kotlin/com/music/echo/voice/VoiceListenService.kt'; s=read(p)
+          s=rep(s,'import java.net.URL','import java.net.HttpURLConnection\nimport java.net.URL','import HttpURLConnection',required=False)
+          s=rep(s,'private var awaitingCommandUntil = 0L','private var awaitingCommandUntil = 0L\n    private var voskReady = false\n    private var voskFailed = false','banderas vosk')
+          s=re.sub(r'if \(!SpeechRecognizer\.isRecognitionAvailable\(this\)\) \{.*?VoiceListenPrefs\.setEnabled\(this, false\)\s*stopSelf\(\)\s*return\s*\}','if (!SpeechRecognizer.isRecognitionAvailable(this)) {\n            setStatus("Este teléfono no tiene la otra voz compatible. Capuchino intentará con la voz sin internet: di Capuchino y tu orden.")\n            return\n        }',s,count=1,flags=re.S)
+          old='\n'.join(['        if (!awaiting) {','            startSilentWake()','            return','        }'])
+          new='\n'.join(['        if (!awaiting && voskReady && !voskFailed) {','            startSilentWake()','            return','        }','        if (recognizer == null) {','            if (voskReady && !voskFailed) { startSilentWake(); return }','            setStatus("Este teléfono no es compatible con la escucha por voz. La app sigue abierta; apaga y enciende Escucha con internet.")','            scheduleListen(8000L)','            return','        }'])
+          s=rep(s,old,new,'respaldo mientras baja Vosk')
+          dis='\n'.join(['private fun disableVosk(reason: String) {','        voskFailed = true','        voskReady = false','        runCatching { stopSilentWake() }','        setStatus("La voz sin internet no funcionó en este teléfono. No te preocupes: Capuchino te escucha con la otra voz. Di: Capuchino, pon música.")','        scheduleListen(600L)','    }'])
+          s2=re.sub(r'private fun disableVosk\(reason: String\) \{.*?\n    \}',lambda m: dis,s,count=1,flags=re.S)
+          if s2==s and 'voskFailed = true' not in s: sys.exit('NO ENCONTRADO: disableVosk')
+          s=s2; print('aplicado: disableVosk sin cerrar')
+          s=s.replace('Preparando la escucha silenciosa de Capuchino…','Bajando el archivo de voz de Capuchino. Espera un poco; mientras tanto di: Capuchino, pon música.')
+          s=s.replace('Capuchino escucha en silencio. Di: Capuchino','Listo. Di: Capuchino, pon música.')
+          s=rep(s,'setStatus("Listo. Di: Capuchino, pon música.")','voskReady = true\n                    voskFailed = false\n                    runCatching { recognizer?.cancel() }\n                    listening = false\n                    setStatus("Listo. Di: Capuchino, pon música.")','marcar Vosk listo',required=False)
+          gram='val grammar = "[\\"capuchino\\", \\"capuchino pon música\\", \\"capuchino reproduce\\", \\"capuchino pausa\\", \\"capuchino para\\", \\"capuchino siguiente\\", \\"capuchino anterior\\", \\"capuchino sube el volumen\\", \\"capuchino baja el volumen\\", \\"capuchino qué hora es\\", \\"capuchina\\", \\"capuccino\\", \\"cappuccino\\", \\"[unk]\\"]"'
+          s=re.sub(r'val grammar = "[^\"]*"',lambda m: gram,s,count=1)
+          assert 'capuchino pon' in s
+          old='\n'.join(['                    val text = parseText(hypothesis)','                    if (isWakeWord(text)) onWakeDetected()'])
+          new='\n'.join(['                    val text = parseText(hypothesis)','                    if (isWakeWord(text)) {','                        val resto = listOf("capuchino", "capuccino", "cappuccino", "capuchina").firstOrNull { text.contains(it) }?.let { text.substringAfter(it).trim() } ?: ""','                        if (resto.isNotBlank()) {','                            setStatus("Te escuché: $text")','                            handleCommand(resto)','                            scheduleListen(2000L)','                        } else onWakeDetected()','                    }'])
+          s=rep(s,old,new,'orden en la misma frase Vosk',required=False)
+          s=s.replace('partial == "capuchino"','(partial == "capuchino" || partial == "capuchina")')
+          s=re.sub(r'(awaitingCommandUntil = System\.currentTimeMillis\(\) \+ 9000L)',r'\1\n        setStatus("Te escuché. Di tu orden, por ejemplo: pon música.")',s,count=1)
+          dl='\n'.join([
+          '    private fun downloadModel(destDir: File) {',
+          '        val parent = destDir.parentFile ?: filesDir',
+          '        parent.mkdirs()',
+          '        if (destDir.exists() && !File(destDir, "am/final.mdl").exists()) destDir.deleteRecursively()',
+          '        val zipFile = File(parent, "vosk-model-small-es-0.42.zip")',
+          '        setStatus("Bajando el archivo de voz de Capuchino: 0%. Espera un poco; mientras tanto di: Capuchino, pon música.")',
+          '        val conn = URL(MODEL_URL).openConnection() as HttpURLConnection',
+          '        conn.connectTimeout = 20000',
+          '        conn.readTimeout = 60000',
+          '        conn.instanceFollowRedirects = true',
+          '        conn.setRequestProperty("User-Agent", "DJ-Capuchino-Music")',
+          '        conn.connect()',
+          '        if (conn.responseCode !in 200..299) throw IllegalStateException("descarga " + conn.responseCode)',
+          '        val total = conn.contentLengthLong',
+          '        var done = 0L',
+          '        var lastPct = -1',
+          '        conn.inputStream.use { input -> zipFile.outputStream().use { out ->',
+          '            val buf = ByteArray(64 * 1024)',
+          '            while (true) { val n = input.read(buf); if (n <= 0) break; out.write(buf, 0, n); done += n',
+          '                if (total > 0) { val pct = (done * 100 / total).toInt(); if (pct >= lastPct + 5) { lastPct = pct; setStatus("Bajando el archivo de voz de Capuchino: $pct%. Espera un poco; mientras tanto di: Capuchino, pon música.") } } }',
+          '        } }',
+          '        if (zipFile.length() < 1000000L) throw IllegalStateException("archivo de voz incompleto")',
+          '        setStatus("Archivo de voz bajado. Preparando a Capuchino…")',
+          '        extractZip(zipFile, parent)',
+          '        zipFile.delete()',
+          '        if (!File(destDir, "am/final.mdl").exists() || !File(destDir, "graph/words.txt").exists()) { destDir.deleteRecursively(); throw IllegalStateException("archivo de voz incompleto") }',
+          '    }',''])
+          s2=re.sub(r'    private fun downloadModel\(destDir: File\) \{.*?\n    \}\n(?=\n    private fun extractZip)',lambda m: dl,s,count=1,flags=re.S)
+          if s2==s and 'Bajando el archivo de voz de Capuchino: 0%' not in s: print('AVISO: downloadModel no reemplazado')
+          s=s2
+          s=re.sub(r'setStatus\("No se pudo[^\"]*"\)','voskReady = false\n                    setStatus("No se pudo bajar el archivo de voz. Revisa tu internet. Mientras tanto di: Capuchino, pon música.")',s,count=1)
+          write(p,s)
+          print('--- estados en el servicio ---')
+          for line in s.splitlines():
+              if 'setStatus(' in line: print(line.strip())
+          p='app/src/main/kotlin/com/music/echo/ui/screens/HomeScreen.kt'; s=read(p)
+          s=s.replace('1.4.13.9','1.4.13.10')
+          s=rep(s,'LaunchedEffect(listenOn) {\n        if (listenOn && !hasMicPermission) {','LaunchedEffect(listenOn) {\n        if (listenOn && hasMicPermission) { VoiceListenPrefs.start(context) }\n        if (listenOn && !hasMicPermission) {','arranque tras permiso',required=False)
+          if 'voiceStatus' not in s:
+              anchor=re.search(r'(\n        Row\(\n            modifier = Modifier\.fillMaxWidth\(\)\.padding\(horizontal = 16\.dp[^)]*\),[\s\S]{0,600}?text = "Escucha")',s)
+              if not anchor: sys.exit('NO ENCONTRADO: bloque Escucha en Inicio')
+              insert='\n        var voiceStatus by remember { mutableStateOf(VoiceListenPrefs.status(context)) }\n        LaunchedEffect(listenOn) { while (true) { voiceStatus = VoiceListenPrefs.status(context); kotlinx.coroutines.delay(1000L) } }'
+              s=s[:anchor.start()]+insert+s[anchor.start():]
+              print('aplicado: estado visible en Inicio')
+          s=rep(s,'text = "Escucha",','text = if (listenOn && voiceStatus.isNotBlank()) voiceStatus else "Escucha",\n                modifier = Modifier.weight(1f),\n                maxLines = 3,','texto de estado Escucha',required=False)
+          write(p,s)
+          print('parche 1.4.13.10 listo')
+          PY
+      - name: Guardar cambios
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "sin cambios"; else git commit -m "1.4.13.10: Capuchino escucha y obedece"; git push; fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Compilar APK
+        run: ./gradlew :app:assembleRelease --stacktrace
+      - name: Publicar 1.4.13.10 como Latest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          APK=$(find app/build/outputs/apk -name '*.apk' | head -1)
+          echo "APK: $APK"
+          cp "$APK" DJ-Capuchino-Music-1.4.13.10.apk
+          ls -lh DJ-Capuchino-Music-1.4.13.10.apk
+          sha256sum DJ-Capuchino-Music-1.4.13.10.apk
+          unzip -l DJ-Capuchino-Music-1.4.13.10.apk | grep -i vosk || echo "sin libvosk en el listado"
+          grep -E 'versionCode|versionName' app/build.gradle.kts | head -5
+          NOTES='DJ Capuchino Music 1.4.13.10. Correccion: Capuchino escucha y obedece. Mientras baja el archivo de voz (o si falla en tu telefono) Capuchino te escucha con la otra voz: di Capuchino, pon musica. En Inicio, junto a Escucha, la app avisa en espanol: bajando el archivo de voz con porcentaje, listo di Capuchino, o no compatible. La app nunca se cierra si la voz sin internet falla. Se conserva todo lo demas: QR en Inicio, compartir version actual, aviso cada hora por Bluetooth o audifonos, boton rojo, sin anuncio, YouTube biblioteca en Brave, saludo guau guau, voz de hombre, Opiniones, letra neon y sin Echo Music visible.'
+          if gh release view v1.4.13.10 >/dev/null 2>&1; then
+            gh release upload v1.4.13.10 DJ-Capuchino-Music-1.4.13.10.apk --clobber
+            gh release edit v1.4.13.10 --title "DJ Capuchino Music 1.4.13.10" --notes "$NOTES" --prerelease=false --latest
+          else
+            gh release create v1.4.13.10 DJ-Capuchino-Music-1.4.13.10.apk --title "DJ Capuchino Music 1.4.13.10" --notes "$NOTES" --latest
+          fi
+          gh release view v1.4.13.10
