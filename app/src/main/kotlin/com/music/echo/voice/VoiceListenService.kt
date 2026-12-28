@@ -169,10 +169,11 @@ object VoiceListenPrefs {
     runCatching { ContextCompat.startForegroundService(context, intent) }
       .onFailure { Timber.tag("VoiceListen").e(it, "No se pudo reanudar la escucha por voz") }
   }
-    fun isHourlyEnabled(context: Context): Boolean = prefs(context).getBoolean("hourly_enabled", false)
-    fun setHourlyEnabled(context: Context, enabled: Boolean) { prefs(context).edit().putBoolean("hourly_enabled", enabled).apply() }
-    fun tempUnit(context: Context): String = prefs(context).getString("temp_unit", "C") ?: "C"
-    fun setTempUnit(context: Context, unit: String) { prefs(context).edit().putString("temp_unit", unit).apply() }
+    fun hasLocationPermission(context: Context): Boolean = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED || ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+		fun isHourlyEnabled(context: Context): Boolean = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("hourly_enabled", false)
+    fun setHourlyEnabled(context: Context, enabled: Boolean) { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("hourly_enabled", enabled).apply() }
+    fun tempUnit(context: Context): String = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("temp_unit", "C") ?: "C"
+    fun setTempUnit(context: Context, unit: String) { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("temp_unit", unit).apply() }
 }
 
 class VoiceListenService : Service() {
@@ -706,7 +707,7 @@ if (System.currentTimeMillis() > awaitingCommandUntil) { startSilentWake(); retu
             val svc = org.vosk.android.SpeechService(rec, 16000f)
             voskService = svc
             wakeListening = true
-            setStatus("Escuchando en silencio… di «Capuchino»")
+            VoiceListenPrefs.setStatus(this, "Escuchando en silencio… di «Capuchino»")
             svc.startListening(object : org.vosk.android.RecognitionListener {
                 override fun onPartialResult(hypothesis: String?) { checkWake(hypothesis) }
                 override fun onResult(hypothesis: String?) { checkWake(hypothesis) }
@@ -716,7 +717,7 @@ if (System.currentTimeMillis() > awaitingCommandUntil) { startSilentWake(); retu
             })
         } catch (e: Exception) {
             wakeListening = false
-            setStatus("Escuchando en silencio… di «Capuchino»", lastError = e.message)
+            VoiceListenPrefs.setStatus(this, "Escuchando en silencio… di «Capuchino»", lastError = e.message)
             handler.postDelayed({ if (!destroyed) startSilentWake() }, 30000)
         }
     }
@@ -735,7 +736,7 @@ if (System.currentTimeMillis() > awaitingCommandUntil) { startSilentWake(); retu
             awaitingCommandUntil = now + 9000
             pauseMusicForCommand()
             if (VoiceListenPrefs.voiceStyle(this) == VoiceListenPrefs.VOICE_PERRUNO) bark()
-            setStatus("Te escucho…")
+            VoiceListenPrefs.setStatus(this, "Te escucho…")
             scheduleListen(250)
         }
     }
@@ -750,7 +751,7 @@ if (System.currentTimeMillis() > awaitingCommandUntil) { startSilentWake(); retu
     private fun prepareWakeModel() {
         if (wakePreparing) return
         wakePreparing = true
-        setStatus("Preparando escucha silenciosa de Capuchino…")
+        VoiceListenPrefs.setStatus(this, "Preparando escucha silenciosa de Capuchino…")
         Thread {
             try {
                 val dir = File(filesDir, "vosk-model-small-es-0.42")
@@ -773,7 +774,7 @@ if (System.currentTimeMillis() > awaitingCommandUntil) { startSilentWake(); retu
                 val model = org.vosk.Model(dir.absolutePath)
                 handler.post { wakePreparing = false; voskModel = model; if (!destroyed && !speaking && System.currentTimeMillis() > awaitingCommandUntil) startSilentWake() }
             } catch (e: Exception) {
-                handler.post { wakePreparing = false; setStatus("Preparando escucha silenciosa… revisa tu conexión", lastError = e.message); handler.postDelayed({ if (!destroyed) startSilentWake() }, 60000) }
+                handler.post { wakePreparing = false; VoiceListenPrefs.setStatus(this, "Preparando escucha silenciosa… revisa tu conexión", lastError = e.message); handler.postDelayed({ if (!destroyed) startSilentWake() }, 60000) }
             }
         }.start()
     }
