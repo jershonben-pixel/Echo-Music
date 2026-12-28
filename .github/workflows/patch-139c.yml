@@ -1,0 +1,39 @@
+name: Patch 1.4.13.9 Audio
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Voz por salida activa Bluetooth audifonos
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          files=['app/src/main/kotlin/com/music/echo/voice/HourlyAnnouncer.kt','app/src/main/kotlin/com/music/echo/voice/VoiceListenService.kt']
+          for p in files:
+              s=pathlib.Path(p).read_text()
+              s=s.replace('AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY','AudioAttributes.USAGE_MEDIA')
+              s=s.replace('AudioAttributes.USAGE_ASSISTANT','AudioAttributes.USAGE_MEDIA')
+              pathlib.Path(p).write_text(s)
+          p=files[0]; s=pathlib.Path(p).read_text()
+          if 'engine.setAudioAttributes' not in s:
+              target='engine.speak(phrase, TextToSpeech.QUEUE_FLUSH, null, "capuchino-hourly")'
+              assert target in s
+              s=s.replace(target,'engine.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()); '+target,1)
+              pathlib.Path(p).write_text(s)
+          for p in files:
+              s=pathlib.Path(p).read_text()
+              assert 'USAGE_ASSIST' not in s, p
+              print(p,'USAGE_MEDIA',s.count('USAGE_MEDIA'))
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --stat
+          git commit -m "1.4.13.9: voz por Bluetooth y audifonos (USAGE_MEDIA)" || echo "sin cambios"
+          git push
