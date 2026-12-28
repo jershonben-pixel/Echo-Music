@@ -146,7 +146,7 @@ fun SettingsScreen(
   val accountItems = buildList {
     if (matches(accountText, accountDesc)) {
       add(
-        Material3Material3SettingsItem(
+        Material3SettingsItem(
           isHighlighted = (highlightKey == accountText),
           icon = painterResource(R.drawable.account),
           title = { Text(if (isLoggedIn) accountName.ifEmpty { accountText } else accountText) },
@@ -159,7 +159,7 @@ fun SettingsScreen(
     }
     if (matches("capuchino connect", "sync", "desktop", "pair")) {
       add(
-        Material3Material3SettingsItem(
+        Material3SettingsItem(
           isHighlighted = (highlightKey == "DJ Capuchino Connect"),
           icon = painterResource(R.drawable.ic_echo_connect),
           title = { Text("DJ Capuchino Connect") },
@@ -175,7 +175,7 @@ fun SettingsScreen(
   val searchOnlyItems = buildList {
     if (matches(listenTogetherText, listenTogetherDesc)) {
       add(
-        Material3Material3SettingsItem(
+        Material3SettingsItem(
           isHighlighted = (highlightKey == listenTogetherText),
           icon = painterResource(R.drawable.group),
           title = { Text(listenTogetherText) },
@@ -186,7 +186,7 @@ fun SettingsScreen(
     }
     if (matches("listening summary", "history", "stats")) {
       add(
-        Material3Material3SettingsItem(
+        Material3SettingsItem(
           icon = painterResource(R.drawable.history),
           title = { Text(stringResource(R.string.listening_summary)) },
           description = { Text(stringResource(R.string.listening_summary_desc)) },
@@ -196,7 +196,7 @@ fun SettingsScreen(
     }
     if (matches("capuchino wrapped", "wrapped", "replay")) {
       add(
-        Material3Material3SettingsItem(
+        Material3SettingsItem(
           icon = painterResource(R.drawable.ic_echo_wrapped),
           title = { Text("DJ Capuchino Wrapped") },
           description = { Text("Your year in sound & personal music recap") },
@@ -362,7 +362,7 @@ fun SettingsScreen(
   val audioItems = buildList {
     if (matches("escucha por voz", "capuchino", "microfono", "voz", "voice")) {
       add(
-        Material3Material3SettingsItem(
+        Material3SettingsItem(
           icon = painterResource(R.drawable.mic),
           title = { Text("Escucha por voz siempre activa") },
           description = {
@@ -415,7 +415,7 @@ fun SettingsScreen(
       )
       if (!voiceHasMic) {
         add(
-          Material3Material3SettingsItem(
+          Material3SettingsItem(
             icon = painterResource(R.drawable.mic),
             title = { Text("Dar permiso al micrófono") },
             description = {
@@ -435,7 +435,7 @@ fun SettingsScreen(
         )
       }
       add(
-        Material3Material3SettingsItem(
+        Material3SettingsItem(
           icon = painterResource(R.drawable.mic),
           title = { Text("Ejemplos fáciles") },
           description = {
@@ -449,7 +449,7 @@ fun SettingsScreen(
         ),
       )
       add(
-        Material3Material3SettingsItem(
+        Material3SettingsItem(
           icon = painterResource(R.drawable.mic),
           title = { Text("Voz de DJ Capuchino") },
           description = { Text("Te responde con voz de: " + voiceStyleLabel(voiceStyle)) },
@@ -494,7 +494,7 @@ fun SettingsScreen(
     }
     if (matches(playerText, playerDesc, "crossfade", "crossmix", "automix", "quality")) {
       add(
-        Material3Material3SettingsItem(
+        Material3SettingsItem(
           isHighlighted = (highlightKey == playerText),
           icon = painterResource(R.drawable.play),
           title = { Text(playerText) },
@@ -505,7 +505,7 @@ fun SettingsScreen(
     }
     if (matches(eqText, eqDesc, "equalizer", "eq", "autoeq")) {
       add(
-        Material3Material3SettingsItem(
+        Material3SettingsItem(
           isHighlighted = (highlightKey == eqText),
           icon = painterResource(R.drawable.echoequlizer),
           title = { Text(eqText) },
@@ -516,7 +516,7 @@ fun SettingsScreen(
     }
     if (matches("audio lab", "signal path", "reverb", "8d", "spatial", "dsp")) {
       add(
-        Material3Material3SettingsItem(
+        Material3SettingsItem(
           icon = painterResource(R.drawable.ic_audio_lab),
           title = { Text("Audio Lab & Signal Path") },
           description = { Text("Progenitor studio reverb, Spatial 8D orbit & live DSP chain") },
@@ -526,7 +526,7 @@ fun SettingsScreen(
     }
     if (matches("extensions", "audio sources", "monochrome", "jiosaavn", "flac", "lossless")) {
       add(
-        Material3Material3SettingsItem(
+        Material3SettingsItem(
           icon = painterResource(R.drawable.extension),
           title = { Text("Extensions & Audio Sources") },
           description = { Text("Manage audio addons, Monochrome FLAC & JioSaavn") },
@@ -536,7 +536,7 @@ fun SettingsScreen(
     }
     if (matches(musicFlowText, musicFlowDesc)) {
       add(
-        Material3Material3SettingsItem(
+        Material3SettingsItem(
           isHighlighted = (highlightKey == musicFlowText),
           icon = painterResource(R.drawable.swipe_vertical),
           title = { Text(musicFlowText) },
@@ -550,7 +550,7 @@ fun SettingsScreen(
   val personalizeItems = buildList {
     if (matches(appearanceText, appearanceDesc, "theme", "liquid glass", "font")) {
       add(
-        Material3Material3SettingsItem(
+        Material3SettingsItem(
           isHighlighted = (highlightKey == appearanceText),
           icon = painterResource(R.drawable.palette),
           title = { Text(appearanceText) },
@@ -561,7 +561,7 @@ fun SettingsScreen(
     }
     if (matches(aiLyricsText, aiLyricsDesc)) {
       add(
-        Material3Material3SettingsItem(
+        Material3SettingsItem(
           isHighlighted = (highlightKey == aiLyricsText),
           customIcon = {
             Text(
@@ -584,7 +584,7 @@ fun SettingsScreen(
   val libraryItems = buildList {
     if (matches("listening summary", "history", "stats")) {
       add(
-        Material3Material3SettingsItem(
+        Material3SettingsItem(
           icon = painterResource(R.drawable.history),
           title = { Text(stringResource(R.string.listening_summary)) },
           description = { Text(stringResource(R.string.listening_summary_desc)) },
@@ -594,7 +594,7 @@ fun SettingsScreen(
     }
     if (matches(contentText, contentDesc, "language", "country", "lyrics")) {
       add(
-        Material3Material3SettingsItem(
+        Material3SettingsItem(
           isHighlighted = (highlightKey == contentText),
           icon = painterResource(R.drawable.language),
           title = { Text(contentText) },
@@ -605,7 +605,7 @@ fun SettingsScreen(
     }
     if (matches(storageText, storageDesc, "cache", "downloads")) {
       add(
-        Material3Material3SettingsItem(
+        Material3SettingsItem(
           isHighlighted = (highlightKey == storageText),
           icon = painterResource(R.drawable.storage),
           title = { Text(storageText) },
@@ -616,7 +616,7 @@ fun SettingsScreen(
     }
     if (matches(backupText, backupDesc)) {
       add(
-        Material3Material3SettingsItem(
+        Material3SettingsItem(
           isHighlighted = (highlightKey == backupText),
           icon = painterResource(R.drawable.restore),
           title = { Text(backupText) },
@@ -627,7 +627,7 @@ fun SettingsScreen(
     }
     if (matches(privacyText, privacyDesc)) {
       add(
-        Material3Material3SettingsItem(
+        Material3SettingsItem(
           isHighlighted = (highlightKey == privacyText),
           icon = painterResource(R.drawable.security),
           title = { Text(privacyText) },
@@ -641,7 +641,7 @@ fun SettingsScreen(
   val systemItems = buildList {
     if (matches(systemUpdateText, systemUpdateDesc)) {
       add(
-        Material3Material3SettingsItem(
+        Material3SettingsItem(
           isHighlighted = (highlightKey == systemUpdateText),
           icon =
             painterResource(
@@ -665,7 +665,7 @@ fun SettingsScreen(
     }
     if (matches("troubleshoot", "fix", "stuck", "not playing", "loading", "spotify")) {
       add(
-        Material3Material3SettingsItem(
+        Material3SettingsItem(
           isHighlighted = (highlightKey == "Troubleshoot"),
           icon = painterResource(R.drawable.ic_troubleshoot),
           title = { Text("Troubleshoot") },
@@ -678,7 +678,7 @@ fun SettingsScreen(
       Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && matches("supported links", "app linking")
     ) {
       add(
-        Material3Material3SettingsItem(
+        Material3SettingsItem(
           isHighlighted = (highlightKey == "supported links"),
           icon = painterResource(R.drawable.link),
           title = { Text("Supported Links") },
@@ -709,7 +709,7 @@ fun SettingsScreen(
     }
     if (matches(aboutText, aboutDesc)) {
       add(
-        Material3Material3SettingsItem(
+        Material3SettingsItem(
           isHighlighted = (highlightKey == aboutText),
           icon = painterResource(R.drawable.info),
           title = { Text(aboutText) },
@@ -919,7 +919,7 @@ fun SettingsScreen(
               (it.description?.lowercase()?.contains(searchLower) == true)
           }
           .map { setting ->
-            Material3Material3SettingsItem(
+            Material3SettingsItem(
               icon = painterResource(R.drawable.search),
               title = { Text(setting.title) },
               description = {
