@@ -734,8 +734,8 @@ if (destroyed || listening || speaking) return
       voskUnavailable = true
       wakeListening = false
       wakePreparing = false
-      try { voskSpeechService?.stop() } catch (_: Throwable) {}
-      voskSpeechService = null
+      try { voskService?.stop() } catch (_: Throwable) {}
+      voskService = null
       VoiceListenPrefs.setStatus(this, "Listo. Di: Capuchino, pon música.", lastError = "La voz sin internet no cargó en este teléfono (" + e.javaClass.simpleName + ")")
       handler.post { if (!destroyed) scheduleListen(600L) }
     }
