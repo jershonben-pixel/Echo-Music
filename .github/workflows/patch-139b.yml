@@ -1,0 +1,53 @@
+name: Patch 1.4.13.9 QR
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: QR y correccion de escape
+        run: |
+          pip install -q segno
+          python3 - <<'PY'
+          import pathlib, segno
+          p='app/src/main/kotlin/com/music/echo/ui/screens/HomeScreen.kt'
+          s=pathlib.Path(p).read_text()
+          lines=s.splitlines()
+          out=[]
+          for l in lines:
+              if 'Regex(' in l and 'browser_download_url' in l:
+                  indent=l[:len(l)-len(l.lstrip())]
+                  out.append(indent+'val start = json.indexOf("https://github.com/Jershonben-pixel/Echo-Music/releases/download/")')
+                  out.append(indent+'if (start >= 0) json.substring(start, json.indexOf(".apk", start) + 4) else fallback')
+              else:
+                  out.append(l)
+          s=chr(10).join(out)+chr(10)
+          assert 'browser_download_url' not in s
+          if 'dj_capuchino_qr' not in s:
+              qr='''                item(key = "dj_capuchino_qr") {
+                      Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                          Image(painter = painterResource(R.drawable.qr_download), contentDescription = "Codigo QR para descargar DJ Capuchino Music", modifier = Modifier.size(180.dp).clip(RoundedCornerShape(12.dp)).background(Color.White).padding(8.dp))
+                          Spacer(Modifier.height(6.dp))
+                          Text("Escanea para descargar DJ Capuchino Music", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+                      }
+                  }
+          '''
+              target='                item(key = "dj_capuchino_update") {'
+              assert target in s
+              s=s.replace(target,qr+target,1)
+          pathlib.Path(p).write_text(s)
+          d=pathlib.Path('app/src/main/res/drawable-nodpi'); d.mkdir(parents=True,exist_ok=True)
+          segno.make('https://jershonben-pixel.github.io/Echo-Music/',error='m').save(str(d/'qr_download.png'),scale=12,border=2,dark='black',light='white')
+          print('QR ok', (d/'qr_download.png').stat().st_size)
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --stat
+          git commit -m "1.4.13.9: QR de descarga en Inicio y correccion de escape" || echo "sin cambios"
+          git push
