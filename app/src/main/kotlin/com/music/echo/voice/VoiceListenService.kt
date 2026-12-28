@@ -713,8 +713,6 @@ if (destroyed || listening || speaking) return
       // es-MX no está descargado y el reconocedor falla en silencio.
       putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, false)
       putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, packageName)
-      putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1100L)
-      putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 800L)
     }
     listening = true
     VoiceListenPrefs.setStatus(this, "Escuchando… di «Capuchino»")
@@ -960,6 +958,8 @@ if (destroyed || listening || speaking) return
       text.contains("deten la escucha")
 
   private fun handleCommand(text: String) {
+        // solo tras Capuchino: sin palabra clave no se obedece nada
+        if (!VoiceListenPrefs.wakeCommandActive && System.currentTimeMillis() > awaitingCommandUntil && !text.lowercase().contains("capuchino")) { scheduleListen(400L); return }
     val player = runCatching { musicService?.player }.getOrNull()
     val wantsPause = text == "pausa" || text.startsWith("pausa ") || text.contains("pausa la") ||
       text == "para" || text == "deten" || text.contains("silencio") || text.contains("silencia")

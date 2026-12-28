@@ -1746,7 +1746,19 @@ item(key = "dj_capuchino_update") {
                         )
                     isUpdateDownloading = true
                 }
-            Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            LaunchedEffect(Unit) {
+          scope.launch(Dispatchers.IO) {
+              val r = runCatching { checkForUpdate() }.getOrNull()
+              if (r is UpdateCheckResult.Available) {
+                  val prefs = context.getSharedPreferences("capuchino_update_notice", 0)
+                  if (prefs.getString("shown_for", "") != r.tag) { prefs.edit().putString("shown_for", r.tag).apply(); avisoVersion = r.tag }
+              }
+          }
+      }
+      if (avisoVersion != null) {
+          AlertDialog(onDismissRequest = { avisoVersion = null }, title = { Text("Nueva versión") }, text = { Text("🐶 Ya puedes actualizar a la nueva versión desde el botón rojo Actualizar") }, confirmButton = { TextButton(onClick = { avisoVersion = null }) { Text("Entendido") } })
+      }
+      Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     var horaOn by remember { mutableStateOf(VoiceListenPrefs.isHourlyEnabled(context)) }
                     Button(onClick = { horaOn = !horaOn; VoiceListenPrefs.setHourlyEnabled(context, horaOn); if (horaOn) HourlyAnnouncer.scheduleIfEnabled(context) else HourlyAnnouncer.cancel(context) }, modifier = Modifier.weight(1f).height(56.dp), colors = ButtonDefaults.buttonColors(containerColor = if (horaOn) Color(0xFF2E7D32) else Color(0xFF616161), contentColor = Color.White)) { Text(if (horaOn) "Hora: sí" else "Hora: no", fontSize = 18.sp, fontWeight = FontWeight.Bold) }
                     Button(
