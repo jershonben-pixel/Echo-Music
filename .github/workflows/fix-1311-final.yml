@@ -1,0 +1,90 @@
+name: fix-1311-final
+on:
+  push:
+    paths: ['.github/workflows/fix-1311-final.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  final:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Reparar aviso de actualizacion
+        run: |
+          python3 <<'PY'
+          import re, pathlib
+          p=pathlib.Path('app/src/main/kotlin/com/music/echo/ui/screens/HomeScreen.kt')
+          s=p.read_text()
+          nuevo='''var avisoVersion by remember { mutableStateOf<String?>(null) }
+          LaunchedEffect(Unit) {
+              checkForUpdate(context = context, onSuccess = { tag, isAvailable, _, _, _, _, _, _ ->
+                  if (isAvailable) {
+                      val prefs = context.getSharedPreferences("capuchino_update_notice", android.content.Context.MODE_PRIVATE)
+                      if (prefs.getString("shown_for", "") != tag) {
+                          prefs.edit().putString("shown_for", tag).apply()
+                          avisoVersion = tag
+                      }
+                  }
+              }, onError = { })
+          }
+          if (avisoVersion != null) {'''
+          s2,n=re.subn(r'LaunchedEffect\(Unit\) \{\s*scope\.launch\(Dispatchers\.IO\) \{.*?if \(avisoVersion != null\) \{', lambda m: nuevo, s, count=1, flags=re.S)
+          print('reemplazos aviso', n)
+          assert 'UpdateCheckResult' not in s2, 'queda UpdateCheckResult'
+          assert 'var avisoVersion' in s2
+          p.write_text(s2)
+          print('AVISO REPARADO OK')
+          PY
+          grep -n "avisoVersion" app/src/main/kotlin/com/music/echo/ui/screens/HomeScreen.kt | head
+          grep -rn "forced_on_1311" app/src/main/kotlin/com/music/echo/voice/VoiceListenService.kt
+          grep -n "versionCode" app/build.gradle.kts | head
+      - name: Guardar reparacion
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add app/src/main/kotlin/com/music/echo/ui/screens/HomeScreen.kt
+          git diff --cached --quiet || git commit -m "Reparar aviso de actualizacion 1.4.13.11"
+          git push || true
+      - name: Compilar release
+        run: ./gradlew :app:assembleUniversalGmsRelease --stacktrace
+      - name: Firmar verificar y publicar para todos
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -e
+          APK=$(find app/build/outputs/apk -name '*.apk' | head -1)
+          echo "APK compilado: $APK"
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          echo "build-tools: $BT"
+          "$BT/zipalign" -f -p 4 "$APK" alineado.apk
+          echo "$KEYSTORE_BASE64" | base64 -d > release.keystore
+          "$BT/apksigner" sign --ks release.keystore --ks-pass env:STORE_PASSWORD --ks-key-alias "$KEY_ALIAS" --key-pass env:KEY_PASSWORD --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false --out DJ-Capuchino-Music-1.4.13.11.apk alineado.apk
+          "$BT/apksigner" verify --verbose --print-certs DJ-Capuchino-Music-1.4.13.11.apk | tee firma.txt
+          grep -q "Verified using v2 scheme.*true" firma.txt
+          grep -q "Verified using v3 scheme.*true" firma.txt
+          grep -qi "ca5c6d2e3b82a5598b8310f53d217491d0f030579ec830779e28b9e1b5e61ff4" firma.txt
+          "$BT/aapt" dump badging DJ-Capuchino-Music-1.4.13.11.apk | head -1 | tee version.txt
+          grep -q "versionCode='210'" version.txt
+          grep -q "versionName='1.4.13.11'" version.txt
+          ls -l DJ-Capuchino-Music-1.4.13.11.apk
+          sha256sum DJ-Capuchino-Music-1.4.13.11.apk
+          echo "CERT IDENTICO A .10/.7, v2+v3, versionCode 210 OK"
+          gh release upload v1.4.13.11 DJ-Capuchino-Music-1.4.13.11.apk --clobber
+          gh release edit v1.4.13.11 --prerelease=false --latest --title "DJ Capuchino Music 1.4.13.11" --notes "🐶 Ya puedes actualizar a la nueva versión desde el botón rojo Actualizar. Escucha y la voz de la hora vienen encendidos al instalar o actualizar. Capuchino solo funciona cuando digas Capuchino y tu orden o búsqueda."
+          sed -i 's/1\.4\.13\.10/1.4.13.11/g' docs/index.html
+          git add docs/index.html
+          git diff --cached --quiet || git commit -m "Pagina ofrece 1.4.13.11"
+          git push || true
+          gh release view v1.4.13.11 --json tagName,isPrerelease,assets
+          gh api repos/${{ github.repository }}/releases/latest --jq .tag_name
+          grep -o "1.4.13.11" docs/index.html | head -1
