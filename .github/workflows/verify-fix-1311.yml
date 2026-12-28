@@ -1,0 +1,67 @@
+name: Verificar y corregir APK 1.4.13.11
+on:
+  push:
+    paths: ['.github/workflows/verify-fix-1311.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descargar APK publicados y diagnosticar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -x
+          for v in v1.4.13.11 v1.4.13.10 v1.4.13.7; do echo "== $v =="; gh release view $v --json tagName,isPrerelease,assets --jq '{tag:.tagName,pre:.isPrerelease,assets:[.assets[]|{name,size}]}'; done
+          mkdir -p /tmp/a11 /tmp/a10 /tmp/a7
+          gh release download v1.4.13.11 -p '*.apk' -D /tmp/a11 --clobber
+          gh release download v1.4.13.10 -p '*.apk' -D /tmp/a10 --clobber
+          gh release download v1.4.13.7 -p '*.apk' -D /tmp/a7 --clobber
+          ls -lR /tmp/a11 /tmp/a10 /tmp/a7
+          sha256sum /tmp/a11/*.apk /tmp/a10/*.apk /tmp/a7/*.apk
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1); echo "build-tools $BT"
+          for f in /tmp/a11/*.apk /tmp/a10/*.apk /tmp/a7/*.apk; do echo "===== $f ====="; $BT/aapt dump badging "$f" 2>&1 | head -8; $BT/apksigner verify --verbose --print-certs "$f" 2>&1 | head -40; echo "apksigner exit ${PIPESTATUS[0]}"; $BT/zipalign -c -v 4 "$f" > /tmp/za.txt 2>&1; echo "zipalign exit $?"; tail -5 /tmp/za.txt; unzip -l "$f" | head -15; done
+      - name: Realinear, refirmar con llave de publicacion y reemplazar en pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -e
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          A11=/tmp/a11/DJ-Capuchino-Music-1.4.13.11.apk
+          A10=$(ls /tmp/a10/DJ-Capuchino-Music-1.4.13.10.apk 2>/dev/null || ls /tmp/a10/*.apk | head -1)
+          A7=$(ls /tmp/a7/DJ-Capuchino-Music-1.4.13.7.apk 2>/dev/null || ls /tmp/a7/*.apk | head -1)
+          echo "A11=$A11 A10=$A10 A7=$A7"
+          cert() { $BT/apksigner verify --print-certs "$1" | grep -i 'SHA-256 digest' | head -1 | awk '{print $NF}'; }
+          echo "cert publicado 11: $(cert $A11)"
+          echo "cert publicado 10: $(cert $A10)"
+          echo "cert publicado 7: $(cert $A7)"
+          echo "$KEYSTORE_BASE64" | base64 -d > /tmp/release.jks
+          $BT/zipalign -f -p 4 "$A11" /tmp/aligned.apk
+          $BT/apksigner sign --ks /tmp/release.jks --ks-key-alias "$KEY_ALIAS" --ks-pass env:STORE_PASSWORD --key-pass env:KEY_PASSWORD --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false --out DJ-Capuchino-Music-1.4.13.11.apk /tmp/aligned.apk
+          echo '=== APK FINAL ==='
+          ls -l DJ-Capuchino-Music-1.4.13.11.apk
+          sha256sum DJ-Capuchino-Music-1.4.13.11.apk
+          $BT/aapt dump badging DJ-Capuchino-Music-1.4.13.11.apk | head -8
+          $BT/apksigner verify --verbose --print-certs DJ-Capuchino-Music-1.4.13.11.apk
+          $BT/zipalign -c -v 4 DJ-Capuchino-Music-1.4.13.11.apk | tail -3
+          CF=$(cert DJ-Capuchino-Music-1.4.13.11.apk); C10=$(cert $A10); C7=$(cert $A7)
+          echo "cert final: $CF"
+          echo "cert 10: $C10"
+          echo "cert 7: $C7"
+          test "$CF" = "$C10"
+          test "$CF" = "$C7"
+          $BT/aapt dump badging DJ-Capuchino-Music-1.4.13.11.apk | grep -q "versionCode='209'"
+          $BT/aapt dump badging DJ-Capuchino-Music-1.4.13.11.apk | grep -q "versionName='1.4.13.11'"
+          echo 'CERT FINAL IDENTICO A .10 Y .7 OK'
+          gh release upload v1.4.13.11 DJ-Capuchino-Music-1.4.13.11.apk --clobber
+          gh release edit v1.4.13.11 --prerelease
+          gh release view v1.4.13.11 --json url,isPrerelease,assets
+          gh release view --json tagName,url
+          grep -o '1.4.13.[0-9]*' docs/index.html | sort | uniq -c
