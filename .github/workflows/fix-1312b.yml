@@ -42,6 +42,7 @@ jobs:
           edit('app/src/main/AndroidManifest.xml', manifest)
           H='app/src/main/kotlin/com/music/echo/voice/HourlyAnnouncer.kt'
           def hourly(s):
+              s=re.sub(r'(?m)^ +','  ',s)
               def rep(old,new,label):
                   nonlocal s
                   assert old in s, label
@@ -60,7 +61,7 @@ jobs:
             runCatching { Toast.makeText(context, "Capuchino: activa Alarmas y recordatorios para decir la hora en punto.", Toast.LENGTH_LONG).show(); val i = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + context.packageName)); i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); context.startActivity(i) }
            }
           '''
-              rep(' fun cancel(context: Context)', maybe+' fun cancel(context: Context)','maybe')
+              rep('fun cancel(context: Context)', maybe+'fun cancel(context: Context)','maybe')
               top=''' private fun timeOnlyPhrase(): String {
             val cal = Calendar.getInstance()
             var h = cal.get(Calendar.HOUR_OF_DAY)
@@ -69,7 +70,7 @@ jobs:
             return "Capuchino te informa que: son las $h en punto $ampm."
            }
           '''
-              rep(' private fun buildPhrase', top+' private fun buildPhrase','timeonly')
+              rep('private fun buildPhrase', top+'private fun buildPhrase','timeonly')
               rep('if (lat == null || lon == null) return null','if (lat == null || lon == null) return timeOnlyPhrase()','null-loc')
               rep('val json = JSONObject(URL(url).readText())','val conn = URL(url).openConnection() as java.net.HttpURLConnection; conn.connectTimeout = 4000; conn.readTimeout = 4000; val json = JSONObject(conn.inputStream.bufferedReader().use { it.readText() })','weather-timeout')
               s2=re.sub(r'val phrase = runCatching \{ buildPhrase\(context\) \}\.getOrNull\(\)\s*if \(phrase == null\) \{ done\(\); return@Thread \}', 'val phrase = runCatching { buildPhrase(context) }.getOrNull() ?: timeOnlyPhrase()', s)
