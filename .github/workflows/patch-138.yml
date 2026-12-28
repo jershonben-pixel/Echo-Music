@@ -144,9 +144,9 @@ jobs:
                     </application>''')
           rep(S,'import echo.music.iad1tya.voice.VoiceListenPrefs','import echo.music.iad1tya.voice.VoiceListenPrefs\nimport echo.music.iad1tya.voice.HourlyAnnouncer')
           repre(S,r'(var voiceStyle by remember \{ mutableStateOf\(VoiceListenPrefs\.voiceStyle\(context\)\) \})',r'\1\n    var hourlyEnabled by remember { mutableStateOf(VoiceListenPrefs.isHourlyEnabled(context)) }\n    var tempUnit by remember { mutableStateOf(VoiceListenPrefs.tempUnit(context)) }')
-          rep(S,'    fun voiceStyleLabel(): String {',r'''
+          rep(S,'    var showVoiceExplain by remember { mutableStateOf(false) }',r'''
               val locationPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { }
-              fun voiceStyleLabel(): String {''')
+              var showVoiceExplain by remember { mutableStateOf(false) }''')
           hourly_items=r'''
                   add(
                       SettingsItem(
