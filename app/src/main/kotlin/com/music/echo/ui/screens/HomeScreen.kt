@@ -135,6 +135,7 @@ import com.music.echo.utils.hapticScrollEdge
 import com.music.innertube.YouTube
 import echo.music.iad1tya.ui.player.drawSpaceStars
 import echo.music.iad1tya.voice.VoiceListenPrefs
+import echo.music.iad1tya.voice.HourlyAnnouncer
 import com.music.innertube.models.AlbumItem
 import com.music.innertube.models.ArtistItem
 import com.music.innertube.models.PlaylistItem
@@ -1615,7 +1616,13 @@ fun HomeScreen(
                         ).show()
                     }
                 }
-            val capuchinoPulse = rememberInfiniteTransition(label = "CapuchinoListenPulse")
+            LaunchedEffect(Unit) {
+                    if (VoiceListenPrefs.isEnabled(context) && !VoiceListenPrefs.hasMicPermission(context) && !VoiceListenPrefs.hasAskedFirstPermissions(context)) {
+                        VoiceListenPrefs.markFirstPermissionsAsked(context)
+                        capuchinoPermissionLauncher.launch(arrayOf(android.Manifest.permission.RECORD_AUDIO, android.Manifest.permission.ACCESS_COARSE_LOCATION, android.Manifest.permission.ACCESS_FINE_LOCATION))
+                    }
+                }
+                val capuchinoPulse = rememberInfiniteTransition(label = "CapuchinoListenPulse")
             val capuchinoAlpha by capuchinoPulse.animateFloat(
                 initialValue = 0.55f,
                 targetValue = 1f,
@@ -1739,7 +1746,10 @@ item(key = "dj_capuchino_update") {
                         )
                     isUpdateDownloading = true
                 }
-            Button(
+            Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    var horaOn by remember { mutableStateOf(VoiceListenPrefs.isHourlyEnabled(context)) }
+                    Button(onClick = { horaOn = !horaOn; VoiceListenPrefs.setHourlyEnabled(context, horaOn); if (horaOn) HourlyAnnouncer.scheduleIfEnabled(context) else HourlyAnnouncer.cancel(context) }, modifier = Modifier.weight(1f).height(56.dp), colors = ButtonDefaults.buttonColors(containerColor = if (horaOn) Color(0xFF2E7D32) else Color(0xFF616161), contentColor = Color.White)) { Text(if (horaOn) "Hora: sí" else "Hora: no", fontSize = 18.sp, fontWeight = FontWeight.Bold) }
+                    Button(
                 onClick = {
                     if (isUpdateDownloading) return@Button
                     scope.launch {
@@ -1778,10 +1788,7 @@ item(key = "dj_capuchino_update") {
                     }
                 },
                 enabled = !isUpdateDownloading,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp)
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                modifier = Modifier.weight(1f).height(56.dp),
                 shape = RoundedCornerShape(20.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color(0xFFE53935),
@@ -1799,6 +1806,7 @@ item(key = "dj_capuchino_update") {
                     },
                 )
             }
+                }
             if (showUpdateConfirmDialog) {
                 AlertDialog(
                     onDismissRequest = { showUpdateConfirmDialog = false },

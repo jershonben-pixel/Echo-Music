@@ -80,7 +80,7 @@ object VoiceListenPrefs {
   var wakeCommandActive: Boolean = false
 
   fun isEnabled(context: Context): Boolean =
-    context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_ENABLED, false)
+    context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_ENABLED, true)
 
   fun setEnabled(context: Context, enabled: Boolean) {
     context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
@@ -182,7 +182,9 @@ object VoiceListenPrefs {
       .onFailure { Timber.tag("VoiceListen").e(it, "No se pudo reanudar la escucha por voz") }
   }
     fun hasLocationPermission(context: Context): Boolean = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED || ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
-		fun isHourlyEnabled(context: Context): Boolean = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("hourly_enabled", false)
+		fun hasAskedFirstPermissions(context: Context): Boolean = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("first_permissions_asked", false)
+        fun markFirstPermissionsAsked(context: Context) { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("first_permissions_asked", true).apply() }
+        fun isHourlyEnabled(context: Context): Boolean = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("hourly_enabled", true)
     fun setHourlyEnabled(context: Context, enabled: Boolean) { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("hourly_enabled", enabled).apply() }
     fun tempUnit(context: Context): String = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("temp_unit", "C") ?: "C"
     fun setTempUnit(context: Context, unit: String) { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("temp_unit", unit).apply() }
@@ -812,7 +814,9 @@ if (destroyed || listening || speaking) return
       if (ahora - lastPrepareTry < 60000) return
       lastPrepareTry = ahora
       wakePreparing = true
-      VoiceListenPrefs.setStatus(this, "Bajando el archivo de voz de Capuchino: 0%. Espera un poco; mientras tanto di: Capuchino, pon música.")
+      val dirYa = java.io.File(filesDir, "vosk-model-small-es-0.42")
+        val modeloYaGuardado = java.io.File(dirYa, "am/final.mdl").let { it.exists() && it.length() > 0 } && java.io.File(dirYa, "graph/words.txt").exists()
+        if (modeloYaGuardado) { VoiceListenPrefs.setStatus(this, "Listo. Di: Capuchino, pon música.") } else { VoiceListenPrefs.setStatus(this, "Bajando el archivo de voz de Capuchino: 0%. Espera un poco; mientras tanto di: Capuchino, pon música.") }
       Thread {
         try {
           val dir = File(filesDir, "vosk-model-small-es-0.42")
@@ -860,7 +864,10 @@ if (destroyed || listening || speaking) return
             }
             conn.disconnect()
           }
-          if (!listo()) throw IllegalStateException("archivo de voz incompleto")
+          val raizModelo = dir.walkTopDown().firstOrNull { it.name == "final.mdl" }?.parentFile?.parentFile
+                        if (raizModelo != null && raizModelo != dir) { raizModelo.listFiles()?.forEach { hijo -> hijo.copyRecursively(java.io.File(dir, hijo.name), overwrite = true) }; raizModelo.deleteRecursively() }
+                        if (listo()) { java.io.File(dir, ".capuchino-voz-listo").writeText("ok") }
+                        if (!listo()) throw IllegalStateException("archivo de voz incompleto")
           val modelo = org.vosk.Model(dir.absolutePath)
           handler.post {
             wakePreparing = false
