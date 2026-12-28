@@ -1,0 +1,20 @@
+name: Check APK signatures
+on:
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Compare certificates and package
+        run: |
+          set -e
+          APKSIGNER=$(ls $ANDROID_HOME/build-tools/*/apksigner | sort -V | tail -1)
+          AAPT=$(ls $ANDROID_HOME/build-tools/*/aapt | sort -V | tail -1)
+          for V in 1.4.13.7 1.4.13.9 1.4.13.10; do
+            echo "===== $V ====="
+            curl -L -o app-$V.apk "https://github.com/jershonben-pixel/Echo-Music/releases/download/v$V/DJ-Capuchino-Music-$V.apk"
+            ls -lh app-$V.apk
+            sha256sum app-$V.apk
+            $AAPT dump badging app-$V.apk | head -3
+            $APKSIGNER verify --verbose --print-certs app-$V.apk | grep -E "Signer #1 certificate|Verified using|Number of signers"
+          done
