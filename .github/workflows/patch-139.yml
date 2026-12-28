@@ -1,0 +1,132 @@
+name: Patch 1.4.13.9
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Aplicar correcciones
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          def read(p): return pathlib.Path(p).read_text()
+          def write(p,s): pathlib.Path(p).write_text(s)
+          def rep(s,old,new,label):
+              assert old in s, label
+              return s.replace(old,new,1)
+          # Version 1.4.13.9 / 207
+          p='app/build.gradle.kts'; s=read(p)
+          print([l for l in s.splitlines() if 'version' in l.lower()][:20])
+          s2,n=re.subn(r'versionCode\s*=\s*206\b','versionCode = 207',s); assert n==1,('versionCode',n); s=s2
+          s=rep(s,'"1.4.13.8"','"1.4.13.9"','versionName')
+          write(p,s)
+          # docs
+          p='docs/index.html'; s=read(p); assert '1.4.13.8' in s; write(p,s.replace('1.4.13.8','1.4.13.9'))
+          # Compartir: Latest automatico, una sola copia del enlace directo
+          p='app/src/main/kotlin/com/music/echo/ui/screens/HomeScreen.kt'; s=read(p)
+          old='https://github.com/Jershonben-pixel/Echo-Music/releases/download/v1.4.11.4/DJ-Capuchino-Music-1.4.11.4.apk'
+          assert old in s
+          pat=re.compile(r'val sendIntent = Intent\(Intent\.ACTION_SEND\)\.apply \{.*?context\.startActivity\(Intent\.createChooser\(sendIntent, "Compartir app"\)\)',re.S)
+          s2,n=pat.subn('shareLatestCapuchinoApp(context)',s,count=1); assert n==1,('share block',n); s=s2
+          helper='''
+
+          private fun shareLatestCapuchinoApp(context: android.content.Context) {
+              Thread {
+                  val installed = runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "1.4.13.9"
+                  val fallback = "https://github.com/Jershonben-pixel/Echo-Music/releases/download/v" + installed + "/DJ-Capuchino-Music-" + installed + ".apk"
+                  val link = try {
+                      val conn = java.net.URL("https://api.github.com/repos/Jershonben-pixel/Echo-Music/releases/latest").openConnection() as java.net.HttpURLConnection
+                      conn.connectTimeout = 4000
+                      conn.readTimeout = 4000
+                      conn.setRequestProperty("Accept", "application/vnd.github+json")
+                      val json = conn.inputStream.bufferedReader().use { it.readText() }
+                      Regex("\\"browser_download_url\\"\\s*:\\s*\\"([^\\"]+\\.apk)\\"").find(json)?.groupValues?.get(1) ?: fallback
+                  } catch (t: Throwable) { fallback }
+                  android.os.Handler(android.os.Looper.getMainLooper()).post {
+                      val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                          putExtra(Intent.EXTRA_TEXT, link)
+                          type = "text/plain"
+                      }
+                      runCatching { context.startActivity(Intent.createChooser(sendIntent, "Compartir app")) }
+                  }
+              }.start()
+          }
+          '''
+          if 'shareLatestCapuchinoApp' not in s.split('shareLatestCapuchinoApp(context)')[-1]:
+              s=s.rstrip()+helper+'\n'
+          write(p,s)
+          # Strings de compartir (sin uso visible): que apunten a Latest, no a YouTube ni version vieja
+          for p in pathlib.Path('app/src/main/res').rglob('strings.xml'):
+              s=p.read_text(errors='ignore')
+              if 'share_app_text' in s:
+                  s2=re.sub(r'(<string name="share_app_text">).*?(</string>)',r'\g<1>Descarga DJ Capuchino Music: https://github.com/Jershonben-pixel/Echo-Music/releases/latest\g<2>',s)
+                  if s2!=s: p.write_text(s2)
+          # Vosk: nunca cerrar la app si JNA/nativo no carga (UnsatisfiedLinkError es Error, no Exception)
+          p='app/src/main/kotlin/com/music/echo/voice/VoiceListenService.kt'; s=read(p)
+          s=rep(s,'private var wakePreparing = false','private var wakePreparing = false\n    @Volatile private var voskUnavailable = false','vosk flag')
+          s=rep(s,'if (destroyed || speaking || listening || wakeListening) return','if (destroyed || speaking || listening || wakeListening || voskUnavailable) return','vosk guard')
+          disable='''    private fun disableVosk(e: Throwable) {
+              voskUnavailable = true
+              wakeListening = false
+              wakePreparing = false
+              listening = false
+              runCatching { voskService?.stop() }
+              voskService = null
+              runCatching { VoiceListenPrefs.setEnabled(this, false) }
+              VoiceListenPrefs.setStatus(this, "Escucha desactivada en este teléfono", lastError = "La escucha Capuchino no es compatible con este teléfono; la app sigue funcionando normal.")
+              handler.post {
+                  runCatching { android.widget.Toast.makeText(this, "La escucha Capuchino no es compatible con este teléfono. La app sigue funcionando normal.", android.widget.Toast.LENGTH_LONG).show() }
+                  runCatching { notifyAlert("Escucha desactivada", "La escucha Capuchino no es compatible con este teléfono; la app sigue funcionando normal.") }
+                  runCatching { stopForeground(STOP_FOREGROUND_REMOVE) }
+                  stopSelf()
+              }
+          }
+
+  '''
+          s=rep(s,'    private fun startSilentWake() {',disable+'    private fun startSilentWake() {','disableVosk')
+          old='''        } catch (e: Exception) {
+              wakeListening = false
+              VoiceListenPrefs.setStatus(this, "Escuchando… di Capuchino", lastError = e.message)
+              scheduleListen(2500L)
+          }'''
+          new='''        } catch (e: Throwable) {
+              wakeListening = false
+              if (e is Error) { disableVosk(e) } else {
+                  VoiceListenPrefs.setStatus(this, "Escuchando… di Capuchino", lastError = e.message)
+                  scheduleListen(2500L)
+              }
+          }'''
+          s=rep(s,old,new,'catch startSilentWake')
+          old='''            } catch (e: Exception) {
+                  handler.post {
+                      wakePreparing = false
+                      VoiceListenPrefs.setStatus(this, "Preparando escucha «Capuchino»…", lastError = e.message)
+                      scheduleListen(3000L)
+                  }
+              }'''
+          new='''            } catch (e: Throwable) {
+                  handler.post {
+                      wakePreparing = false
+                      if (e is Error) { disableVosk(e) } else {
+                          VoiceListenPrefs.setStatus(this, "Preparando escucha «Capuchino»…", lastError = e.message)
+                          scheduleListen(3000L)
+                      }
+                  }
+              }'''
+          s=rep(s,old,new,'catch prepare')
+          write(p,s)
+          print('jniLibs:')
+          for q in sorted(pathlib.Path('app/src/main/jniLibs').rglob('*')): print(q)
+          print('OK patch 1.4.13.9')
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --stat
+          git commit -m "1.4.13.9: compartir Latest y Vosk sin cierre" || echo "sin cambios"
+          git push
