@@ -816,7 +816,9 @@ if (destroyed || listening || speaking) return
       wakePreparing = true
       val dirYa = java.io.File(filesDir, "vosk-model-small-es-0.42")
         val modeloYaGuardado = java.io.File(dirYa, "am/final.mdl").let { it.exists() && it.length() > 0 } && java.io.File(dirYa, "graph/words.txt").exists()
-        if (modeloYaGuardado) { VoiceListenPrefs.setStatus(this, "Listo. Di: Capuchino, pon música.") } else { VoiceListenPrefs.setStatus(this, "Bajando el archivo de voz de Capuchino: 0%. Espera un poco; mientras tanto di: Capuchino, pon música.") }
+        if (modeloYaGuardado) { VoiceListenPrefs.setStatus(this, "Listo. Di: Capuchino, pon música.") } else { val dirYa = java.io.File(filesDir, "vosk-model-small-es-0.42")
+        val modeloYaGuardado = java.io.File(dirYa, "am/final.mdl").let { it.exists() && it.length() > 0 } && java.io.File(dirYa, "graph/words.txt").exists()
+        if (modeloYaGuardado) { VoiceListenPrefs.setStatus(this, "Listo. Di: Capuchino, pon música.") } else { VoiceListenPrefs.setStatus(this, "Bajando el archivo de voz de Capuchino: 0%. Espera un poco; mientras tanto di: Capuchino, pon música.") } }
       Thread {
         try {
           val dir = File(filesDir, "vosk-model-small-es-0.42")
