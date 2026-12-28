@@ -538,135 +538,6 @@ class VoiceListenService : Service() {
             VoiceListenPrefs.setLastError(this, "Sin reconocimiento de voz del teléfono")
             return
         }
-    recognizer = SpeechRecognizer.createSpeechRecognizer(this).apply {
-      setRecognitionListener(object : RecognitionListener {
-        override fun onReadyForSpeech(params: Bundle?) { unmuteBeep()
-          listening = true
-          VoiceListenPrefs.setStatus(this@VoiceListenService, if (voskUnavailable || voskModel != null) "Listo. Di: Capuchino, pon música." else "Bajando el archivo de voz de Capuchino… mientras tanto di: Capuchino, pon música.")
-        }
-        override fun onBeginningOfSpeech() {
-          VoiceListenPrefs.setStatus(this@VoiceListenService, "Te estoy oyendo…")
-        }
-        override fun onRmsChanged(rmsdB: Float) {}
-        override fun onBufferReceived(buffer: ByteArray?) {}
-        override fun onEndOfSpeech() { listening = false }
-        override fun onError(error: Int) { unmuteBeep()
-          listening = false
-          if (destroyed || speaking) return
-          consecutiveErrors++
-          val message = when (error) {
-            SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "Sin permiso de micrófono"
-            SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> "El reconocedor estaba ocupado, reintentando"
-            SpeechRecognizer.ERROR_NO_MATCH -> "No entendí nada, sigo escuchando"
-            SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "No oí nada, sigo escuchando"
-            SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT ->
-              "Sin conexión para reconocer la voz, reintentando"
-            SpeechRecognizer.ERROR_SERVER -> "El servidor de voz falló, reintentando"
-            SpeechRecognizer.ERROR_AUDIO -> "Problema con el micrófono, reintentando"
-            SpeechRecognizer.ERROR_CLIENT -> "El reconocedor se cerró, reintentando"
-            else -> "Error del reconocedor ($error), reintentando"
-          }
-          VoiceListenPrefs.setStatus(this@VoiceListenService, "Escuchando… di «Capuchino»", lastError = message)
-          // Si dijo «Capuchino» (ladrido en parcial) pero no llegó el
-          // comando completo, responde igual para que sepa que sí oyó.
-          if (System.currentTimeMillis() - wakeBarkedAt in 1..6000 &&
-            (error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT)
-          ) {
-            wakeBarkedAt = 0L
-            awaitingCommandUntil = System.currentTimeMillis() + 9000L
-            speakL("Dime, te escucho.", "Tell me, I am listening.", "Sag es mir, ich höre zu.", "Dis-moi, je t'écoute.", "Dimmi, ti ascolto.", "Diga, estou ouvindo.")
-            return
-          }
-          when (error) {
-            SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> {
-              VoiceListenPrefs.setEnabled(this@VoiceListenService, false)
-              VoiceListenPrefs.setStatus(this@VoiceListenService, "Sin permiso de micrófono", lastError = message)
-              stopSelf()
-            }
-            SpeechRecognizer.ERROR_RECOGNIZER_BUSY, SpeechRecognizer.ERROR_CLIENT -> {
-              if (consecutiveErrors >= 3) recreateRecognizer()
-              scheduleListen(1400L)
-            }
-            SpeechRecognizer.ERROR_NO_MATCH,
-            SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> scheduleListen(450L)
-            SpeechRecognizer.ERROR_NETWORK,
-            SpeechRecognizer.ERROR_NETWORK_TIMEOUT,
-            SpeechRecognizer.ERROR_SERVER -> scheduleListen(2500L)
-            else -> scheduleListen(1200L)
-          }
-        }
-        override fun onResults(results: Bundle?) { unmuteBeep()
-          listening = false
-          consecutiveErrors = 0
-          if (destroyed || speaking) return
-          val alternatives = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
-            .orEmpty().filter { it.isNotBlank() }
-          // Revisa todas las alternativas, no solo la primera: a veces
-          // «Capuchino» viene en la segunda o tercera opción.
-          val heard = alternatives.firstOrNull { findWake(normalize(it)) != null }
-            ?: alternatives.firstOrNull().orEmpty()
-          if (heard.isNotBlank()) {
-            VoiceListenPrefs.setStatus(
-              this@VoiceListenService, "Escuchando… di «Capuchino»",
-              lastHeard = heard, lastError = "",
-            )
-            handleHeard(heard)
-          }
-          if (!destroyed && !speaking) scheduleListen(400L)
-        }
-        override fun onPartialResults(partialResults: Bundle?) {
-          if (destroyed || speaking) return
-          val partial = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
-            ?.firstOrNull().orEmpty()
-          if (partial.isBlank()) return
-          VoiceListenPrefs.setStatus(
-            this@VoiceListenService, "Te estoy oyendo…", lastHeard = partial,
-          )
-          // Detecta «Capuchino» en cuanto se oye, aunque la frase siga:
-          // ladra de inmediato para que el usuario sepa que sí lo oyó.
-          if (findWake(normalize(partial)) != null &&
-            System.currentTimeMillis() - wakeBarkedAt > 6000
-          ) {
-            wakeBarkedAt = System.currentTimeMillis()
-            pauseMusicForCommand()
-            if (VoiceListenPrefs.voiceStyle(this@VoiceListenService) ==
-              VoiceListenPrefs.VOICE_PERRUNO
-            ) bark()
-          }
-        }
-        override fun onEvent(eventType: Int, params: Bundle?) {}
-      })
-    }
-  }
-
-  private fun recreateRecognizer() {
-    consecutiveErrors = 0
-    runCatching { recognizer?.destroy() }
-    recognizer = null
-    listening = false
-    initRecognizer()
-  }
-
-  private fun scheduleListen(delayMs: Long) {
-    if (destroyed) return
-    handler.postDelayed({ startListening() }, delayMs)
-  }
-
-    private fun muteBeep() {
-        runCatching { val am = getSystemService(AudioManager::class.java); am?.adjustStreamVolume(AudioManager.STREAM_NOTIFICATION, AudioManager.ADJUST_MUTE, 0); am?.adjustStreamVolume(AudioManager.STREAM_SYSTEM, AudioManager.ADJUST_MUTE, 0) }
-    }
-    private fun unmuteBeep() {
-        runCatching { val am = getSystemService(AudioManager::class.java); am?.adjustStreamVolume(AudioManager.STREAM_NOTIFICATION, AudioManager.ADJUST_UNMUTE, 0); am?.adjustStreamVolume(AudioManager.STREAM_SYSTEM, AudioManager.ADJUST_UNMUTE, 0) }
-    }
-    private fun startListening() {
-if (destroyed || listening || speaking) return
-if (System.currentTimeMillis() > awaitingCommandUntil && voskModel != null && !voskUnavailable) { startSilentWake(); return }
-    if (!VoiceListenPrefs.hasMicPermission(this)) {
-      VoiceListenPrefs.setEnabled(this, false)
-      VoiceListenPrefs.setStatus(this, "Sin permiso de micrófono", lastError = "Falta el permiso de micrófono")
-      stopSelf()
-      return
-    }
     val rec = recognizer ?: run { initRecognizer(); recognizer } ?: return
     val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
       putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
@@ -684,6 +555,7 @@ if (System.currentTimeMillis() > awaitingCommandUntil && voskModel != null && !v
     listening = true
     VoiceListenPrefs.setStatus(this, "Escuchando… di «Capuchino»")
     muteBeep()
+        muteBeep()
         runCatching { rec.startListening(intent) }
       .onFailure {
         listening = false
