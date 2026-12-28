@@ -99,7 +99,7 @@ jobs:
                   scheduleListen(2500L)
               }
           }'''
-          s=rep(s,old,new,'catch startSilentWake')
+          s=rep(s,'} catch (e: Exception) {','} catch (e: Throwable) { if (e is Error) { disableVosk(e); return }','catch1')
           old='''            } catch (e: Exception) {
                   handler.post {
                       wakePreparing = false
@@ -116,7 +116,7 @@ jobs:
                       }
                   }
               }'''
-          s=rep(s,old,new,'catch prepare')
+          s=rep(s,'} catch (e: Exception) {','} catch (e: Throwable) { if (e is Error) disableVosk(e) else','catch2')
           write(p,s)
           print('jniLibs:')
           for q in sorted(pathlib.Path('app/src/main/jniLibs').rglob('*')): print(q)
