@@ -35,7 +35,7 @@ jobs:
                       }
                   }
           '''
-              target='                item(key = "dj_capuchino_update") {'
+              target='item(key = "dj_capuchino_update") {'
               assert target in s
               s=s.replace(target,qr+target,1)
           pathlib.Path(p).write_text(s)
