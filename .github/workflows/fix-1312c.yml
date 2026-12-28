@@ -34,18 +34,18 @@ jobs:
               s2=re.sub(r'Image\(\s*painter = painterResource\(R\.drawable\.qr_download\),\s*contentDescription = "QR[^"]*",\s*modifier = Modifier\.size\(220\.dp\)\.clip\(RoundedCornerShape\(12\.dp\)\),?\s*\)', qr, s, count=1)
               assert s2!=s, 'qr-block'
               h.write_text(s2)
-          print('qr patch ok')
+          d=pathlib.Path('docs/index.html'); t=d.read_text(); d.write_text(t.replace('1.4.13.11','1.4.13.12')); print('qr patch ok')
           PY
           grep -n "zxing\|QRCodeWriter\|releases/download" app/build.gradle.kts app/src/main/kotlin/com/music/echo/ui/screens/HomeScreen.kt
       - name: Guardar QR en main
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add app/build.gradle.kts app/src/main/kotlin/com/music/echo/ui/screens/HomeScreen.kt
+          git add app/build.gradle.kts app/src/main/kotlin/com/music/echo/ui/screens/HomeScreen.kt docs/index.html
           git diff --cached --stat
           git diff --cached --quiet || (git commit -m "1.4.13.12: QR de Inicio descarga directo el APK" && git push)
       - name: Compilar
-        run: ./gradlew :app:assembleFossRelease --stacktrace
+        run: ./gradlew :app:assembleUniversalFossRelease --stacktrace
       - name: Firmar y verificar
         env:
           KS_B64: ${{ secrets.CAPUCHINO_KEYSTORE_B64 }}
@@ -71,17 +71,17 @@ jobs:
           SHA=$(sha256sum /tmp/DJ-Capuchino-Music-1.4.13.12.apk | awk '{print $1}')
           echo "size=$SIZE sha256=$SHA digest=$DIGEST"
           echo "SIZE=$SIZE" >> $GITHUB_ENV; echo "SHA=$SHA" >> $GITHUB_ENV; echo "DIGEST=$DIGEST" >> $GITHUB_ENV
-          { echo "### 1.4.13.12 (211) pre-release de prueba + QR directo"; echo "- Tamano: $SIZE bytes"; echo "- SHA-256: $SHA"; echo "- Certificado SHA-256: $DIGEST (v2+v3)"; } >> $GITHUB_STEP_SUMMARY
-      - name: Pre-release de prueba (no Latest)
+          { echo "### 1.4.13.12 (211) Publicar Latest para todos + QR directo"; echo "- Tamano: $SIZE bytes"; echo "- SHA-256: $SHA"; echo "- Certificado SHA-256: $DIGEST (v2+v3)"; } >> $GITHUB_STEP_SUMMARY
+      - name: Publicar Latest para todos (no Latest)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
-          NOTES="Pre-release de prueba 1.4.13.12 (versionCode 211). Hora en punto: alarma tipo reloj, reprograma al abrir/encender Hora, tras actualizar y reiniciar; dice la hora aunque falle clima/ubicacion. QR de Inicio: descarga directo el APK de la version actual. Tamano: $SIZE bytes. SHA-256: $SHA. Certificado: $DIGEST (v2+v3, mismo que .11). No es Latest; Jershon decide si se publica para todos."
+          NOTES="Publicar Latest para todos 1.4.13.12 (versionCode 211). Hora en punto: alarma tipo reloj, reprograma al abrir/encender Hora, tras actualizar y reiniciar; dice la hora aunque falle clima/ubicacion. QR de Inicio: descarga directo el APK de la version actual. Tamano: $SIZE bytes. SHA-256: $SHA. Certificado: $DIGEST (v2+v3, mismo que .11). Version para todos."
           if gh release view v1.4.13.12 >/dev/null 2>&1; then
             gh release upload v1.4.13.12 /tmp/DJ-Capuchino-Music-1.4.13.12.apk --clobber
-            gh release edit v1.4.13.12 --prerelease --latest=false --notes "$NOTES"
+            gh release edit v1.4.13.12 --prerelease=false --latest --notes "$NOTES"
           else
-            gh release create v1.4.13.12 /tmp/DJ-Capuchino-Music-1.4.13.12.apk --title "DJ Capuchino Music 1.4.13.12 (prueba)" --notes "$NOTES" --prerelease --latest=false
+            gh release create v1.4.13.12 /tmp/DJ-Capuchino-Music-1.4.13.12.apk --title "DJ Capuchino Music 1.4.13.12" --notes "$NOTES" --latest
           fi
           gh release view v1.4.13.12
