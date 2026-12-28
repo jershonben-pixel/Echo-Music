@@ -1668,7 +1668,7 @@ if (destroyed || listening || speaking) return
       setOf("", "musica", "una cancion", "cancion", "una", "algo", "musica por favor", "una cancion por favor")
     if (consultaGenerica) {
       val nombreGen = VoiceListenPrefs.userName(this)
-      if (player?.currentMediaItem != null) {
+      if (musicService?.player?.currentMediaItem != null) {
         resumeMusicAfterSpeech = true
         speak(if (nombreGen.isBlank()) "Claro, pongo tu canción." else "Claro, " + nombreGen + ", pongo tu canción.")
       } else {
