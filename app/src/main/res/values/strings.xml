@@ -1045,7 +1045,7 @@
     <string name="whatsapp_not_installed">WhatsApp is not installed</string>
     <string name="signal_not_installed">Signal is not installed</string>
     <string name="share_app">Share app</string>
-    <string name="share_app_text">Download DJ Capuchino Music! https://www.youtube.com/@jershonzablov1458</string>
+    <string name="share_app_text">Descarga DJ Capuchino Music: https://github.com/Jershonben-pixel/Echo-Music/releases/latest</string>
     <!-- DJ Capuchino i18n -->
     <string name="cannot_write_to_selected_destination">Cannot write to selected destination. Please choose a valid directory.</string>
     <string name="downloads">Downloads</string>

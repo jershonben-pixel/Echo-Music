@@ -1552,28 +1552,8 @@ fun HomeScreen(
                                     // DJ Capuchino: "Compartir app" sends ONLY the
                                     // current direct APK link (1.4.11.4), never an
                                     // older version or a saved/dynamic old link.
-                                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                                        type = "text/plain"
-                                        putExtra(
-                                            Intent.EXTRA_TEXT,
-                                            "https://github.com/Jershonben-pixel/Echo-Music/releases/download/v1.4.11.4/DJ-Capuchino-Music-1.4.11.4.apk",
-                                        )
-                                        setPackage("com.whatsapp")
-                                    }
-                                    if (
-                                        shareIntent.resolveActivity(
-                                            context.packageManager,
-                                        ) != null
-                                    ) {
-                                        context.startActivity(shareIntent)
-                                    } else {
-                                        Toast.makeText(
-                                            context,
-                                            context.getString(R.string.whatsapp_not_installed),
-                                            Toast.LENGTH_SHORT,
-                                        ).show()
-                                    }
-                                },
+                                    shareLatestCapuchinoApp(context)
+},
                             ) {
                                 Text(stringResource(R.string.share_app))
                             }
@@ -2670,3 +2650,26 @@ fun HomeScreen(
     }
   }
 }
+
+private fun shareLatestCapuchinoApp(context: android.content.Context) {
+    Thread {
+        val installed = runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "1.4.13.9"
+        val fallback = "https://github.com/Jershonben-pixel/Echo-Music/releases/download/v" + installed + "/DJ-Capuchino-Music-" + installed + ".apk"
+        val link = try {
+            val conn = java.net.URL("https://api.github.com/repos/Jershonben-pixel/Echo-Music/releases/latest").openConnection() as java.net.HttpURLConnection
+            conn.connectTimeout = 4000
+            conn.readTimeout = 4000
+            conn.setRequestProperty("Accept", "application/vnd.github+json")
+            val json = conn.inputStream.bufferedReader().use { it.readText() }
+            Regex("\"browser_download_url\"\s*:\s*\"([^\"]+\.apk)\"").find(json)?.groupValues?.get(1) ?: fallback
+        } catch (t: Throwable) { fallback }
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                putExtra(Intent.EXTRA_TEXT, link)
+                type = "text/plain"
+            }
+            sendIntent.setPackage("com.whatsapp"); if (sendIntent.resolveActivity(context.packageManager) != null) context.startActivity(sendIntent) else android.widget.Toast.makeText(context, R.string.whatsapp_not_installed, android.widget.Toast.LENGTH_SHORT).show()
+        }
+    }.start()
+}
+

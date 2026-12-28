@@ -187,6 +187,7 @@ class VoiceListenService : Service() {
     private var voskService: org.vosk.android.SpeechService? = null
     @Volatile private var wakeListening = false
     @Volatile private var wakePreparing = false
+    @Volatile private var voskUnavailable = false
     @Volatile private var lastWakeAt = 0L
   private var speaking = false
   private var destroyed = false
@@ -695,8 +696,25 @@ if (System.currentTimeMillis() > awaitingCommandUntil) { startSilentWake(); retu
   }
 
 
+    private fun disableVosk(e: Throwable) {
+    voskUnavailable = true
+    wakeListening = false
+    wakePreparing = false
+    listening = false
+    runCatching { voskService?.stop() }
+    voskService = null
+    runCatching { VoiceListenPrefs.setEnabled(this, false) }
+    VoiceListenPrefs.setStatus(this, "Escucha desactivada en este teléfono", lastError = "La escucha Capuchino no es compatible con este teléfono; la app sigue funcionando normal.")
+    handler.post {
+        runCatching { android.widget.Toast.makeText(this, "La escucha Capuchino no es compatible con este teléfono. La app sigue funcionando normal.", android.widget.Toast.LENGTH_LONG).show() }
+        runCatching { notifyAlert("Escucha desactivada", "La escucha Capuchino no es compatible con este teléfono; la app sigue funcionando normal.") }
+        runCatching { stopForeground(STOP_FOREGROUND_REMOVE) }
+        stopSelf()
+    }
+}
+
     private fun startSilentWake() {
-        if (destroyed || speaking || listening || wakeListening) return
+        if (destroyed || speaking || listening || wakeListening || voskUnavailable) return
         if (System.currentTimeMillis() <= awaitingCommandUntil) { scheduleListen(200); return }
         val model = voskModel
         if (model == null) { prepareWakeModel(); return }
@@ -715,7 +733,7 @@ if (System.currentTimeMillis() > awaitingCommandUntil) { startSilentWake(); retu
                 override fun onError(exception: Exception?) { handler.post { wakeListening = false; if (!destroyed) scheduleListen(5000) } }
                 override fun onTimeout() {}
             })
-        } catch (e: Exception) {
+        } catch (e: Throwable) { if (e is Error) { disableVosk(e); return }
             wakeListening = false
             VoiceListenPrefs.setStatus(this, "Escuchando en silencio… di «Capuchino»", lastError = e.message)
             handler.postDelayed({ if (!destroyed) startSilentWake() }, 30000)
@@ -773,7 +791,7 @@ if (System.currentTimeMillis() > awaitingCommandUntil) { startSilentWake(); retu
                 }
                 val model = org.vosk.Model(dir.absolutePath)
                 handler.post { wakePreparing = false; voskModel = model; if (!destroyed && !speaking && System.currentTimeMillis() > awaitingCommandUntil) startSilentWake() }
-            } catch (e: Exception) {
+            } catch (e: Throwable) { if (e is Error) disableVosk(e) else
                 handler.post { wakePreparing = false; VoiceListenPrefs.setStatus(this, "Preparando escucha silenciosa… revisa tu conexión", lastError = e.message); handler.postDelayed({ if (!destroyed) startSilentWake() }, 60000) }
             }
         }.start()
