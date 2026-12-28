@@ -64,6 +64,8 @@ object VoiceListenPrefs {
   private const val KEY_STATUS = "dj_voice_status"
   private const val KEY_LAST_HEARD = "dj_voice_last_heard"
   private const val KEY_LAST_ERROR = "dj_voice_last_error"
+    private const val KEY_USER_NAME = "capuchino_user_name"
+    private const val KEY_NAME_ASKED = "capuchino_name_asked"
   const val VOICE_HOMBRE = "hombre"
   const val VOICE_MUJER = "mujer"
   const val VOICE_PERRUNO = "perruno"
@@ -96,7 +98,11 @@ object VoiceListenPrefs {
       .putString(KEY_VOICE, style).apply()
   }
 
-  fun hasMicPermission(context: Context): Boolean =
+      fun userName(context: Context): String = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_USER_NAME, "").orEmpty().trim()
+    fun setUserName(context: Context, name: String) { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_USER_NAME, name.trim()).apply() }
+    fun nameAsked(context: Context): Boolean = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_NAME_ASKED, false)
+    fun setNameAsked(context: Context) { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_NAME_ASKED, true).apply() }
+    fun hasMicPermission(context: Context): Boolean =
     ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
       PackageManager.PERMISSION_GRANTED
 
@@ -528,20 +534,15 @@ class VoiceListenService : Service() {
 
   private fun initRecognizer() {
     if (!SpeechRecognizer.isRecognitionAvailable(this)) {
-      Timber.tag(TAG).w("Reconocimiento de voz no disponible en este teléfono")
-      VoiceListenPrefs.setEnabled(this, false)
-      VoiceListenPrefs.setStatus(
-        this, "Este teléfono no tiene reconocimiento de voz",
-        lastError = "Instala o activa el reconocimiento de voz de Google en el teléfono",
-      )
-      stopSelf()
-      return
-    }
+            VoiceListenPrefs.setStatus(this, "Este teléfono no tiene la otra voz compatible. Capuchino intentará con la voz sin internet: di Capuchino y tu orden.")
+            VoiceListenPrefs.setLastError(this, "Sin reconocimiento de voz del teléfono")
+            return
+        }
     recognizer = SpeechRecognizer.createSpeechRecognizer(this).apply {
       setRecognitionListener(object : RecognitionListener {
-        override fun onReadyForSpeech(params: Bundle?) {
+        override fun onReadyForSpeech(params: Bundle?) { unmuteBeep()
           listening = true
-          VoiceListenPrefs.setStatus(this@VoiceListenService, "Escuchando… di «Capuchino»")
+          VoiceListenPrefs.setStatus(this@VoiceListenService, if (voskUnavailable || voskModel != null) "Listo. Di: Capuchino, pon música." else "Bajando el archivo de voz de Capuchino… mientras tanto di: Capuchino, pon música.")
         }
         override fun onBeginningOfSpeech() {
           VoiceListenPrefs.setStatus(this@VoiceListenService, "Te estoy oyendo…")
@@ -549,7 +550,7 @@ class VoiceListenService : Service() {
         override fun onRmsChanged(rmsdB: Float) {}
         override fun onBufferReceived(buffer: ByteArray?) {}
         override fun onEndOfSpeech() { listening = false }
-        override fun onError(error: Int) {
+        override fun onError(error: Int) { unmuteBeep()
           listening = false
           if (destroyed || speaking) return
           consecutiveErrors++
@@ -594,7 +595,7 @@ class VoiceListenService : Service() {
             else -> scheduleListen(1200L)
           }
         }
-        override fun onResults(results: Bundle?) {
+        override fun onResults(results: Bundle?) { unmuteBeep()
           listening = false
           consecutiveErrors = 0
           if (destroyed || speaking) return
@@ -651,9 +652,15 @@ class VoiceListenService : Service() {
     handler.postDelayed({ startListening() }, delayMs)
   }
 
+    private fun muteBeep() {
+        runCatching { val am = getSystemService(AudioManager::class.java); am?.adjustStreamVolume(AudioManager.STREAM_NOTIFICATION, AudioManager.ADJUST_MUTE, 0); am?.adjustStreamVolume(AudioManager.STREAM_SYSTEM, AudioManager.ADJUST_MUTE, 0) }
+    }
+    private fun unmuteBeep() {
+        runCatching { val am = getSystemService(AudioManager::class.java); am?.adjustStreamVolume(AudioManager.STREAM_NOTIFICATION, AudioManager.ADJUST_UNMUTE, 0); am?.adjustStreamVolume(AudioManager.STREAM_SYSTEM, AudioManager.ADJUST_UNMUTE, 0) }
+    }
     private fun startListening() {
 if (destroyed || listening || speaking) return
-if (System.currentTimeMillis() > awaitingCommandUntil) { startSilentWake(); return }
+if (System.currentTimeMillis() > awaitingCommandUntil && voskModel != null && !voskUnavailable) { startSilentWake(); return }
     if (!VoiceListenPrefs.hasMicPermission(this)) {
       VoiceListenPrefs.setEnabled(this, false)
       VoiceListenPrefs.setStatus(this, "Sin permiso de micrófono", lastError = "Falta el permiso de micrófono")
@@ -676,7 +683,8 @@ if (System.currentTimeMillis() > awaitingCommandUntil) { startSilentWake(); retu
     }
     listening = true
     VoiceListenPrefs.setStatus(this, "Escuchando… di «Capuchino»")
-    runCatching { rec.startListening(intent) }
+    muteBeep()
+        runCatching { rec.startListening(intent) }
       .onFailure {
         listening = false
         VoiceListenPrefs.setStatus(this, "Escuchando… di «Capuchino»", lastError = "No pude arrancar el reconocedor, reintentando")
@@ -697,51 +705,29 @@ if (System.currentTimeMillis() > awaitingCommandUntil) { startSilentWake(); retu
 
 
     private fun disableVosk(e: Throwable) {
-    voskUnavailable = true
-    wakeListening = false
-    wakePreparing = false
-    listening = false
-    runCatching { voskService?.stop() }
-    voskService = null
-    runCatching { VoiceListenPrefs.setEnabled(this, false) }
-    VoiceListenPrefs.setStatus(this, "Escucha desactivada en este teléfono", lastError = "La escucha Capuchino no es compatible con este teléfono; la app sigue funcionando normal.")
-    handler.post {
-        runCatching { android.widget.Toast.makeText(this, "La escucha Capuchino no es compatible con este teléfono. La app sigue funcionando normal.", android.widget.Toast.LENGTH_LONG).show() }
-        runCatching { notifyAlert("Escucha desactivada", "La escucha Capuchino no es compatible con este teléfono; la app sigue funcionando normal.") }
-        runCatching { stopForeground(STOP_FOREGROUND_REMOVE) }
-        stopSelf()
-    }
-}
-
-    private fun startSilentWake() {
-        if (destroyed || speaking || listening || wakeListening || voskUnavailable) return
-        if (System.currentTimeMillis() <= awaitingCommandUntil) { scheduleListen(200); return }
-        val model = voskModel
-        if (model == null) { prepareWakeModel(); return }
-        try {
-            val rec = org.vosk.Recognizer(model, 16000f, "[\"capuchino\", \"capuccino\", \"cappuccino\", \"[unk]\"]")
-            rec.setWords(false)
-            voskRecognizer = rec
-            val svc = org.vosk.android.SpeechService(rec, 16000f)
-            voskService = svc
-            wakeListening = true
-            VoiceListenPrefs.setStatus(this, "Escuchando en silencio… di «Capuchino»")
-            svc.startListening(object : org.vosk.android.RecognitionListener {
-                override fun onPartialResult(hypothesis: String?) { checkWake(hypothesis) }
-                override fun onResult(hypothesis: String?) { checkWake(hypothesis) }
-                override fun onFinalResult(hypothesis: String?) { checkWake(hypothesis) }
-                override fun onError(exception: Exception?) { handler.post { wakeListening = false; if (!destroyed) scheduleListen(5000) } }
-                override fun onTimeout() {}
-            })
-        } catch (e: Throwable) { if (e is Error) { disableVosk(e); return }
-            wakeListening = false
-            VoiceListenPrefs.setStatus(this, "Escuchando en silencio… di «Capuchino»", lastError = e.message)
-            handler.postDelayed({ if (!destroyed) startSilentWake() }, 30000)
-        }
+        voskUnavailable = true
+        wakeListening = false
+        wakePreparing = false
+        runCatching { voskService?.stop(); voskService?.shutdown() }
+        voskService = null
+        VoiceListenPrefs.setLastError(this, "La voz sin internet no cargó en este teléfono (" + e.javaClass.simpleName + "); Capuchino escucha con la otra voz")
+        VoiceListenPrefs.setStatus(this, "Listo. Di: Capuchino, pon música.")
+        scheduleListen(600L)
     }
     private fun checkWake(hypothesis: String?) {
-        val h = hypothesis?.lowercase() ?: return
-        if (h.contains("capuchin") || h.contains("capuccino") || h.contains("cappuccino")) onWakeDetected()
+        if (hypothesis.isNullOrBlank() || wakeCooldown()) return
+        val texto = Regex("\\"(?:text|partial)\\"\\\s*:\\s*\\"([^\\"]*)\\"").find(hypothesis)?.groupValues?.getOrNull(1)?.lowercase() ?: return
+        val clave = listOf("capuchino", "capuccino", "cappuccino", "capuchina").firstOrNull { texto.contains(it) } ?: return
+        val resto = texto.substringAfter(clave).trim()
+        if (resto.isNotBlank() && hypothesis.contains("\\"text\\"")) {
+            stopSilentWake()
+            VoiceListenPrefs.setStatus(this, "Te escuché: " + texto)
+            pauseMusicForVoice()
+            handleCommand(normalize(resto))
+            scheduleListen(2000L)
+        } else if (resto.isBlank()) {
+            onWakeDetected()
+        }
     }
     private fun onWakeDetected() {
         val now = System.currentTimeMillis()
@@ -754,7 +740,7 @@ if (System.currentTimeMillis() > awaitingCommandUntil) { startSilentWake(); retu
             awaitingCommandUntil = now + 9000
             pauseMusicForCommand()
             if (VoiceListenPrefs.voiceStyle(this) == VoiceListenPrefs.VOICE_PERRUNO) bark()
-            VoiceListenPrefs.setStatus(this, "Te escucho…")
+            VoiceListenPrefs.setStatus(this, "Te escuché. Di tu orden, por ejemplo: pon música.")
             scheduleListen(250)
         }
     }
@@ -767,32 +753,61 @@ if (System.currentTimeMillis() > awaitingCommandUntil) { startSilentWake(); retu
         voskRecognizer = null
     }
     private fun prepareWakeModel() {
-        if (wakePreparing) return
+        if (voskUnavailable || wakePreparing || voskModel != null) return
         wakePreparing = true
-        VoiceListenPrefs.setStatus(this, "Preparando escucha silenciosa de Capuchino…")
+        VoiceListenPrefs.setStatus(this, "Bajando el archivo de voz de Capuchino: 0%. Espera un poco; mientras tanto di: Capuchino, pon música.")
         Thread {
             try {
                 val dir = File(filesDir, "vosk-model-small-es-0.42")
-                if (!File(dir, "am/final.mdl").exists()) {
-                    if (dir.exists()) dir.deleteRecursively()
-                    val zip = File(cacheDir, "vosk-model-small-es-0.42.zip")
-                    java.net.URL("https://alphacephei.com/vosk/models/vosk-model-small-es-0.42.zip").openStream().use { input -> FileOutputStream(zip).use { input.copyTo(it) } }
-                    ZipInputStream(zip.inputStream()).use { zis ->
+                if (!File(dir, "am/final.mdl").exists() || !File(dir, "graph/words.txt").exists()) {
+                    dir.deleteRecursively()
+                    val zip = File(filesDir, "vosk-model-small-es-0.42.zip")
+                    val conn = java.net.URL("https://alphacephei.com/vosk/models/vosk-model-small-es-0.42.zip").openConnection() as java.net.HttpURLConnection
+                    conn.connectTimeout = 20000
+                    conn.readTimeout = 60000
+                    conn.instanceFollowRedirects = true
+                    conn.setRequestProperty("User-Agent", "DJ-Capuchino-Music")
+                    conn.connect()
+                    if (conn.responseCode !in 200..299) throw IllegalStateException("descarga " + conn.responseCode)
+                    val total = conn.contentLengthLong
+                    var done = 0L
+                    var lastPct = -1
+                    conn.inputStream.use { input -> zip.outputStream().use { out ->
+                        val buf = ByteArray(64 * 1024)
+                        while (true) { val n = input.read(buf); if (n <= 0) break; out.write(buf, 0, n); done += n
+                            if (total > 0) { val pct = (done * 100 / total).toInt(); if (pct >= lastPct + 5) { lastPct = pct; VoiceListenPrefs.setStatus(this@VoiceListenService, "Bajando el archivo de voz de Capuchino: " + pct + "%. Espera un poco; mientras tanto di: Capuchino, pon música.") } } }
+                    } }
+                    if (zip.length() < 1000000L) throw IllegalStateException("archivo de voz incompleto")
+                    VoiceListenPrefs.setStatus(this@VoiceListenService, "Archivo de voz bajado. Preparando a Capuchino…")
+                    java.util.zip.ZipInputStream(zip.inputStream()).use { zis ->
                         var entry = zis.nextEntry
                         while (entry != null) {
-                            val out = File(filesDir, entry.name)
-                            if (out.canonicalPath.startsWith(filesDir.canonicalPath)) {
-                                if (entry.isDirectory) out.mkdirs() else { out.parentFile?.mkdirs(); FileOutputStream(out).use { zis.copyTo(it) } }
-                            }
+                            val outFile = File(filesDir, entry.name)
+                            if (entry.isDirectory) outFile.mkdirs() else { outFile.parentFile?.mkdirs(); outFile.outputStream().use { zis.copyTo(it) } }
                             entry = zis.nextEntry
                         }
                     }
                     zip.delete()
+                    if (!File(dir, "am/final.mdl").exists() || !File(dir, "graph/words.txt").exists()) { dir.deleteRecursively(); throw IllegalStateException("archivo de voz incompleto") }
                 }
                 val model = org.vosk.Model(dir.absolutePath)
-                handler.post { wakePreparing = false; voskModel = model; if (!destroyed && !speaking && System.currentTimeMillis() > awaitingCommandUntil) startSilentWake() }
-            } catch (e: Throwable) { if (e is Error) disableVosk(e) else
-                handler.post { wakePreparing = false; VoiceListenPrefs.setStatus(this, "Preparando escucha silenciosa… revisa tu conexión", lastError = e.message); handler.postDelayed({ if (!destroyed) startSilentWake() }, 60000) }
+                handler.post {
+                    wakePreparing = false
+                    voskModel = model
+                    VoiceListenPrefs.setStatus(this, "Listo. Di: Capuchino, pon música.")
+                    runCatching { recognizer?.cancel() }
+                    listening = false
+                    if (System.currentTimeMillis() > awaitingCommandUntil) startSilentWake() else scheduleListen(300L)
+                }
+            } catch (e: Error) {
+                handler.post { wakePreparing = false; disableVosk(e) }
+            } catch (e: Exception) {
+                handler.post {
+                    wakePreparing = false
+                    VoiceListenPrefs.setStatus(this, "No se pudo bajar el archivo de voz. Revisa tu internet. Mientras tanto di: Capuchino, pon música.")
+                    VoiceListenPrefs.setLastError(this, "No se pudo bajar el archivo de voz: " + e.message)
+                    handler.postDelayed({ prepareWakeModel() }, 60000L)
+                }
             }
         }.start()
     }
@@ -1575,10 +1590,18 @@ if (System.currentTimeMillis() > awaitingCommandUntil) { startSilentWake(); retu
     }.start()
   }
 
-  private fun playQuery(query: String) {
+  private     private fun playQuery(query: String) {
+        val consultaGenerica = normalize(query)
+        if (consultaGenerica in listOf("una cancion", "cancion", "musica", "una musica", "algo", "una")) {
+            val nombreGen = VoiceListenPrefs.userName(this)
+            val saludoGen = if (nombreGen.isBlank()) "" else nombreGen + ", "
+            val playerGen = musicService?.player
+            if (playerGen?.currentMediaItem != null) { playerGen.play(); speak("Claro, " + saludoGen + "pongo tu canción.") } else { speak("Claro, " + saludoGen + "¿qué canción o artista quieres que ponga?") }
+            return
+        }
     if (query.isBlank()) {
       awaitingCommandUntil = System.currentTimeMillis() + 9000L
-      speak("Claro, ¿qué canción o artista quieres que ponga?")
+      val nombreUsuario = VoiceListenPrefs.userName(this); speak(if (nombreUsuario.isBlank()) "Claro, ¿qué canción o artista quieres que ponga?" else "Claro, " + nombreUsuario + ", ¿qué canción o artista quieres que ponga?")
       return
     }
     scope.launch {
@@ -1598,7 +1621,7 @@ if (System.currentTimeMillis() > awaitingCommandUntil) { startSilentWake(); retu
           resumeMusicAfterSpeech = true
           musicService?.playQueue(YouTubeQueue.radio(song.toMediaMetadata()))
           val by = song.artists.joinToString(", ") { it.name }
-          speak(if (by.isBlank()) "Claro, pongo ${song.title}." else "Claro, pongo ${song.title}, de $by.")
+          val nombreUsuario2 = VoiceListenPrefs.userName(this); val saludoNombre = if (nombreUsuario2.isBlank()) "" else nombreUsuario2 + ", "; speak(if (by.isBlank()) "Claro, " + saludoNombre + "pongo " + song.title + "." else "Claro, " + saludoNombre + "pongo " + song.title + ", de " + by + ".")
         }
       }.onFailure {
         Timber.tag(TAG).e(it, "Error buscando por voz: $query")

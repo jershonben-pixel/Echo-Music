@@ -1586,7 +1586,20 @@ fun HomeScreen(
                             VoiceListenPrefs.hasMicPermission(context)
                 }
             }
-            val capuchinoPermissionLauncher =
+                    var voiceStatus by remember { mutableStateOf(VoiceListenPrefs.status(context)) }
+        LaunchedEffect(Unit) { while (true) { voiceStatus = VoiceListenPrefs.status(context); kotlinx.coroutines.delay(1000L) } }
+        var showNameDialog by remember { mutableStateOf(!VoiceListenPrefs.nameAsked(context)) }
+        var nameInput by remember { mutableStateOf(VoiceListenPrefs.userName(context)) }
+        if (showNameDialog) {
+            AlertDialog(
+                onDismissRequest = { VoiceListenPrefs.setNameAsked(context); showNameDialog = false },
+                title = { Text("¿Cómo te llamas?") },
+                text = { Column { Text("Capuchino te responderá con tu nombre. Puedes cambiarlo luego en Ajustes."); androidx.compose.material3.OutlinedTextField(value = nameInput, onValueChange = { nameInput = it }, label = { Text("Tu nombre") }, singleLine = true) } },
+                confirmButton = { androidx.compose.material3.TextButton(onClick = { VoiceListenPrefs.setUserName(context, nameInput); VoiceListenPrefs.setNameAsked(context); showNameDialog = false }) { Text("Guardar") } },
+                dismissButton = { androidx.compose.material3.TextButton(onClick = { VoiceListenPrefs.setNameAsked(context); showNameDialog = false }) { Text("Saltar") } },
+            )
+        }
+        val capuchinoPermissionLauncher =
                 rememberLauncherForActivityResult(
                     ActivityResultContracts.RequestMultiplePermissions(),
                 ) { result ->
@@ -1621,7 +1634,8 @@ fun HomeScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "Escucha",
+                    text = if (capuchinoListenOn && voiceStatus.isNotBlank()) voiceStatus else "Escucha",
+                maxLines = 3,
                     fontWeight = FontWeight.Bold,
                     fontSize = 13.sp,
                     color = if (capuchinoListenOn) Color(0xFF00B8A9) else Color(0xFF9A9A9A),
@@ -2660,7 +2674,7 @@ item(key = "dj_capuchino_update") {
 
 private fun shareLatestCapuchinoApp(context: android.content.Context) {
     Thread {
-        val installed = runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "1.4.13.9"
+        val installed = runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "1.4.13.10"
         val fallback = "https://github.com/Jershonben-pixel/Echo-Music/releases/download/v" + installed + "/DJ-Capuchino-Music-" + installed + ".apk"
         val link = try {
             val conn = java.net.URL("https://api.github.com/repos/Jershonben-pixel/Echo-Music/releases/latest").openConnection() as java.net.HttpURLConnection
