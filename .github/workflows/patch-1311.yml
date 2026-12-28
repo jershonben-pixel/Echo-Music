@@ -1,0 +1,142 @@
+name: Patch 1.4.13.11 prueba
+on:
+  push:
+    paths: ['.github/workflows/patch-1311.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Aplicar cambios 1.4.13.11
+        run: |
+          python3 <<'PY'
+          import pathlib, re, sys
+          def read(p): return pathlib.Path(p).read_text(encoding='utf-8')
+          def write(p,s): pathlib.Path(p).write_text(s,encoding='utf-8')
+          def rep(s,old,new,label,required=True):
+              if old in s: return s.replace(old,new,1)
+              if new in s: return s
+              if required: sys.exit('NO ENCONTRADO: '+label)
+              return s
+          # Version
+          p='app/build.gradle.kts'; s=read(p)
+          s=re.sub(r'versionCode\s*=\s*208','versionCode = 209',s)
+          s=s.replace('1.4.13.10','1.4.13.11')
+          assert '209' in s and '1.4.13.11' in s, 'version no aplicada'
+          write(p,s)
+          # VoiceListenService: defaults, permisos, modelo una sola vez
+          p='app/src/main/kotlin/com/music/echo/voice/VoiceListenService.kt'; s=read(p)
+          s=rep(s,'prefs(ctx).getBoolean(KEY_ENABLED, false)','prefs(ctx).getBoolean(KEY_ENABLED, true)','default escucha')
+          s=rep(s,'prefs(ctx).getBoolean("hourly_enabled", false)','prefs(ctx).getBoolean("hourly_enabled", true)','default hora')
+          if 'hasAskedFirstPermissions' not in s:
+              anchor='fun isHourlyEnabled'
+              assert anchor in s
+              helper='''fun hasAskedFirstPermissions(ctx: Context): Boolean = prefs(ctx).getBoolean("first_permissions_asked", false)\n        fun markFirstPermissionsAsked(ctx: Context) { prefs(ctx).edit().putBoolean("first_permissions_asked", true).apply() }\n        '''
+              s=s.replace(anchor,helper+anchor,1)
+          # Si falta microfono no apagar la preferencia por defecto; solo avisar y parar
+          s=s.replace('VoiceListenPrefs.setEnabled(this, false)\n            VoiceListenPrefs.setStatus(this, "Sin permiso de micrófono. Activa Escucha para darlo.")','VoiceListenPrefs.setStatus(this, "Sin permiso de micrófono. Activa Escucha para darlo.")')
+          s=s.replace('VoiceListenPrefs.setEnabled(this, false)\n                VoiceListenPrefs.setStatus(this, "Sin permiso de micrófono. Activa Escucha para darlo.")','VoiceListenPrefs.setStatus(this, "Sin permiso de micrófono. Activa Escucha para darlo.")')
+          # Modelo: si ya esta guardado, no mostrar Bajando
+          old='VoiceListenPrefs.setStatus(this, "Bajando el archivo de voz de Capuchino: 0%. Espera un poco; mientras tanto di: Capuchino, pon música.")'
+          new='''val dirYa = java.io.File(filesDir, "vosk-model-small-es-0.42")\n        val modeloYaGuardado = java.io.File(dirYa, "am/final.mdl").let { it.exists() && it.length() > 0 } && java.io.File(dirYa, "graph/words.txt").exists()\n        if (modeloYaGuardado) { VoiceListenPrefs.setStatus(this, "Listo. Di: Capuchino, pon música.") } else { VoiceListenPrefs.setStatus(this, "Bajando el archivo de voz de Capuchino: 0%. Espera un poco; mientras tanto di: Capuchino, pon música.") }'''
+          s=rep(s,old,new,'status bajando solo si falta')
+          s=s.replace('am.exists() && am.length() > 1_000_000','am.exists() && am.length() > 0')
+          # Normalizar carpeta anidada del zip y dejar marcador, antes de validar
+          if 'capuchino-voz-listo' not in s:
+              anchor='if (!listo()) { dir.deleteRecursively(); throw IllegalStateException("archivo de voz incompleto") }'
+              assert anchor in s, 'anchor listo'
+              norm='''val raizModelo = dir.walkTopDown().firstOrNull { it.name == "final.mdl" }?.parentFile?.parentFile\n                        if (raizModelo != null && raizModelo != dir) { raizModelo.listFiles()?.forEach { hijo -> hijo.copyRecursively(java.io.File(dir, hijo.name), overwrite = true) }; raizModelo.deleteRecursively() }\n                        if (listo()) { java.io.File(dir, ".capuchino-voz-listo").writeText("ok") }\n                        '''
+              s=s.replace(anchor,norm+anchor,1)
+          write(p,s)
+          # HomeScreen
+          p='app/src/main/kotlin/com/music/echo/ui/screens/HomeScreen.kt'; s=read(p)
+          if 'HourlyAnnouncer' not in s:
+              m=re.search(r'import [^\n]*VoiceListenPrefs[^\n]*\n',s)
+              assert m, 'import VoiceListenPrefs'
+              imp=m.group(0).replace('VoiceListenPrefs','HourlyAnnouncer')
+              s=s[:m.end()]+imp+s[m.end():]
+          if 'hasAskedFirstPermissions' not in s:
+              anchor='LaunchedEffect(listenOn) {'
+              assert anchor in s, 'LaunchedEffect listenOn'
+              first='''LaunchedEffect(Unit) {\n                    if (VoiceListenPrefs.isEnabled(context) && !VoiceListenPrefs.hasMicPermission(context) && !VoiceListenPrefs.hasAskedFirstPermissions(context)) {\n                        VoiceListenPrefs.markFirstPermissionsAsked(context)\n                        permissionLauncher.launch(arrayOf(android.Manifest.permission.RECORD_AUDIO, android.Manifest.permission.ACCESS_COARSE_LOCATION, android.Manifest.permission.ACCESS_FINE_LOCATION))\n                    }\n                }\n                '''
+              s=s.replace(anchor,first+anchor,1)
+          if 'Hora: sí' not in s:
+              i=s.find('item(key = "dj_capuchino_update")')
+              assert i>=0, 'item update'
+              j=s.find('Button(',i); assert j>=0
+              # fin del Button Actualizar por conteo de llaves desde su '{' de contenido
+              k=s.find('{',s.find('colors = ButtonDefaults.buttonColors',j))
+              depth=0; end=None
+              for idx in range(k,len(s)):
+                  if s[idx]=='{': depth+=1
+                  elif s[idx]=='}':
+                      depth-=1
+                      if depth==0: end=idx+1; break
+              assert end, 'fin boton actualizar'
+              hora='''Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {\n                    var horaOn by remember { mutableStateOf(VoiceListenPrefs.isHourlyEnabled(context)) }\n                    Button(onClick = { horaOn = !horaOn; VoiceListenPrefs.setHourlyEnabled(context, horaOn); if (horaOn) HourlyAnnouncer.scheduleIfEnabled(context) else HourlyAnnouncer.cancel(context) }, modifier = Modifier.weight(1f).height(56.dp), colors = ButtonDefaults.buttonColors(containerColor = if (horaOn) Color(0xFF2E7D32) else Color(0xFF616161), contentColor = Color.White)) { Text(if (horaOn) "Hora: sí" else "Hora: no", fontSize = 18.sp, fontWeight = FontWeight.Bold) }\n                    '''
+              s=s[:j]+hora+s[j:end]+'\n                }'+s[end:]
+              s=s.replace('modifier = Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 16.dp, vertical = 8.dp),','modifier = Modifier.weight(1f).height(56.dp),',1)
+          write(p,s)
+          print('PATCH OK')
+          PY
+          git diff --stat
+          if git diff --name-only | grep -q '^docs/index.html$'; then echo 'ERROR docs tocado'; exit 1; fi
+          grep -n 'versionCode\|versionName' app/build.gradle.kts | head
+          grep -n 'Hora: sí\|hasAskedFirstPermissions\|modeloYaGuardado' app/src/main/kotlin/com/music/echo/ui/screens/HomeScreen.kt app/src/main/kotlin/com/music/echo/voice/VoiceListenService.kt
+      - name: Guardar cambios en main
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add app/build.gradle.kts app/src/main/kotlin/com/music/echo/voice/VoiceListenService.kt app/src/main/kotlin/com/music/echo/ui/screens/HomeScreen.kt
+          if git diff --cached --quiet; then echo 'Sin cambios nuevos'; else git commit -m '1.4.13.11 prueba: Escucha y hora por defecto, boton Hora, voz una sola vez' && git push; fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Keystore de release
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          test -n "$KEYSTORE_BASE64"
+          echo "$KEYSTORE_BASE64" | base64 -d > keystore.jks
+          ls -l keystore.jks
+      - name: Compilar release firmado
+        env:
+          STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleGithubRelease --stacktrace
+          find app/build/outputs/apk -name '*.apk' -ls
+      - name: Verificar firma igual a 10 y 7 y publicar pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          APK=$(find app/build/outputs/apk/github/release -name '*.apk' | head -1)
+          test -n "$APK"
+          cp "$APK" DJ-Capuchino-Music-1.4.13.11.apk
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort | tail -1)
+          AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt | sort | tail -1)
+          "$AAPT" dump badging DJ-Capuchino-Music-1.4.13.11.apk | head -3
+          "$AAPT" dump badging DJ-Capuchino-Music-1.4.13.11.apk | grep -q "versionCode='209'"
+          "$AAPT" dump badging DJ-Capuchino-Music-1.4.13.11.apk | grep -q "versionName='1.4.13.11'"
+          cert() { "$APKSIGNER" verify --print-certs "$1" | grep -i 'SHA-256 digest' | head -1 | awk '{print $NF}'; }
+          NUEVO=$(cert DJ-Capuchino-Music-1.4.13.11.apk); echo "cert 11: $NUEVO"
+          mkdir -p /tmp/v10 /tmp/v7
+          gh release download v1.4.13.10 -p '*.apk' -D /tmp/v10 --clobber
+          gh release download v1.4.13.7 -p '*.apk' -D /tmp/v7 --clobber
+          C10=$(cert $(find /tmp/v10 -name '*.apk' | head -1)); echo "cert 10: $C10"
+          C7=$(cert $(find /tmp/v7 -name '*.apk' | head -1)); echo "cert 7: $C7"
+          test "$NUEVO" = "$C10"
+          test "$NUEVO" = "$C7"
+          echo 'FIRMA IGUAL A .10 Y .7 OK'
+          if gh release view v1.4.13.11 >/dev/null 2>&1; then gh release upload v1.4.13.11 DJ-Capuchino-Music-1.4.13.11.apk --clobber; gh release edit v1.4.13.11 --prerelease; else gh release create v1.4.13.11 DJ-Capuchino-Music-1.4.13.11.apk --prerelease --title 'DJ Capuchino Music 1.4.13.11 (prueba para Jershon)' --notes 'Version de PRUEBA para Jershon. No es Latest. Escucha y aviso de la hora encendidos por defecto al abrir por primera vez (pide microfono/ubicacion; si se niega no se cierra ni insiste). Boton Hora: si/no en Inicio al lado de Actualizar. El archivo de voz de Capuchino se baja una sola vez y queda guardado; la leyenda de descarga no vuelve en cada apertura.'; fi
+          gh release view v1.4.13.11 --json url,isPrerelease,tagName,assets
+          gh release view --json tagName,url
