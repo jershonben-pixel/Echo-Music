@@ -101,7 +101,7 @@ jobs:
               'if (!wakePreparing) VoiceListenPrefs.setStatus(this@VoiceListenService, "Listo. Di: Capuchino, pon música.")')
           gram='            val rec = org.vosk.Recognizer(model, 16000f, "[\\"capuchino\\", \\"capuchino pon música\\", \\"capuchino pon una canción\\", \\"capuchino reproduce\\", \\"capuchino pausa\\", \\"capuchino para\\", \\"capuchino siguiente\\", \\"capuchino anterior\\", \\"capuchino sube el volumen\\", \\"capuchino baja el volumen\\", \\"capuchino qué hora es\\", \\"capuchina\\", \\"capuccino\\", \\"cappuccino\\", \\"[unk]\\"]")'
           s2,n=re.subn(r'[^\n]*org\.vosk\.Recognizer\(model[^\n]*', lambda m: gram, s, count=1)
-          assert n==1, 'gramatica'
+          assert n==1, 'gramatica'; rep('checkWake(hypothesis)', 'checkWake(hypothesis, true)'); rep('checkWake(partialHypothesis)', 'checkWake(partialHypothesis, false)')
           s=s2
           replace_fun('disableVosk', '''private fun disableVosk(e: Throwable) {
                 voskUnavailable = true
@@ -213,7 +213,7 @@ jobs:
                 setOf("", "musica", "una cancion", "cancion", "una", "algo", "musica por favor", "una cancion por favor")
               if (consultaGenerica) {
                 val nombreGen = VoiceListenPrefs.userName(this)
-                if (player?.currentMediaItem != null) {
+                if (musicService?.player?.currentMediaItem != null) {
                   resumeMusicAfterSpeech = true
                   speak(if (nombreGen.isBlank()) "Claro, pongo tu canción." else "Claro, " + nombreGen + ", pongo tu canción.")
                 } else {
