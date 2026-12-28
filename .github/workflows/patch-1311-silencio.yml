@@ -1,0 +1,138 @@
+name: Escucha silencioso 1.4.13.11
+on:
+  push:
+    paths: ['.github/workflows/patch-1311-silencio.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Quitar tic del microfono y subir versionCode a 210
+        run: |
+          python3 <<'PY'
+          import pathlib, re, sys
+          def read(p): return pathlib.Path(p).read_text(encoding='utf-8')
+          def write(p,s): pathlib.Path(p).write_text(s,encoding='utf-8')
+          p='app/build.gradle.kts'; s=read(p)
+          s=re.sub(r'versionCode\s*=\s*209','versionCode = 210',s)
+          assert 'versionCode = 210' in s and '1.4.13.11' in s
+          write(p,s)
+          p='app/src/main/kotlin/com/music/echo/voice/VoiceListenService.kt'; s=read(p)
+          # 1) Sin saludo ni ladrido al encender: encender es silencioso
+          s=re.sub(r'if \(intent\?\.action == ACTION_GREET\) \{.*?scheduleListen\(1200L\); return START_STICKY \}', 'if (intent?.action == ACTION_GREET) { scheduleListen(300L); return START_STICKY }', s, flags=re.S)
+          # 2) Campo para esperar en silencio a que cargue el modelo local
+          if 'silentWaitSince' not in s:
+              s=s.replace('private var beepMuted = false','private var beepMuted = false\n    private var silentWaitSince = 0L\n    private val savedBeepVolumes = mutableMapOf<Int, Int>()',1)
+          # 3) Silencio de verdad del pitido: guardar volumenes, bajar a 0 y restaurar exacto
+          nuevo='''private fun muteBeep() {
+              try {
+                  val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+                  if (!beepMuted) {
+                      val streams = mutableListOf(AudioManager.STREAM_NOTIFICATION, AudioManager.STREAM_SYSTEM, AudioManager.STREAM_RING, AudioManager.STREAM_ALARM)
+                      if (System.currentTimeMillis() <= awaitingCommandUntil) streams.add(AudioManager.STREAM_MUSIC)
+                      for (st in streams) { savedBeepVolumes[st] = am.getStreamVolume(st); try { am.setStreamVolume(st, 0, 0) } catch (_: Exception) {} }
+                      beepMuted = true
+                  }
+              } catch (_: Exception) {}
+          }
+          private fun unmuteBeep() {
+              try {
+                  val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+                  if (beepMuted) { for ((st, vol) in savedBeepVolumes) { try { am.setStreamVolume(st, vol, 0) } catch (_: Exception) {} }; savedBeepVolumes.clear(); beepMuted = false }
+              } catch (_: Exception) {}
+          }
+          '''
+          s2=re.sub(r'private fun muteBeep\(\) \{.*?private fun startListening', nuevo+'private fun startListening', s, flags=re.S)
+          assert s2!=s or 'savedBeepVolumes[st]' in s, 'muteBeep no reemplazado'
+          s=s2
+          # Restaurar volumen con retraso, por si el pitido suena tras onReady
+          s=s.replace('override fun onReadyForSpeech(params: Bundle?) { unmuteBeep()','override fun onReadyForSpeech(params: Bundle?) { handler.postDelayed({ unmuteBeep() }, 900L)')
+          # 4) CLAVE del tic: mientras carga el modelo local NO arrancar el reconocedor de Android en ciclos
+          viejo='if (voskModel == null && !voskUnavailable) prepareWakeModel()'
+          nuevo2='''if (voskModel == null && !voskUnavailable) {
+              prepareWakeModel()
+              if (System.currentTimeMillis() > awaitingCommandUntil) {
+                  if (silentWaitSince == 0L) silentWaitSince = System.currentTimeMillis()
+                  if (System.currentTimeMillis() - silentWaitSince < 45000L) { scheduleListen(1500L); return }
+              }
+          } else { silentWaitSince = 0L }'''
+          if viejo in s: s=s.replace(viejo,nuevo2,1)
+          assert 'silentWaitSince' in s and '45000L' in s, 'espera silenciosa no aplicada'
+          # 5) Si el respaldo llega a usarse, ciclos largos para no activar el micro a cada rato
+          if 'EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS' not in s:
+              s=s.replace('putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)','putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5); putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 30000L); putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 10000L); putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 10000L)',1)
+          write(p,s)
+          # 6) Encender sin saludo desde Inicio/Ajustes
+          for f in pathlib.Path('app/src/main/kotlin').rglob('*.kt'):
+              t=f.read_text(encoding='utf-8')
+              if 'greet = true' in t: f.write_text(t.replace('greet = true','greet = false'),encoding='utf-8'); print('greet off',f)
+          print('PATCH SILENCIO OK')
+          PY
+          git diff --stat
+          if git diff --name-only | grep -q '^docs/index.html$'; then echo 'ERROR docs tocado'; exit 1; fi
+          grep -n 'versionCode\|versionName' app/build.gradle.kts | head
+          grep -n 'silentWaitSince\|45000L\|savedBeepVolumes' app/src/main/kotlin/com/music/echo/voice/VoiceListenService.kt | head
+      - name: Guardar cambios en main
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A app/
+          if git diff --cached --quiet; then echo 'Sin cambios nuevos'; else git commit -m '1.4.13.11 (210) prueba: Escucha sin tic del microfono, silencioso' && git push; fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Compilar release
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > keystore.jks
+          chmod +x gradlew
+          ./gradlew :app:assembleUniversalGmsRelease --stacktrace
+          find app/build/outputs/apk -name '*.apk' -ls
+      - name: Realinear, refirmar v2+v3, verificar contra .10 y reemplazar pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -e
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          APK=$(find app/build/outputs/apk -name '*.apk' | head -1); echo "compilado: $APK"
+          echo "$KEYSTORE_BASE64" | base64 -d > /tmp/release.jks
+          $BT/zipalign -f -p 4 "$APK" /tmp/aligned.apk
+          $BT/apksigner sign --ks /tmp/release.jks --ks-key-alias "$KEY_ALIAS" --ks-pass env:STORE_PASSWORD --key-pass env:KEY_PASSWORD --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false --out DJ-Capuchino-Music-1.4.13.11.apk /tmp/aligned.apk
+          mkdir -p /tmp/a10 /tmp/a7
+          gh release download v1.4.13.10 -p '*.apk' -D /tmp/a10 --clobber
+          gh release download v1.4.13.7 -p '*.apk' -D /tmp/a7 --clobber
+          cert() { $BT/apksigner verify --print-certs "$1" | grep -i 'SHA-256 digest' | head -1 | awk '{print $NF}'; }
+          echo '=== APK FINAL ==='
+          ls -l DJ-Capuchino-Music-1.4.13.11.apk
+          sha256sum DJ-Capuchino-Music-1.4.13.11.apk
+          $BT/aapt dump badging DJ-Capuchino-Music-1.4.13.11.apk | head -8
+          $BT/apksigner verify --verbose --print-certs DJ-Capuchino-Music-1.4.13.11.apk
+          $BT/zipalign -c -v 4 DJ-Capuchino-Music-1.4.13.11.apk | tail -3
+          CF=$(cert DJ-Capuchino-Music-1.4.13.11.apk); C10=$(cert $(ls /tmp/a10/*.apk | head -1)); C7=$(cert $(ls /tmp/a7/*.apk | head -1))
+          echo "cert final: $CF"; echo "cert 10: $C10"; echo "cert 7: $C7"
+          test "$CF" = "$C10"; test "$CF" = "$C7"
+          test "$CF" = 'ca5c6d2e3b82a5598b8310f53d217491d0f030579ec830779e28b9e1b5e61ff4'
+          $BT/apksigner verify --verbose DJ-Capuchino-Music-1.4.13.11.apk | grep -q 'Verified using v2 scheme.*: true'
+          $BT/apksigner verify --verbose DJ-Capuchino-Music-1.4.13.11.apk | grep -q 'Verified using v3 scheme.*: true'
+          $BT/aapt dump badging DJ-Capuchino-Music-1.4.13.11.apk | grep -q "versionCode='210'"
+          $BT/aapt dump badging DJ-Capuchino-Music-1.4.13.11.apk | grep -q "versionName='1.4.13.11'"
+          echo 'CERT IDENTICO A .10/.7, v2+v3, versionCode 210 OK'
+          gh release upload v1.4.13.11 DJ-Capuchino-Music-1.4.13.11.apk --clobber
+          gh release edit v1.4.13.11 --prerelease
+          gh release view v1.4.13.11 --json url,isPrerelease,assets
+          gh release view --json tagName,url
+          grep -o '1.4.13.[0-9]*' docs/index.html | sort | uniq -c
