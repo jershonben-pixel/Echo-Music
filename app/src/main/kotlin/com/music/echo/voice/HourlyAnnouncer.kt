@@ -85,7 +85,7 @@ object HourlyAnnouncer {
         var tts: TextToSpeech? = null
         fun finish() { if (finished.compareAndSet(false, true)) { VoiceListenPrefs.wakeCommandActive = false; runCatching { focus?.let { am.abandonAudioFocusRequest(it) } }; runCatching { tts?.shutdown() }; done() } }
         VoiceListenPrefs.wakeCommandActive = true
-        focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK).setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()).build()
+        focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK).setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()).build()
         runCatching { am.requestAudioFocus(focus!!) }
         Handler(Looper.getMainLooper()).postDelayed({ finish() }, 40000)
         tts = TextToSpeech(context.applicationContext) { status ->
@@ -99,7 +99,7 @@ object HourlyAnnouncer {
                 override fun onDone(id: String?) { Handler(Looper.getMainLooper()).post { finish() } }
                 @Deprecated("deprecated") override fun onError(id: String?) { Handler(Looper.getMainLooper()).post { finish() } }
             })
-            engine.speak(phrase, TextToSpeech.QUEUE_FLUSH, null, "capuchino-hourly")
+            engine.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()); engine.speak(phrase, TextToSpeech.QUEUE_FLUSH, null, "capuchino-hourly")
         }
     }
 }

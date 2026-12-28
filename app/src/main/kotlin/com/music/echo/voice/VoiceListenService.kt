@@ -490,7 +490,7 @@ class VoiceListenService : Service() {
   private fun requestSpeechAudioFocus() {
     val manager = getSystemService(AudioManager::class.java) ?: return
     val attributes = AudioAttributes.Builder()
-      .setUsage(AudioAttributes.USAGE_ASSISTANT)
+      .setUsage(AudioAttributes.USAGE_MEDIA)
       .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
       .build()
     runCatching { tts?.setAudioAttributes(attributes) }
@@ -1552,7 +1552,7 @@ if (System.currentTimeMillis() > awaitingCommandUntil) { startSilentWake(); retu
         val track = android.media.AudioTrack.Builder()
           .setAudioAttributes(
             android.media.AudioAttributes.Builder()
-              .setUsage(android.media.AudioAttributes.USAGE_ASSISTANT)
+              .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
               .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH)
               .build(),
           )
