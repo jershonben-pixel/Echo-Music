@@ -225,11 +225,11 @@ jobs:
           rep('private fun playQuery(query: String) {', 'private fun playQuery(query: String) {\n'+gen)
           rep('speak("Claro, ¿qué canción o artista quieres que ponga?")',
               'val nombreUsuario = VoiceListenPrefs.userName(this)\n        speak(if (nombreUsuario.isBlank()) "Claro, ¿qué canción o artista quieres que ponga?" else "Claro, " + nombreUsuario + ", ¿qué canción o artista quieres que ponga?")')
-          s2,n=re.subn(r'speak\("Pongo " \+ ([^)]+)\)',
-              r'val nombreCancion = VoiceListenPrefs.userName(this@VoiceListenService); speak(if (nombreCancion.isBlank()) "Pongo " + \1 else "Claro, " + nombreCancion + ", pongo " + \1)', s, count=1)
-          assert n==1, 'respuesta pongo'
-          s=s2
-          for malo in ['setLastError','pauseMusicForVoice','wakeCooldown','private private']:
+          D=chr(36); rep('speak(if (by.isBlank()) "Claro, pongo '+D+'{song.title}." else "Claro, pongo '+D+'{song.title}, de '+D+'by.")', 'val nombreCancion = VoiceListenPrefs.userName(this@VoiceListenService)'+chr(10)+
+          'speak(if (nombreCancion.isBlank()) { if (by.isBlank()) "Claro, pongo '+D+'{song.title}." else "Claro, pongo '+D+'{song.title}, de '+D+'by." } else { if (by.isBlank()) "Claro, '+D+'nombreCancion, pongo '+D+'{song.title}." else "Claro, '+D+'nombreCancion, pongo '+D+'{song.title}, de '+D+'by." })')
+              pass
+          pass
+                    for malo in ['setLastError','pauseMusicForVoice','wakeCooldown','private private']:
               assert malo not in s, malo
           for f in ['scheduleListen','startSilentWake','initRecognizer','startListening','prepareWakeModel','checkWake','disableVosk','playQuery']:
               assert s.count('fun '+f+'(')==1, f+' x'+str(s.count('fun '+f+'('))
