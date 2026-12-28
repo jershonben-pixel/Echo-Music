@@ -48,7 +48,7 @@ jobs:
           s=s.replace('am.exists() && am.length() > 1_000_000','am.exists() && am.length() > 0')
           # Normalizar carpeta anidada del zip y dejar marcador, antes de validar
           if 'capuchino-voz-listo' not in s:
-              anchor='if (!listo()) { dir.deleteRecursively(); throw IllegalStateException("archivo de voz incompleto") }'
+              anchor='if (!listo()) throw IllegalStateException("archivo de voz incompleto")'
               assert anchor in s, 'anchor listo'
               norm='''val raizModelo = dir.walkTopDown().firstOrNull { it.name == "final.mdl" }?.parentFile?.parentFile\n                        if (raizModelo != null && raizModelo != dir) { raizModelo.listFiles()?.forEach { hijo -> hijo.copyRecursively(java.io.File(dir, hijo.name), overwrite = true) }; raizModelo.deleteRecursively() }\n                        if (listo()) { java.io.File(dir, ".capuchino-voz-listo").writeText("ok") }\n                        '''
               s=s.replace(anchor,norm+anchor,1)
