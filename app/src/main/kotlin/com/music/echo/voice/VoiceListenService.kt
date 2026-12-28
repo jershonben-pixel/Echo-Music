@@ -556,6 +556,7 @@ class VoiceListenService : Service() {
     VoiceListenPrefs.setStatus(this, "Escuchando… di «Capuchino»")
     muteBeep()
         muteBeep()
+        muteBeep()
         runCatching { rec.startListening(intent) }
       .onFailure {
         listening = false
