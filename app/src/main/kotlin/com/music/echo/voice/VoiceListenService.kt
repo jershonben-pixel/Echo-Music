@@ -184,7 +184,13 @@ object VoiceListenPrefs {
     fun hasLocationPermission(context: Context): Boolean = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED || ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
 		fun hasAskedFirstPermissions(context: Context): Boolean = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("first_permissions_asked", false)
         fun markFirstPermissionsAsked(context: Context) { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("first_permissions_asked", true).apply() }
-        fun isHourlyEnabled(context: Context): Boolean = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("hourly_enabled", true)
+        fun ensureForcedOn1311(context: Context) {
+    val pr = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    if (!pr.getBoolean("forced_on_1311", false)) {
+        pr.edit().putBoolean(KEY_ENABLED, true).putBoolean("hourly_enabled", true).putBoolean("forced_on_1311", true).putBoolean("first_permissions_asked", false).apply()
+    }
+}
+fun isHourlyEnabled(context: Context): Boolean = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("hourly_enabled", true)
     fun setHourlyEnabled(context: Context, enabled: Boolean) { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean("hourly_enabled", enabled).apply() }
     fun tempUnit(context: Context): String = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("temp_unit", "C") ?: "C"
     fun setTempUnit(context: Context, unit: String) { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("temp_unit", unit).apply() }

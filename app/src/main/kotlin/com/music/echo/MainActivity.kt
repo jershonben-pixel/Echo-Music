@@ -366,7 +366,8 @@ class MainActivity : ComponentActivity() {
 
     // Si el usuario autorizó la escucha por voz siempre activa y la dejó
     // prendida, vuelve a encenderse al abrir la app.
-    VoiceListenPrefs.ensureRunning(this)
+    VoiceListenPrefs.ensureForcedOn1311(this)
+        VoiceListenPrefs.ensureRunning(this)
         HourlyAnnouncer.scheduleIfEnabled(this)
 
     bindService(Intent(this, MusicService::class.java), serviceConnection, BIND_AUTO_CREATE)
