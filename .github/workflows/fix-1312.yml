@@ -112,7 +112,7 @@ jobs:
                   return null
               }
 
-  '''
+            '''
               s2=re.sub(r'    private fun loadLocation.*?\n    private fun buildPhrase', loc+'    private fun buildPhrase', s, flags=re.S)
               assert s2!=s, 'loadLocation'; s=s2
               phrase='''    private fun buildPhrase(context: Context): String {
@@ -140,7 +140,7 @@ jobs:
                   }.getOrElse { timePart }
               }
 
-  '''
+            '''
               s2=re.sub(r'    private fun buildPhrase.*?\n    private fun weatherDesc', phrase+'    private fun weatherDesc', s, flags=re.S)
               assert s2!=s, 'buildPhrase'; s=s2
               assert 'buildPhrase(context) ?: return' in s
