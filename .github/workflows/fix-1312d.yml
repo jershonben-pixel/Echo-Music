@@ -48,7 +48,7 @@ jobs:
           APK=$(find app/build/outputs -name "*.apk" | head -1); echo "unsigned=$APK"
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$BT/zipalign" -f -p 4 "$APK" /tmp/aligned.apk
-          "$BT/apksigner" sign --ks /tmp/capuchino.jks --ks-pass "pass:$KS_PASS" --ks-key-alias "$KEY_ALIAS" --key-pass "pass:$KEY_PASS" --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false --out /tmp/DJ-Capuchino-Music-1.4.13.12.apk /tmp/aligned.apk
+          "$BT/apksigner" sign --ks /tmp/capuchino.jks --ks-type PKCS12 --ks-pass "pass:$KS_PASS" --ks-key-alias "$KEY_ALIAS" --key-pass "pass:$KEY_PASS" --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false --out /tmp/DJ-Capuchino-Music-1.4.13.12.apk /tmp/aligned.apk
           "$BT/apksigner" verify --verbose --print-certs /tmp/DJ-Capuchino-Music-1.4.13.12.apk | tee /tmp/verify.txt
           grep -qi "Verified using v2 scheme.*true" /tmp/verify.txt
           grep -qi "Verified using v3 scheme.*true" /tmp/verify.txt
