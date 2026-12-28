@@ -67,7 +67,13 @@ jobs:
           if 'EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS' not in s:
               s=s.replace('putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)','putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5); putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 30000L); putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 10000L); putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 10000L)',1)
           write(p,s)
-          # 6) Encender sin saludo desde Inicio/Ajustes
+          # 6) SOLO tras decir Capuchino: compuerta explicita y sin saludo al encender           s=read(p)           s=s.replace('VoiceListenPrefs.bark(this); VoiceListenPrefs.speak(this, "¡Hola! Ya te escucho. Di: Capuchino, pon música.", onDone = { scheduleListen(1200L) })','scheduleListen(300L)')           s=s.replace('override fun onReadyForSpeech(params: Bundle?) {
+                    unmuteBeep()','override fun onReadyForSpeech(params: Bundle?) {
+                    handler.postDelayed({ unmuteBeep() }, 900L)')           s=re.sub(r'
+\s*putExtra\(RecognizerIntent\.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1100L\)','',s)           s=re.sub(r'
+\s*putExtra\(RecognizerIntent\.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 800L\)','',s)           if 'solo tras Capuchino' not in s:               s=s.replace('private fun handleCommand(raw: String) {','private fun handleCommand(raw: String) {
+        // solo tras Capuchino: sin palabra clave no se obedece nada (ni letra ni conversacion)
+        if (!VoiceListenPrefs.wakeCommandActive && System.currentTimeMillis() > awaitingCommandUntil && !raw.lowercase().contains("capuchino")) { scheduleListen(400L); return }',1)           write(p,s)           # 7) Encender sin saludo desde Inicio/Ajustes
           for f in pathlib.Path('app/src/main/kotlin').rglob('*.kt'):
               t=f.read_text(encoding='utf-8')
               if 'greet = true' in t: f.write_text(t.replace('greet = true','greet = false'),encoding='utf-8'); print('greet off',f)
