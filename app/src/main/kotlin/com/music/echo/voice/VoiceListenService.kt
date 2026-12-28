@@ -754,9 +754,9 @@ if (destroyed || listening || speaking) return
             wakeListening = true
             VoiceListenPrefs.setStatus(this, "Escuchando en silencio… di «Capuchino»")
             svc.startListening(object : org.vosk.android.RecognitionListener {
-                override fun onPartialResult(hypothesis: String?) { checkWake(hypothesis) }
-                override fun onResult(hypothesis: String?) { checkWake(hypothesis) }
-                override fun onFinalResult(hypothesis: String?) { checkWake(hypothesis) }
+                override fun onPartialResult(hypothesis: String?) { checkWake(hypothesis, false) }
+                override fun onResult(hypothesis: String?) { checkWake(hypothesis, true) }
+                override fun onFinalResult(hypothesis: String?) { checkWake(hypothesis, true) }
                 override fun onError(exception: Exception?) { handler.post { wakeListening = false; if (!destroyed) scheduleListen(5000) } }
                 override fun onTimeout() {}
             })
