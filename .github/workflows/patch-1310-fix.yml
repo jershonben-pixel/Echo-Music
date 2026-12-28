@@ -101,8 +101,7 @@ jobs:
               'if (!wakePreparing) VoiceListenPrefs.setStatus(this@VoiceListenService, "Listo. Di: Capuchino, pon música.")')
           gram='            val rec = org.vosk.Recognizer(model, 16000f, "[\\"capuchino\\", \\"capuchino pon música\\", \\"capuchino pon una canción\\", \\"capuchino reproduce\\", \\"capuchino pausa\\", \\"capuchino para\\", \\"capuchino siguiente\\", \\"capuchino anterior\\", \\"capuchino sube el volumen\\", \\"capuchino baja el volumen\\", \\"capuchino qué hora es\\", \\"capuchina\\", \\"capuccino\\", \\"cappuccino\\", \\"[unk]\\"]")'
           s2,n=re.subn(r'[^\n]*org\.vosk\.Recognizer\(model[^\n]*', lambda m: gram, s, count=1)
-          assert n==1, 'gramatica'; rep('override fun onPartialResult(hypothesis: String'+chr(63)+') { checkWake(hypothesis) }', 'override fun onPartialResult(hypothesis: String'+chr(63)+') { checkWake(hypothesis, false) }'); rep('checkWake(hypothesis)', 'checkWake(hypothesis, true)', 2)
-          s=s2
+          assert n==1, 'gramatica'; s=s2; rep('override fun onPartialResult(hypothesis: String'+chr(63)+') { checkWake(hypothesis) }', 'override fun onPartialResult(hypothesis: String'+chr(63)+') { checkWake(hypothesis, false) }'); rep('checkWake(hypothesis)', 'checkWake(hypothesis, true)', 2)
           replace_fun('disableVosk', '''private fun disableVosk(e: Throwable) {
                 voskUnavailable = true
                 wakeListening = false
