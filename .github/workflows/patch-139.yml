@@ -29,8 +29,8 @@ jobs:
           p='app/src/main/kotlin/com/music/echo/ui/screens/HomeScreen.kt'; s=read(p)
           old='https://github.com/Jershonben-pixel/Echo-Music/releases/download/v1.4.11.4/DJ-Capuchino-Music-1.4.11.4.apk'
           assert old in s
-          pat=re.compile(r'val sendIntent = Intent\(Intent\.ACTION_SEND\)\.apply \{.*?context\.startActivity\(Intent\.createChooser\(sendIntent, "Compartir app"\)\)',re.S)
-          s2,n=pat.subn('shareLatestCapuchinoApp(context)',s,count=1); assert n==1,('share block',n); s=s2
+          i=s.index('val shareIntent = Intent(Intent.ACTION_SEND)'); j=s.index('Text(stringResource(R.string.share_app))',i); k=s.rindex('},',i,j); s=s[:i]+'shareLatestCapuchinoApp(context)'+chr(10)+s[k:]
+          assert 'shareLatestCapuchinoApp(context)' in s
           helper='''
 
           private fun shareLatestCapuchinoApp(context: android.content.Context) {
@@ -50,7 +50,7 @@ jobs:
                           putExtra(Intent.EXTRA_TEXT, link)
                           type = "text/plain"
                       }
-                      runCatching { context.startActivity(Intent.createChooser(sendIntent, "Compartir app")) }
+                      sendIntent.setPackage("com.whatsapp"); if (sendIntent.resolveActivity(context.packageManager) != null) context.startActivity(sendIntent) else android.widget.Toast.makeText(context, R.string.whatsapp_not_installed, android.widget.Toast.LENGTH_SHORT).show()
                   }
               }.start()
           }
