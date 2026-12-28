@@ -35,13 +35,13 @@ jobs:
           git diff --cached --stat
           git diff --cached --quiet || (git commit -m "1.4.13.12: QR a pagina de descarga sin sesion" && git push)
       - name: Compilar
-        run: mkdir -p ~/.android && keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" && ./gradlew :app:assembleUniversalFossRelease --stacktrace
+        run: mkdir -p ~/.android && keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" && ./gradlew :app:assembleUniversalGmsRelease --stacktrace
       - name: Firmar y verificar
         env:
-          KS_B64: ${{ secrets.CAPUCHINO_KEYSTORE_B64 }}
-          KS_PASS: ${{ secrets.CAPUCHINO_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.CAPUCHINO_KEY_ALIAS }}
-          KEY_PASS: ${{ secrets.CAPUCHINO_KEY_PASSWORD }}
+          KS_B64: ${{ secrets.KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.KEY_PASSWORD }}
         run: |
           set -e
           echo "$KS_B64" | base64 -d > /tmp/capuchino.jks
