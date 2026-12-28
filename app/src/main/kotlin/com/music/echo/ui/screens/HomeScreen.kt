@@ -1671,7 +1671,14 @@ fun HomeScreen(
                 }
             }
         }
-        item(key = "dj_capuchino_update") {
+                        item(key = "dj_capuchino_qr") {
+            Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Image(painter = painterResource(R.drawable.qr_download), contentDescription = "Codigo QR para descargar DJ Capuchino Music", modifier = Modifier.size(180.dp).clip(RoundedCornerShape(12.dp)).background(Color.White).padding(8.dp))
+                Spacer(Modifier.height(6.dp))
+                Text("Escanea para descargar DJ Capuchino Music", style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+            }
+        }
+item(key = "dj_capuchino_update") {
             // Actualizar: red button on the home screen. One tap checks GitHub
             // releases/latest; if a newer version exists it ASKS the user
             // first ("Actualizar" downloads the APK with
@@ -2661,7 +2668,8 @@ private fun shareLatestCapuchinoApp(context: android.content.Context) {
             conn.readTimeout = 4000
             conn.setRequestProperty("Accept", "application/vnd.github+json")
             val json = conn.inputStream.bufferedReader().use { it.readText() }
-            Regex("\"browser_download_url\"\s*:\s*\"([^\"]+\.apk)\"").find(json)?.groupValues?.get(1) ?: fallback
+            val start = json.indexOf("https://github.com/Jershonben-pixel/Echo-Music/releases/download/")
+            if (start >= 0) json.substring(start, json.indexOf(".apk", start) + 4) else fallback
         } catch (t: Throwable) { fallback }
         android.os.Handler(android.os.Looper.getMainLooper()).post {
             val sendIntent = Intent(Intent.ACTION_SEND).apply {
