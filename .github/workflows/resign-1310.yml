@@ -1,0 +1,48 @@
+name: Resign 1.4.13.10 with release key
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  resign:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+      KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+      STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+    steps:
+      - name: Download, resign, verify and replace prerelease asset
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_BASE64"
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          curl -fL -o old7.apk https://github.com/jershonben-pixel/Echo-Music/releases/download/v1.4.13.7/DJ-Capuchino-Music-1.4.13.7.apk
+          curl -fL -o old10.apk https://github.com/jershonben-pixel/Echo-Music/releases/download/v1.4.13.10/DJ-Capuchino-Music-1.4.13.10.apk
+          echo "===== BEFORE 1.4.13.7 ====="
+          $BT/aapt dump badging old7.apk | head -3
+          $BT/apksigner verify --verbose --print-certs old7.apk
+          echo "===== BEFORE 1.4.13.10 ====="
+          sha256sum old10.apk
+          $BT/aapt dump badging old10.apk | head -3
+          $BT/apksigner verify --verbose --print-certs old10.apk
+          echo "$KEYSTORE_BASE64" | base64 -d > keystore.jks
+          cp old10.apk unsigned.apk
+          zip -d unsigned.apk 'META-INF/*.SF' 'META-INF/*.RSA' 'META-INF/*.DSA' 'META-INF/*.EC' || true
+          $BT/zipalign -f -p 4 unsigned.apk aligned.apk
+          $BT/apksigner sign --ks keystore.jks --ks-key-alias "$KEY_ALIAS" --ks-pass env:STORE_PASSWORD --key-pass env:KEY_PASSWORD --out DJ-Capuchino-Music-1.4.13.10.apk aligned.apk
+          echo "===== AFTER 1.4.13.10 RESIGNED ====="
+          ls -lh DJ-Capuchino-Music-1.4.13.10.apk
+          sha256sum DJ-Capuchino-Music-1.4.13.10.apk
+          $BT/aapt dump badging DJ-Capuchino-Music-1.4.13.10.apk | head -3
+          $BT/apksigner verify --verbose --print-certs DJ-Capuchino-Music-1.4.13.10.apk | tee after.txt
+          $BT/apksigner verify --print-certs old7.apk > cert7.txt
+          C7=$(grep -i 'certificate SHA-256 digest' cert7.txt | head -1 | awk '{print $NF}')
+          C10=$(grep -i 'certificate SHA-256 digest' after.txt | head -1 | awk '{print $NF}')
+          echo "CERT_1.4.13.7=$C7"
+          echo "CERT_1.4.13.10_RESIGNED=$C10"
+          test "$C7" = "$C10"
+          gh release upload v1.4.13.10 DJ-Capuchino-Music-1.4.13.10.apk --clobber --repo jershonben-pixel/Echo-Music
+          gh release edit v1.4.13.10 --prerelease --title '[PRUEBA PARA JERSHON - NO PUBLICAR] DJ Capuchino Music 1.4.13.10' --repo jershonben-pixel/Echo-Music
+          echo "UPLOADED_AS_PRERELEASE_ONLY"
