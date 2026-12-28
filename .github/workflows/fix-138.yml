@@ -1,0 +1,31 @@
+name: Fix 1.4.13.8
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import pathlib
+          def rw(p, pairs):
+              s=pathlib.Path(p).read_text()
+              for a,b in pairs:
+                  assert a in s,(p,a)
+                  s=s.replace(a,b)
+              pathlib.Path(p).write_text(s)
+          V='app/src/main/kotlin/com/music/echo/voice/VoiceListenService.kt'
+          rw(V,[('prefs(context)','context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)'),('setStatus("','VoiceListenPrefs.setStatus(this, "'),('fun isHourlyEnabled','fun hasLocationPermission(context: Context): Boolean = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED || ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED\n\t\tfun isHourlyEnabled')])
+          S='app/src/main/kotlin/com/music/echo/ui/screens/settings/SettingsScreen.kt'
+          rw(S,[('SettingsItem(','Material3SettingsItem('),('title = "Aviso cada hora",','title = { Text("Aviso cada hora") },'),('description = "Capuchino te informa la hora y el clima de tu ciudad",','description = { Text("Capuchino te informa la hora y el clima de tu ciudad") },'),('title = "Temperatura del aviso",','title = { Text("Temperatura del aviso") },'),('description = if (tempUnit == "F") "Grados Fahrenheit (°F)" else "Grados centígrados (°C)",','description = { Text(if (tempUnit == "F") "Grados Fahrenheit (°F)" else "Grados centígrados (°C)") },'),('icon = Icons.AutoMirrored.Rounded.VolumeUp,','icon = painterResource(R.drawable.mic),')])
+          print('fix ok')
+          PY
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Corregir compilación 1.4.13.8"
+          git push
