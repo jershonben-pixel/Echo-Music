@@ -61,9 +61,9 @@ jobs:
               imp=m.group(0).replace('VoiceListenPrefs','HourlyAnnouncer')
               s=s[:m.end()]+imp+s[m.end():]
           if 'hasAskedFirstPermissions' not in s:
-              anchor='LaunchedEffect(listenOn) {'
-              assert anchor in s, 'LaunchedEffect listenOn'
-              first='''LaunchedEffect(Unit) {\n                    if (VoiceListenPrefs.isEnabled(context) && !VoiceListenPrefs.hasMicPermission(context) && !VoiceListenPrefs.hasAskedFirstPermissions(context)) {\n                        VoiceListenPrefs.markFirstPermissionsAsked(context)\n                        permissionLauncher.launch(arrayOf(android.Manifest.permission.RECORD_AUDIO, android.Manifest.permission.ACCESS_COARSE_LOCATION, android.Manifest.permission.ACCESS_FINE_LOCATION))\n                    }\n                }\n                '''
+              anchor='val capuchinoPulse'
+              assert anchor in s, 'capuchinoPulse'
+              first='''LaunchedEffect(Unit) {\n                    if (VoiceListenPrefs.isEnabled(context) && !VoiceListenPrefs.hasMicPermission(context) && !VoiceListenPrefs.hasAskedFirstPermissions(context)) {\n                        VoiceListenPrefs.markFirstPermissionsAsked(context)\n                        capuchinoPermissionLauncher.launch(arrayOf(android.Manifest.permission.RECORD_AUDIO, android.Manifest.permission.ACCESS_COARSE_LOCATION, android.Manifest.permission.ACCESS_FINE_LOCATION))\n                    }\n                }\n                '''
               s=s.replace(anchor,first+anchor,1)
           if 'Hora: sí' not in s:
               i=s.find('item(key = "dj_capuchino_update")')
@@ -80,7 +80,7 @@ jobs:
               assert end, 'fin boton actualizar'
               hora='''Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {\n                    var horaOn by remember { mutableStateOf(VoiceListenPrefs.isHourlyEnabled(context)) }\n                    Button(onClick = { horaOn = !horaOn; VoiceListenPrefs.setHourlyEnabled(context, horaOn); if (horaOn) HourlyAnnouncer.scheduleIfEnabled(context) else HourlyAnnouncer.cancel(context) }, modifier = Modifier.weight(1f).height(56.dp), colors = ButtonDefaults.buttonColors(containerColor = if (horaOn) Color(0xFF2E7D32) else Color(0xFF616161), contentColor = Color.White)) { Text(if (horaOn) "Hora: sí" else "Hora: no", fontSize = 18.sp, fontWeight = FontWeight.Bold) }\n                    '''
               s=s[:j]+hora+s[j:end]+'\n                }'+s[end:]
-              s=s.replace('modifier = Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 16.dp, vertical = 8.dp),','modifier = Modifier.weight(1f).height(56.dp),',1)
+              s=re.sub(r'modifier = Modifier\s*\.fillMaxWidth\(\)\s*\.height\(56\.dp\)\s*\.padding\(horizontal = 16\.dp, vertical = 8\.dp\),','modifier = Modifier.weight(1f).height(56.dp),',s,count=1)
           write(p,s)
           print('PATCH OK')
           PY
