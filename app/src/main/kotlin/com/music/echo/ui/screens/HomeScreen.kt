@@ -1748,7 +1748,7 @@ item(key = "dj_capuchino_update") {
                 }
             LaunchedEffect(Unit) {
           scope.launch(Dispatchers.IO) {
-              val r = runCatching { checkForUpdate() }.getOrNull()
+              val r = runCatching { checkForUpdate(context) }.getOrNull()
               if (r is UpdateCheckResult.Available) {
                   val prefs = context.getSharedPreferences("capuchino_update_notice", 0)
                   if (prefs.getString("shown_for", "") != r.tag) { prefs.edit().putString("shown_for", r.tag).apply(); avisoVersion = r.tag }
