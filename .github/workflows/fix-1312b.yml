@@ -1,0 +1,136 @@
+name: fix-1312b
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Parche 1.4.13.12
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          def edit(path, fn):
+              p=pathlib.Path(path); s=p.read_text(); s2=fn(s); assert s2!=s, path; p.write_text(s2)
+          def gradle(s):
+              s=re.sub(r'versionCode\s*=\s*210','versionCode = 211',s)
+              s=re.sub(r'versionName\s*=\s*"1\.4\.13\.11"','versionName = "1.4.13.12"',s)
+              assert '211' in s and '1.4.13.12' in s
+              return s
+          edit('app/build.gradle.kts', gradle)
+          for f in ['app/src/main/kotlin/com/music/echo/voice/VoiceListenService.kt','app/src/main/kotlin/com/music/echo/MainActivity.kt']:
+              edit(f, lambda s: s.replace('ensureForcedOn1311','ensureForcedOn1312').replace('forced_on_1311','forced_on_1312'))
+          def main(s):
+              old='HourlyAnnouncer.scheduleIfEnabled(this)'
+              assert old in s
+              return s.replace(old, old+'\n        HourlyAnnouncer.maybeRequestExactAlarmPermission(this)',1)
+          edit('app/src/main/kotlin/com/music/echo/MainActivity.kt', main)
+          def manifest(s):
+              if 'SCHEDULE_EXACT_ALARM' not in s:
+                  s=re.sub(r'(<uses-permission[^>]*USE_EXACT_ALARM[^>]*/>)', r'\1\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />', s, count=1)
+              if 'android.intent.action.TIME_SET' not in s:
+                  s=re.sub(r'(<action android:name="android\.intent\.action\.MY_PACKAGE_REPLACED"\s*/>)', r'\1\n                <action android:name="android.intent.action.TIME_SET" />\n                <action android:name="android.intent.action.TIMEZONE_CHANGED" />', s, count=1)
+              assert 'SCHEDULE_EXACT_ALARM' in s and 'TIME_SET' in s
+              return s
+          edit('app/src/main/AndroidManifest.xml', manifest)
+          H='app/src/main/kotlin/com/music/echo/voice/HourlyAnnouncer.kt'
+          def hourly(s):
+              def rep(old,new,label):
+                  nonlocal s
+                  assert old in s, label
+                  s=s.replace(old,new,1)
+              rep('import android.os.Build','import android.net.Uri\nimport android.os.Build\nimport android.os.PowerManager\nimport android.provider.Settings\nimport android.widget.Toast','imports')
+              rep('val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager\n  try {',
+                  'val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager\n  val shown = runCatching { val launch = context.packageManager.getLaunchIntentForPackage(context.packageName); val showPi = if (launch != null) PendingIntent.getActivity(context, 9912, launch, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE) else pending(context); am.setAlarmClock(AlarmManager.AlarmClockInfo(cal.timeInMillis, showPi), pending(context)) }.isSuccess\n  if (shown) return\n  try {','alarmclock')
+              maybe=''' fun maybeRequestExactAlarmPermission(context: Context) {
+            if (Build.VERSION.SDK_INT < 31) return
+            if (!VoiceListenPrefs.isHourlyEnabled(context)) return
+            val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+            if (am.canScheduleExactAlarms()) return
+            val prefs = context.getSharedPreferences("dj_capuchino", Context.MODE_PRIVATE)
+            if (prefs.getBoolean("exact_alarm_asked_1312", false)) return
+            prefs.edit().putBoolean("exact_alarm_asked_1312", true).apply()
+            runCatching { Toast.makeText(context, "Capuchino: activa Alarmas y recordatorios para decir la hora en punto.", Toast.LENGTH_LONG).show(); val i = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + context.packageName)); i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); context.startActivity(i) }
+           }
+          '''
+              rep(' fun cancel(context: Context)', maybe+' fun cancel(context: Context)','maybe')
+              top=''' private fun timeOnlyPhrase(): String {
+            val cal = Calendar.getInstance()
+            var h = cal.get(Calendar.HOUR_OF_DAY)
+            val ampm = if (h < 12) "de la manana" else if (h < 19) "de la tarde" else "de la noche"
+            if (h == 0) h = 12 else if (h > 12) h -= 12
+            return "Capuchino te informa que: son las $h en punto $ampm."
+           }
+          '''
+              rep(' private fun buildPhrase', top+' private fun buildPhrase','timeonly')
+              rep('if (lat == null || lon == null) return null','if (lat == null || lon == null) return timeOnlyPhrase()','null-loc')
+              rep('val json = JSONObject(URL(url).readText())','val conn = URL(url).openConnection() as java.net.HttpURLConnection; conn.connectTimeout = 4000; conn.readTimeout = 4000; val json = JSONObject(conn.inputStream.bufferedReader().use { it.readText() })','weather-timeout')
+              s2=re.sub(r'val phrase = runCatching \{ buildPhrase\(context\) \}\.getOrNull\(\)\s*if \(phrase == null\) \{ done\(\); return@Thread \}', 'val phrase = runCatching { buildPhrase(context) }.getOrNull() ?: timeOnlyPhrase()', s)
+              assert s2!=s, 'announce-fallback'; s=s2
+              rep('HourlyAnnouncer.scheduleIfEnabled(context)\n  if (intent?.action == Intent.ACTION_BOOT_COMPLETED || intent?.action == Intent.ACTION_MY_PACKAGE_REPLACED) return',
+                  'if (intent?.action == Intent.ACTION_MY_PACKAGE_REPLACED) runCatching { VoiceListenPrefs.ensureForcedOn1312(context) }\n  HourlyAnnouncer.scheduleIfEnabled(context)\n  if (intent?.action == Intent.ACTION_BOOT_COMPLETED || intent?.action == Intent.ACTION_MY_PACKAGE_REPLACED || intent?.action == Intent.ACTION_TIME_CHANGED || intent?.action == Intent.ACTION_TIMEZONE_CHANGED) return','receiver-actions')
+              rep('val result = goAsync()','val result = goAsync()\n  val wl = runCatching { (context.getSystemService(Context.POWER_SERVICE) as PowerManager).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "capuchino:hourly").apply { acquire(90000) } }.getOrNull()','wakelock')
+              rep('HourlyAnnouncer.announce(context) { result.finish() }','HourlyAnnouncer.announce(context) { runCatching { if (wl?.isHeld == true) wl.release() }; result.finish() }','wakelock-release')
+              return s
+          edit(H, hourly)
+          print('patch ok')
+          PY
+          grep -n "versionCode\|versionName" app/build.gradle.kts | head
+          grep -n "SCHEDULE_EXACT\|TIME_SET" app/src/main/AndroidManifest.xml
+          grep -n "setAlarmClock\|timeOnlyPhrase" app/src/main/kotlin/com/music/echo/voice/HourlyAnnouncer.kt
+      - name: Guardar correccion en main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/build.gradle.kts app/src/main/AndroidManifest.xml app/src/main/kotlin/com/music/echo/MainActivity.kt app/src/main/kotlin/com/music/echo/voice/HourlyAnnouncer.kt app/src/main/kotlin/com/music/echo/voice/VoiceListenService.kt
+          git diff --cached --stat
+          git diff --cached --quiet || (git commit -m "1.4.13.12: hora en punto siempre" && git push)
+      - name: Compilar
+        run: ./gradlew :app:assembleFossRelease --stacktrace
+      - name: Firmar y verificar
+        env:
+          KS_B64: ${{ secrets.CAPUCHINO_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.CAPUCHINO_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.CAPUCHINO_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.CAPUCHINO_KEY_PASSWORD }}
+        run: |
+          set -e
+          echo "$KS_B64" | base64 -d > /tmp/capuchino.jks
+          APK=$(find app/build/outputs -name "*.apk" | head -1); echo "unsigned=$APK"
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1); echo "bt=$BT"
+          "$BT/zipalign" -f -p 4 "$APK" /tmp/aligned.apk
+          "$BT/apksigner" sign --ks /tmp/capuchino.jks --ks-pass "pass:$KS_PASS" --ks-key-alias "$KEY_ALIAS" --key-pass "pass:$KEY_PASS" --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false --out /tmp/DJ-Capuchino-Music-1.4.13.12.apk /tmp/aligned.apk
+          "$BT/apksigner" verify --verbose --print-certs /tmp/DJ-Capuchino-Music-1.4.13.12.apk | tee /tmp/verify.txt
+          grep -qi "Verified using v2 scheme.*true" /tmp/verify.txt
+          grep -qi "Verified using v3 scheme.*true" /tmp/verify.txt
+          DIGEST=$(grep -i "Signer #1 certificate SHA-256 digest" /tmp/verify.txt | awk '{print $NF}')
+          echo "digest=$DIGEST"
+          case "$DIGEST" in ca5c6d2e*e61ff4) echo "certificado identico";; *) echo "CERTIFICADO DISTINTO"; exit 1;; esac
+          "$BT/aapt" dump badging /tmp/DJ-Capuchino-Music-1.4.13.12.apk | head -3 | tee /tmp/badging.txt
+          grep -q "versionCode='211'" /tmp/badging.txt
+          grep -q "versionName='1.4.13.12'" /tmp/badging.txt
+          SIZE=$(stat -c%s /tmp/DJ-Capuchino-Music-1.4.13.12.apk)
+          SHA=$(sha256sum /tmp/DJ-Capuchino-Music-1.4.13.12.apk | awk '{print $1}')
+          echo "size=$SIZE sha256=$SHA digest=$DIGEST" | tee /tmp/info.txt
+          echo "SIZE=$SIZE" >> $GITHUB_ENV; echo "SHA=$SHA" >> $GITHUB_ENV; echo "DIGEST=$DIGEST" >> $GITHUB_ENV
+          { echo "### 1.4.13.12 (211) pre-release de prueba"; echo "- Tamano: $SIZE bytes"; echo "- SHA-256: $SHA"; echo "- Certificado SHA-256: $DIGEST (v2+v3)"; } >> $GITHUB_STEP_SUMMARY
+      - name: Pre-release de prueba (no Latest)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          NOTES="Pre-release de prueba 1.4.13.12 (versionCode 211). Correccion hora en punto: alarma tipo reloj, reprograma al abrir/encender Hora, tras actualizar y reiniciar; dice la hora aunque falle clima/ubicacion. Tamano: $SIZE bytes. SHA-256: $SHA. Certificado: $DIGEST (v2+v3, mismo que .11). No es Latest; Jershon decide si se publica para todos."
+          if gh release view v1.4.13.12 >/dev/null 2>&1; then
+            gh release upload v1.4.13.12 /tmp/DJ-Capuchino-Music-1.4.13.12.apk --clobber
+            gh release edit v1.4.13.12 --prerelease --latest=false --notes "$NOTES"
+          else
+            gh release create v1.4.13.12 /tmp/DJ-Capuchino-Music-1.4.13.12.apk --title "DJ Capuchino Music 1.4.13.12 (prueba)" --notes "$NOTES" --prerelease --latest=false
+          fi
+          gh release view v1.4.13.12
