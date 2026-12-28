@@ -1,0 +1,273 @@
+name: Publicar 1.4.13.10 Capuchino escucha
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Restaurar el servicio bueno de la .9
+        run: git checkout 3566037b72ee939193780cdbafdffe5ee7b3bf15 -- app/src/main/kotlin/com/music/echo/voice/VoiceListenService.kt
+      - name: Corregir la escucha Capuchino
+        run: |
+          python3 - <<'PY'
+          import re
+          p='app/src/main/kotlin/com/music/echo/voice/VoiceListenService.kt'
+          s=open(p,encoding='utf-8').read()
+          def rep(old,new,cnt=1):
+              global s
+              assert old in s, 'no encontrado: '+old[:80]
+              s=s.replace(old,new,cnt)
+          def span(name):
+              i=s.index('fun '+name+'(')
+              j=s.index('{',i); d=0; k=j; q=None; esc=False
+              while k<len(s):
+                  c=s[k]
+                  if q:
+                      if esc: esc=False
+                      elif c=='\\': esc=True
+                      elif c==q: q=None
+                  elif c in '"\'': q=c
+                  elif c=='{': d+=1
+                  elif c=='}':
+                      d-=1
+                      if d==0: return i,k+1
+                  k+=1
+              raise AssertionError('sin cierre '+name)
+          def replace_fun(name,new):
+              global s
+              a,b=span(name); s=s[:a]+new+s[b:]
+          rep('private const val KEY_LAST_ERROR = "dj_voice_last_error"',
+              'private const val KEY_LAST_ERROR = "dj_voice_last_error"\n  private const val KEY_USER_NAME = "capuchino_user_name"\n  private const val KEY_NAME_ASKED = "capuchino_name_asked"')
+          rep('  fun hasMicPermission', '''  fun userName(context: Context): String =
+                context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_USER_NAME, "").orEmpty().trim()
+              fun setUserName(context: Context, name: String) {
+                context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_USER_NAME, name.trim()).apply()
+              }
+              fun nameAsked(context: Context): Boolean =
+                context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_NAME_ASKED, false)
+              fun setNameAsked(context: Context) {
+                context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_NAME_ASKED, true).apply()
+              }
+              fun hasMicPermission''')
+          rep('@Volatile private var voskUnavailable = false',
+              '@Volatile private var voskUnavailable = false\n    @Volatile private var lastPrepareTry = 0L\n    private var beepMuted = false')
+          s2,n=re.subn(r'if \(!SpeechRecognizer\.isRecognitionAvailable\(this\)\) \{.*?stopSelf\(\)\s*return\s*\}',
+              'if (!SpeechRecognizer.isRecognitionAvailable(this)) {\n'
+              '            VoiceListenPrefs.setStatus(this, "Este teléfono no tiene la otra voz compatible. Capuchino intentará con la voz sin internet: di Capuchino y tu orden.", lastError = "Sin reconocedor de voz del teléfono")\n'
+              '            if (voskModel != null && !voskUnavailable) startSilentWake() else prepareWakeModel()\n'
+              '            handler.postDelayed({ if (!destroyed) scheduleListen(1000L) }, 15000L)\n'
+              '            return\n        }', s, count=1, flags=re.S)
+          assert n==1, 'bloque sin reconocedor'
+          s=s2
+          helpers='''    private fun muteBeep() {
+                if (beepMuted) return
+                beepMuted = true
+                try {
+                  val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+                  am.adjustStreamVolume(AudioManager.STREAM_NOTIFICATION, AudioManager.ADJUST_MUTE, 0)
+                  am.adjustStreamVolume(AudioManager.STREAM_SYSTEM, AudioManager.ADJUST_MUTE, 0)
+                } catch (_: Throwable) {}
+              }
+              private fun unmuteBeep() {
+                if (!beepMuted) return
+                beepMuted = false
+                try {
+                  val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+                  am.adjustStreamVolume(AudioManager.STREAM_NOTIFICATION, AudioManager.ADJUST_UNMUTE, 0)
+                  am.adjustStreamVolume(AudioManager.STREAM_SYSTEM, AudioManager.ADJUST_UNMUTE, 0)
+                } catch (_: Throwable) {}
+              }
+              '''
+          rep('private fun startListening() {', helpers+'private fun startListening() {')
+          a,b=span('startListening')
+          bloque=s[a:b]
+          bloque2,n=re.subn(r'[^\n]*awaitingCommandUntil\) \{ startSilentWake\(\); return \}[^\n]*',
+              '        if (System.currentTimeMillis() > awaitingCommandUntil && voskModel != null && !voskUnavailable) { startSilentWake(); return }\n'
+              '        if (voskModel == null && !voskUnavailable) prepareWakeModel()\n'
+              '        if (!SpeechRecognizer.isRecognitionAvailable(this)) { if (voskModel != null && !voskUnavailable) startSilentWake(); return }',
+              bloque, count=1)
+          assert n==1, 'linea silenciosa startListening'
+          s=s[:a]+bloque2+s[b:]
+          rep('rec.startListening(intent)', 'muteBeep()\n        rec.startListening(intent)')
+          rep('override fun onReadyForSpeech(params: Bundle?) {', 'override fun onReadyForSpeech(params: Bundle?) {\n        unmuteBeep()')
+          rep('override fun onError(error: Int) {', 'override fun onError(error: Int) {\n        unmuteBeep()')
+          rep('override fun onResults(results: Bundle?) {', 'override fun onResults(results: Bundle?) {\n        unmuteBeep()')
+          rep('VoiceListenPrefs.setStatus(this@VoiceListenService, "Escuchando… di «Capuchino»")',
+              'if (!wakePreparing) VoiceListenPrefs.setStatus(this@VoiceListenService, "Listo. Di: Capuchino, pon música.")')
+          gram='            val rec = org.vosk.Recognizer(model, 16000f, "[\\"capuchino\\", \\"capuchino pon música\\", \\"capuchino pon una canción\\", \\"capuchino reproduce\\", \\"capuchino pausa\\", \\"capuchino para\\", \\"capuchino siguiente\\", \\"capuchino anterior\\", \\"capuchino sube el volumen\\", \\"capuchino baja el volumen\\", \\"capuchino qué hora es\\", \\"capuchina\\", \\"capuccino\\", \\"cappuccino\\", \\"[unk]\\"]")'
+          s2,n=re.subn(r'[^\n]*org\.vosk\.Recognizer\(model[^\n]*', lambda m: gram, s, count=1)
+          assert n==1, 'gramatica'
+          s=s2
+          replace_fun('disableVosk', '''private fun disableVosk(e: Throwable) {
+                voskUnavailable = true
+                wakeListening = false
+                wakePreparing = false
+                try { voskSpeechService?.stop() } catch (_: Throwable) {}
+                voskSpeechService = null
+                VoiceListenPrefs.setStatus(this, "Listo. Di: Capuchino, pon música.", lastError = "La voz sin internet no cargó en este teléfono (" + e.javaClass.simpleName + ")")
+                handler.post { if (!destroyed) scheduleListen(600L) }
+              }''')
+          replace_fun('checkWake', '''private fun checkWake(json: String?, finalResult: Boolean) {
+                if (json.isNullOrBlank()) return
+                val m = Regex("\\"(text|partial)\\"\\\\s*:\\\\s*\\"([^\\"]*)\\"").find(json) ?: return
+                val texto = m.groupValues[2].lowercase(Locale("es"))
+                val clave = listOf("capuchino", "capuchina", "capuccino", "cappuccino").firstOrNull { texto.contains(it) } ?: return
+                val resto = texto.substringAfter(clave).trim()
+                  .replace("á", "a").replace("é", "e").replace("í", "i").replace("ó", "o").replace("ú", "u")
+                  .replace(Regex("[^a-z0-9 ]"), " ").replace(Regex("\\\\s+"), " ").trim()
+                if (System.currentTimeMillis() - lastWakeAt < 3000) return
+                if (resto.isBlank()) { onWakeDetected(); return }
+                if (!finalResult) return
+                lastWakeAt = System.currentTimeMillis()
+                awaitingCommandUntil = 0L
+                stopSilentWake()
+                VoiceListenPrefs.setStatus(this, "Te escuché: " + resto)
+                handler.post { pauseMusicForCommand(); handleCommand(resto) }
+              }''')
+          replace_fun('prepareWakeModel', '''private fun prepareWakeModel() {
+                if (wakePreparing || voskModel != null || voskUnavailable) return
+                val ahora = System.currentTimeMillis()
+                if (ahora - lastPrepareTry < 60000) return
+                lastPrepareTry = ahora
+                wakePreparing = true
+                VoiceListenPrefs.setStatus(this, "Bajando el archivo de voz de Capuchino: 0%. Espera un poco; mientras tanto di: Capuchino, pon música.")
+                Thread {
+                  try {
+                    val dir = File(filesDir, "vosk-model-small-es-0.42")
+                    fun listo() = File(dir, "am/final.mdl").length() > 1000000 && File(dir, "graph/words.txt").exists()
+                    if (!listo()) {
+                      dir.deleteRecursively()
+                      dir.mkdirs()
+                      val conn = java.net.URL("https://alphacephei.com/vosk/models/vosk-model-small-es-0.42.zip").openConnection() as java.net.HttpURLConnection
+                      conn.connectTimeout = 20000
+                      conn.readTimeout = 60000
+                      conn.instanceFollowRedirects = true
+                      conn.setRequestProperty("User-Agent", "DJ Capuchino Music")
+                      val total = conn.contentLengthLong
+                      var bajado = 0L
+                      var ultimo = -1
+                      ZipInputStream(conn.inputStream).use { zip ->
+                        var entrada = zip.nextEntry
+                        while (entrada != null) {
+                          val nombre = entrada.name.removePrefix("vosk-model-small-es-0.42/")
+                          if (nombre.isNotBlank() && !nombre.contains("..")) {
+                            val destino = File(dir, nombre)
+                            if (entrada.isDirectory) destino.mkdirs() else {
+                              destino.parentFile?.mkdirs()
+                              FileOutputStream(destino).use { salida ->
+                                val buf = ByteArray(65536)
+                                while (true) {
+                                  val leidos = zip.read(buf)
+                                  if (leidos <= 0) break
+                                  salida.write(buf, 0, leidos)
+                                  bajado += leidos
+                                  if (total > 0) {
+                                    val pct = (bajado * 100 / total).toInt().coerceIn(0, 99)
+                                    if (pct != ultimo) {
+                                      ultimo = pct
+                                      VoiceListenPrefs.setStatus(this@VoiceListenService, "Bajando el archivo de voz de Capuchino: " + pct + "%. Espera un poco; mientras tanto di: Capuchino, pon música.")
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                          zip.closeEntry()
+                          entrada = zip.nextEntry
+                        }
+                      }
+                      conn.disconnect()
+                    }
+                    if (!listo()) throw IllegalStateException("archivo de voz incompleto")
+                    val modelo = org.vosk.Model(dir.absolutePath)
+                    handler.post {
+                      wakePreparing = false
+                      if (destroyed) return@post
+                      voskModel = modelo
+                      VoiceListenPrefs.setStatus(this, "Listo. Di: Capuchino, pon música.")
+                      try { recognizer?.cancel() } catch (_: Throwable) {}
+                      listening = false
+                      if (System.currentTimeMillis() > awaitingCommandUntil) startSilentWake() else scheduleListen(300L)
+                    }
+                  } catch (e: Throwable) {
+                    handler.post {
+                      wakePreparing = false
+                      if (destroyed) return@post
+                      if (e is Error) disableVosk(e) else {
+                        VoiceListenPrefs.setStatus(this, "No se pudo bajar el archivo de voz. Revisa tu internet. Mientras tanto di: Capuchino, pon música.", lastError = e.javaClass.simpleName)
+                        scheduleListen(1000L)
+                      }
+                    }
+                  }
+                }.start()
+              }''')
+          if 'handler.postDelayed({ if (!destroyed) startSilentWake() }, 30000)' in s:
+              rep('handler.postDelayed({ if (!destroyed) startSilentWake() }, 30000)', 'voskUnavailable = true; scheduleListen(600L)')
+          gen='''    val consultaGenerica = query.trim().lowercase(Locale("es"))
+                .replace("á", "a").replace("é", "e").replace("í", "i").replace("ó", "o").replace("ú", "u") in
+                setOf("", "musica", "una cancion", "cancion", "una", "algo", "musica por favor", "una cancion por favor")
+              if (consultaGenerica) {
+                val nombreGen = VoiceListenPrefs.userName(this)
+                if (player?.currentMediaItem != null) {
+                  resumeMusicAfterSpeech = true
+                  speak(if (nombreGen.isBlank()) "Claro, pongo tu canción." else "Claro, " + nombreGen + ", pongo tu canción.")
+                } else {
+                  speak(if (nombreGen.isBlank()) "Claro, ¿qué canción o artista quieres que ponga?" else "Claro, " + nombreGen + ", ¿qué canción o artista quieres que ponga?")
+                }
+                return
+              }
+              '''
+          rep('private fun playQuery(query: String) {', 'private fun playQuery(query: String) {\n'+gen)
+          rep('speak("Claro, ¿qué canción o artista quieres que ponga?")',
+              'val nombreUsuario = VoiceListenPrefs.userName(this)\n        speak(if (nombreUsuario.isBlank()) "Claro, ¿qué canción o artista quieres que ponga?" else "Claro, " + nombreUsuario + ", ¿qué canción o artista quieres que ponga?")')
+          s2,n=re.subn(r'speak\("Pongo " \+ ([^)]+)\)',
+              r'val nombreCancion = VoiceListenPrefs.userName(this@VoiceListenService); speak(if (nombreCancion.isBlank()) "Pongo " + \1 else "Claro, " + nombreCancion + ", pongo " + \1)', s, count=1)
+          assert n==1, 'respuesta pongo'
+          s=s2
+          for malo in ['setLastError','pauseMusicForVoice','wakeCooldown','private private']:
+              assert malo not in s, malo
+          for f in ['scheduleListen','startSilentWake','initRecognizer','startListening','prepareWakeModel','checkWake','disableVosk','playQuery']:
+              assert s.count('fun '+f+'(')==1, f+' x'+str(s.count('fun '+f+'('))
+          assert 'capuchino pon música' in s
+          open(p,'w',encoding='utf-8').write(s)
+          print('parche aplicado')
+          PY
+      - name: Guardar cambios
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "1.4.13.10: Capuchino escucha con respaldo silencioso y nombre del usuario" || echo "sin cambios"
+          git push
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Compilar
+        run: |
+          mkdir -p ~/.android
+          keytool -genkeypair -v -keystore ~/.android/debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          chmod +x gradlew
+          ./gradlew :app:assembleUniversalGmsRelease --stacktrace
+      - name: Publicar la .10 como Latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK=$(find app/build/outputs/apk -name '*.apk' | head -1)
+          echo "APK: $APK"
+          cp "$APK" DJ-Capuchino-Music-1.4.13.10.apk
+          ls -l DJ-Capuchino-Music-1.4.13.10.apk
+          sha256sum DJ-Capuchino-Music-1.4.13.10.apk
+          unzip -l DJ-Capuchino-Music-1.4.13.10.apk | grep -E 'libvosk|libjnidispatch' || true
+          grep -E 'versionCode|versionName' app/build.gradle.kts
+          if gh release view v1.4.13.10 >/dev/null 2>&1; then
+            gh release upload v1.4.13.10 DJ-Capuchino-Music-1.4.13.10.apk --clobber
+            gh release edit v1.4.13.10 --title "DJ Capuchino Music 1.4.13.10" --latest --prerelease=false
+          else
+            gh release create v1.4.13.10 DJ-Capuchino-Music-1.4.13.10.apk --title "DJ Capuchino Music 1.4.13.10" --latest --notes "Capuchino ya escucha: respaldo silencioso si la voz sin internet no carga, aviso mientras baja el archivo de voz, órdenes en la misma frase y respuesta con tu nombre."
+          fi
