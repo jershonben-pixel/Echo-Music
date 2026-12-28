@@ -1,0 +1,23 @@
+name: Inspect 1311
+on:
+  push:
+    paths: ['.github/workflows/inspect-1311.yml']
+  workflow_dispatch:
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Mostrar codigo relevante
+        run: |
+          echo '===HOME 1500-1800==='
+          sed -n '1500,1800p' app/src/main/kotlin/com/music/echo/ui/screens/HomeScreen.kt
+          echo '===VOICE GREP==='
+          grep -n 'KEY_\|isEnabled\|isHourlyEnabled\|prepareWakeModel\|vosk-model\|setEnabled' app/src/main/kotlin/com/music/echo/voice/VoiceListenService.kt
+          sed -n '760,930p' app/src/main/kotlin/com/music/echo/voice/VoiceListenService.kt
+          echo '===HOURLY START==='
+          grep -rn 'HourlyAnnouncer' app/src/main/kotlin --include='*.kt'
+          echo '===MANIFEST PERMISOS==='
+          grep -n 'uses-permission' app/src/main/AndroidManifest.xml
+          echo '===VERSION==='
+          grep -n 'versionCode\|versionName' app/build.gradle.kts | head
