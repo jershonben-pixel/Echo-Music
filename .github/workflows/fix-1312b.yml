@@ -78,7 +78,7 @@ jobs:
               rep('HourlyAnnouncer.scheduleIfEnabled(context)\n  if (intent?.action == Intent.ACTION_BOOT_COMPLETED || intent?.action == Intent.ACTION_MY_PACKAGE_REPLACED) return',
                   'if (intent?.action == Intent.ACTION_MY_PACKAGE_REPLACED) runCatching { VoiceListenPrefs.ensureForcedOn1312(context) }\n  HourlyAnnouncer.scheduleIfEnabled(context)\n  if (intent?.action == Intent.ACTION_BOOT_COMPLETED || intent?.action == Intent.ACTION_MY_PACKAGE_REPLACED || intent?.action == Intent.ACTION_TIME_CHANGED || intent?.action == Intent.ACTION_TIMEZONE_CHANGED) return','receiver-actions')
               rep('val pending = goAsync()','val pending = goAsync()\n  val wl = runCatching { (context.getSystemService(Context.POWER_SERVICE) as PowerManager).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "capuchino:hourly").apply { acquire(90000) } }.getOrNull()','wakelock')
-              rep('HourlyAnnouncer.announce(context) { pending.finish() }','HourlyAnnouncer.announce(context) { runCatching { if (wl?.isHeld == true) wl.release() }; pending.finish() }','wakelock-release')
+              rep('pending.finish()','runCatching { if (wl?.isHeld == true) wl.release() }; pending.finish()','wakelock-release')
               return s
           edit(H, hourly)
           print('patch ok')
