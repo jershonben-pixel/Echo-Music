@@ -1,0 +1,87 @@
+name: fix-1312c
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Parche QR directo al APK
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          g=pathlib.Path('app/build.gradle.kts'); s=g.read_text()
+          assert 'versionCode = 211' in s and '1.4.13.12' in s, 'esperando commit .12 de fix-1312b'
+          if 'zxing' not in s:
+              s=s.replace('dependencies {','dependencies {\n    implementation("com.google.zxing:core:3.5.3")',1)
+              g.write_text(s)
+          h=pathlib.Path('app/src/main/kotlin/com/music/echo/ui/screens/HomeScreen.kt'); s=h.read_text()
+          if 'QRCodeWriter' not in s:
+              for imp in ['import android.graphics.Bitmap','import androidx.compose.ui.graphics.asImageBitmap','import com.google.zxing.BarcodeFormat','import com.google.zxing.qrcode.QRCodeWriter']:
+                  if imp not in s:
+                      s=s.replace('import android.content.Intent','import android.content.Intent\n'+imp,1)
+              qr='''val qrBitmap = remember { runCatching { val v = context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "1.4.13.12"; val url = "https://github.com/Jershonben-pixel/Echo-Music/releases/download/v$v/DJ-Capuchino-Music-$v.apk"; val m = QRCodeWriter().encode(url, BarcodeFormat.QR_CODE, 512, 512); Bitmap.createBitmap(512, 512, Bitmap.Config.ARGB_8888).apply { for (x in 0 until 512) for (y in 0 until 512) setPixel(x, y, if (m[x, y]) android.graphics.Color.BLACK else android.graphics.Color.WHITE) } }.getOrNull() }
+              if (qrBitmap != null) Image(bitmap = qrBitmap.asImageBitmap(), contentDescription = "QR para descargar DJ Capuchino Music", modifier = Modifier.size(220.dp).clip(RoundedCornerShape(12.dp))) else Image(painter = painterResource(R.drawable.qr_download), contentDescription = "QR para descargar DJ Capuchino Music", modifier = Modifier.size(220.dp).clip(RoundedCornerShape(12.dp)))'''
+              s2=re.sub(r'Image\(\s*painter = painterResource\(R\.drawable\.qr_download\),\s*contentDescription = "QR[^"]*",\s*modifier = Modifier\.size\(220\.dp\)\.clip\(RoundedCornerShape\(12\.dp\)\),?\s*\)', qr, s, count=1)
+              assert s2!=s, 'qr-block'
+              h.write_text(s2)
+          print('qr patch ok')
+          PY
+          grep -n "zxing\|QRCodeWriter\|releases/download" app/build.gradle.kts app/src/main/kotlin/com/music/echo/ui/screens/HomeScreen.kt
+      - name: Guardar QR en main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/build.gradle.kts app/src/main/kotlin/com/music/echo/ui/screens/HomeScreen.kt
+          git diff --cached --stat
+          git diff --cached --quiet || (git commit -m "1.4.13.12: QR de Inicio descarga directo el APK" && git push)
+      - name: Compilar
+        run: ./gradlew :app:assembleFossRelease --stacktrace
+      - name: Firmar y verificar
+        env:
+          KS_B64: ${{ secrets.CAPUCHINO_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.CAPUCHINO_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.CAPUCHINO_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.CAPUCHINO_KEY_PASSWORD }}
+        run: |
+          set -e
+          echo "$KS_B64" | base64 -d > /tmp/capuchino.jks
+          APK=$(find app/build/outputs -name "*.apk" | head -1); echo "unsigned=$APK"
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/zipalign" -f -p 4 "$APK" /tmp/aligned.apk
+          "$BT/apksigner" sign --ks /tmp/capuchino.jks --ks-pass "pass:$KS_PASS" --ks-key-alias "$KEY_ALIAS" --key-pass "pass:$KEY_PASS" --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false --out /tmp/DJ-Capuchino-Music-1.4.13.12.apk /tmp/aligned.apk
+          "$BT/apksigner" verify --verbose --print-certs /tmp/DJ-Capuchino-Music-1.4.13.12.apk | tee /tmp/verify.txt
+          grep -qi "Verified using v2 scheme.*true" /tmp/verify.txt
+          grep -qi "Verified using v3 scheme.*true" /tmp/verify.txt
+          DIGEST=$(grep -i "Signer #1 certificate SHA-256 digest" /tmp/verify.txt | awk '{print $NF}')
+          case "$DIGEST" in ca5c6d2e*e61ff4) echo "certificado identico";; *) echo "CERTIFICADO DISTINTO $DIGEST"; exit 1;; esac
+          "$BT/aapt" dump badging /tmp/DJ-Capuchino-Music-1.4.13.12.apk | head -3 | tee /tmp/badging.txt
+          grep -q "versionCode='211'" /tmp/badging.txt
+          grep -q "versionName='1.4.13.12'" /tmp/badging.txt
+          SIZE=$(stat -c%s /tmp/DJ-Capuchino-Music-1.4.13.12.apk)
+          SHA=$(sha256sum /tmp/DJ-Capuchino-Music-1.4.13.12.apk | awk '{print $1}')
+          echo "size=$SIZE sha256=$SHA digest=$DIGEST"
+          echo "SIZE=$SIZE" >> $GITHUB_ENV; echo "SHA=$SHA" >> $GITHUB_ENV; echo "DIGEST=$DIGEST" >> $GITHUB_ENV
+          { echo "### 1.4.13.12 (211) pre-release de prueba + QR directo"; echo "- Tamano: $SIZE bytes"; echo "- SHA-256: $SHA"; echo "- Certificado SHA-256: $DIGEST (v2+v3)"; } >> $GITHUB_STEP_SUMMARY
+      - name: Pre-release de prueba (no Latest)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          NOTES="Pre-release de prueba 1.4.13.12 (versionCode 211). Hora en punto: alarma tipo reloj, reprograma al abrir/encender Hora, tras actualizar y reiniciar; dice la hora aunque falle clima/ubicacion. QR de Inicio: descarga directo el APK de la version actual. Tamano: $SIZE bytes. SHA-256: $SHA. Certificado: $DIGEST (v2+v3, mismo que .11). No es Latest; Jershon decide si se publica para todos."
+          if gh release view v1.4.13.12 >/dev/null 2>&1; then
+            gh release upload v1.4.13.12 /tmp/DJ-Capuchino-Music-1.4.13.12.apk --clobber
+            gh release edit v1.4.13.12 --prerelease --latest=false --notes "$NOTES"
+          else
+            gh release create v1.4.13.12 /tmp/DJ-Capuchino-Music-1.4.13.12.apk --title "DJ Capuchino Music 1.4.13.12 (prueba)" --notes "$NOTES" --prerelease --latest=false
+          fi
+          gh release view v1.4.13.12
