@@ -85,7 +85,7 @@ jobs:
               }
           }
 
-  '''
+          '''
           s=rep(s,'    private fun startSilentWake() {',disable+'    private fun startSilentWake() {','disableVosk')
           old='''        } catch (e: Exception) {
               wakeListening = false
