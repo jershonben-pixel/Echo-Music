@@ -83,7 +83,18 @@ object HourlyAnnouncer {
         val am = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         var focus: AudioFocusRequest? = null
         var tts: TextToSpeech? = null
-        fun finish() { if (finished.compareAndSet(false, true)) { VoiceListenPrefs.wakeCommandActive = false; runCatching { focus?.let { am.abandonAudioFocusRequest(it) } }; runCatching { tts?.shutdown() }; done() } }
+        val volMusicaAntes1311 = runCatching { am.getStreamVolume(AudioManager.STREAM_MUSIC) }.getOrDefault(0)
+        fun finish() { if (finished.compareAndSet(false, true)) { VoiceListenPrefs.wakeCommandActive = false
+                // volMusicaAntes1311: al terminar la hora, el volumen vuelve exacto aunque falle la voz o llegue una notificacion
+      for (espera in longArrayOf(700L, 2000L, 4000L)) {
+          android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+              runCatching {
+                  if (volMusicaAntes1311 > 0 && am.getStreamVolume(AudioManager.STREAM_MUSIC) < volMusicaAntes1311) {
+                      am.setStreamVolume(AudioManager.STREAM_MUSIC, volMusicaAntes1311, 0)
+                  }
+              }
+          }, espera)
+      }; runCatching { focus?.let { am.abandonAudioFocusRequest(it) } }; runCatching { tts?.shutdown() }; done() } }
         VoiceListenPrefs.wakeCommandActive = true
         focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK).setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()).build()
         runCatching { am.requestAudioFocus(focus!!) }

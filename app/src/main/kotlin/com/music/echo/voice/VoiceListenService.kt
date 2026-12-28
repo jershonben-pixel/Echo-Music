@@ -539,16 +539,27 @@ class VoiceListenService : Service() {
   private fun duckVolume() {
     val player = runCatching { musicService?.player }.getOrNull() ?: return
     if (savedVolume == null) {
-      savedVolume = player.volume
+      savedVolume = player.volume.coerceAtLeast(0.5f) // restaurarVolumenSeguro1311: no guardar un volumen ya bajado
       runCatching { player.volume = (player.volume * 0.16f).coerceIn(0.02f, 1f) }
     }
   }
 
   private fun restoreVolume() {
+    // restaurarVolumenSeguro1311: vuelve exacto, y se reaplica por si una notificacion lo pisa
     val saved = savedVolume ?: return
     savedVolume = null
     runCatching { musicService?.player?.volume = saved }
-  }
+    for (espera in longArrayOf(700L, 1800L, 3500L)) {
+        handler.postDelayed({
+            if (!speaking && savedVolume == null) {
+                runCatching {
+                    val pl = musicService?.player
+                    if (pl != null && pl.volume < saved) pl.volume = saved
+                }
+            }
+        }, espera)
+    }
+}
 
   private fun initRecognizer() {
     if (!SpeechRecognizer.isRecognitionAvailable(this)) {
@@ -682,6 +693,7 @@ class VoiceListenService : Service() {
             if (System.currentTimeMillis() <= awaitingCommandUntil) streams.add(AudioManager.STREAM_MUSIC)
             for (st in streams) { savedBeepVolumes[st] = am.getStreamVolume(st); try { am.setStreamVolume(st, 0, 0) } catch (_: Exception) {} }
             beepMuted = true
+            handler.postDelayed({ unmuteBeep() }, 4000L) // restaurarVolumenSeguro1311: nunca quedarse en silencio
         }
     } catch (_: Exception) {}
 }
