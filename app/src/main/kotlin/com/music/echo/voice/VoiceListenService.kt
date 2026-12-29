@@ -464,7 +464,7 @@ class VoiceListenService : Service() {
       abandonSpeechAudioFocus()
       restoreVolume()
       resumeMusicAfterCommand()
-      scheduleListen(500L)
+      scheduleListen(150L)
     }
   }
 
@@ -655,13 +655,13 @@ class VoiceListenService : Service() {
             }
             SpeechRecognizer.ERROR_RECOGNIZER_BUSY, SpeechRecognizer.ERROR_CLIENT -> {
               if (consecutiveErrors >= 3) recreateRecognizer()
-              scheduleListen(1400L)
+              scheduleListen(600L)
             }
             SpeechRecognizer.ERROR_NO_MATCH,
-            SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> scheduleListen(450L)
+            SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> scheduleListen(200L)
             SpeechRecognizer.ERROR_NETWORK,
             SpeechRecognizer.ERROR_NETWORK_TIMEOUT,
-            SpeechRecognizer.ERROR_SERVER -> scheduleListen(2500L)
+            SpeechRecognizer.ERROR_SERVER -> scheduleListen(1200L)
             else -> scheduleListen(1200L)
           }
         }
@@ -683,7 +683,7 @@ class VoiceListenService : Service() {
             )
             handleHeard(heard)
           }
-          if (!destroyed && !speaking) scheduleListen(400L)
+          if (!destroyed && !speaking) scheduleListen(150L)
         }
         override fun onPartialResults(partialResults: Bundle?) {
           if (destroyed || speaking) return
@@ -748,7 +748,7 @@ if (destroyed || listening || speaking) return
     prepareWakeModel()
     if (System.currentTimeMillis() > awaitingCommandUntil) {
         if (silentWaitSince == 0L) silentWaitSince = System.currentTimeMillis()
-        if (System.currentTimeMillis() - silentWaitSince < 45000L) { scheduleListen(1500L); return }
+        if (System.currentTimeMillis() - silentWaitSince < 8000L) { scheduleListen(700L); return }
     }
 } else { silentWaitSince = 0L }
         if (!SpeechRecognizer.isRecognitionAvailable(this)) { if (voskModel != null && !voskUnavailable) startSilentWake(); return }
@@ -763,7 +763,7 @@ if (destroyed || listening || speaking) return
       putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
       putExtra(RecognizerIntent.EXTRA_LANGUAGE, recognizerLang)
       putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, recognizerLang)
-      putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5); putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 30000L); putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 10000L); putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 10000L)
+      putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5); putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1200L); putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 800L)
       putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
       // NO forzar sin conexión: en muchos teléfonos el modelo offline de
       // es-MX no está descargado y el reconocedor falla en silencio.
@@ -838,7 +838,15 @@ if (destroyed || listening || speaking) return
         .replace("á", "a").replace("é", "e").replace("í", "i").replace("ó", "o").replace("ú", "u")
         .replace(Regex("[^a-z0-9 ]"), " ").replace(Regex("\\s+"), " ").trim()
       if (resto.isBlank()) { onWakeDetected(); return }
-      if (!finalResult) return
+      // Latencia: si el parcial ya trae un comando conocido completo
+      // («que hora es», «pausa»...), obedecer de inmediato sin esperar
+      // al resultado final de Vosk, que tarda por el silencio de cierre.
+      val comandoConocido = resto in setOf(
+        "pon musica", "pon una cancion", "reproduce", "pausa", "para",
+        "siguiente", "anterior", "sube el volumen", "baja el volumen",
+        "que hora es",
+      )
+      if (!finalResult && !comandoConocido) return
       // El parcial pudo disparar onWakeDetected hace <3 s; el comando
       // final («que hora es») no debe perderse por esa guarda.
       if (System.currentTimeMillis() - lastWakeAt < 800) return
@@ -860,7 +868,7 @@ if (destroyed || listening || speaking) return
             pauseMusicForCommand()
             if (VoiceListenPrefs.voiceStyle(this) == VoiceListenPrefs.VOICE_PERRUNO) bark()
             VoiceListenPrefs.setStatus(this, "Te escucho…")
-            scheduleListen(250)
+            scheduleListen(50)
         }
     }
     private fun stopSilentWake() {
