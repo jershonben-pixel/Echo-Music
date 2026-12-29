@@ -799,9 +799,11 @@ if (destroyed || listening || speaking) return
       val resto = texto.substringAfter(clave).trim()
         .replace("á", "a").replace("é", "e").replace("í", "i").replace("ó", "o").replace("ú", "u")
         .replace(Regex("[^a-z0-9 ]"), " ").replace(Regex("\\s+"), " ").trim()
-      if (System.currentTimeMillis() - lastWakeAt < 3000) return
       if (resto.isBlank()) { onWakeDetected(); return }
       if (!finalResult) return
+      // El parcial pudo disparar onWakeDetected hace <3 s; el comando
+      // final («que hora es») no debe perderse por esa guarda.
+      if (System.currentTimeMillis() - lastWakeAt < 800) return
       lastWakeAt = System.currentTimeMillis()
       awaitingCommandUntil = 0L
       stopSilentWake()
@@ -963,6 +965,8 @@ if (destroyed || listening || speaking) return
     }
     if (System.currentTimeMillis() < awaitingCommandUntil) {
       awaitingCommandUntil = 0L
+      // Ya dijo «Capuchino» y este es el pedido que seguía: autorizado.
+      VoiceListenPrefs.wakeCommandActive = true
       handleCommand(text)
     }
     // Sin frase de activación se ignora: puede ser la letra de la canción o una plática.
@@ -992,7 +996,10 @@ if (destroyed || listening || speaking) return
       commandPauseActive = false
     }
     when {
-      text.contains("que hora es") || text == "la hora" -> speakTime()
+      text.contains("que hora es") || text.contains("que horas son") ||
+        text == "la hora" || text == "hora" || text.contains("dime la hora") ||
+        text.contains("la hora por favor") || text.contains("hora por favor") ||
+        text.contains("dime que hora") -> speakTime()
       text.contains("que dia es") || text.contains("que fecha es") || text.contains("dia de hoy") -> speakDate()
       text.contains("temporizador") && (text.contains("cancela") || text.contains("quita") || text.contains("deten")) -> cancelTimer()
       text.contains("cuanto falta") -> speakTimerRemaining()
