@@ -136,7 +136,7 @@ jobs:
           patch('app/src/main/kotlin/com/music/echo/voice/HourlyAnnouncer.kt',[
               (r'override fun onDone\(id: String\?\) \{ Handler\(Looper\.getMainLooper\(\)\)\.post \{ finish\(\) \} \}', 'override fun onDone(id: String?) { Handler(Looper.getMainLooper()).post { if (!BluetoothSpeech.handleDone(id)) finish() } }'),
               (r'override fun onError\(id: String\?\) \{ Handler\(Looper\.getMainLooper\(\)\)\.post \{ finish\(\) \} \}', 'override fun onError(id: String?) { Handler(Looper.getMainLooper()).post { if (!BluetoothSpeech.handleError(id)) finish() } }'),
-              (r'engine\.speak\((.+), TextToSpeech\.QUEUE_FLUSH, null, "capuchino-hora-1311"\)', 'BluetoothSpeech.speak(context, engine, \\1, "capuchino-hora-1311") { finish() }'),
+              (r'engine\.speak\((.+), TextToSpeech\.QUEUE_FLUSH, .+\)', 'BluetoothSpeech.speak(context, engine, \\1, "capuchino-hora-1315") { finish() }'),
           ])
           gp=pathlib.Path('gradle.properties'); s=gp.read_text()
           s=re.sub(r'appVersionName=.*','appVersionName='+V,s); s=re.sub(r'appVersionCode=.*','appVersionCode=214',s); gp.write_text(s)
