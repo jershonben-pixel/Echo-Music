@@ -39,8 +39,8 @@ android {
     applicationId = "com.jershonzablov.djcapuchino"
     minSdk = 26
     targetSdk = 36
-        versionCode = 214
-        versionName = "1.4.13.15"
+        versionCode = 215
+        versionName = "1.4.13.16"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     vectorDrawables.useSupportLibrary = true
@@ -145,6 +145,12 @@ android {
       storePassword = System.getenv("STORE_PASSWORD")
       keyAlias = System.getenv("KEY_ALIAS")
       keyPassword = System.getenv("KEY_PASSWORD")
+      // Firma oficial de publicacion fijada (ver docs/FIRMA.md): solo v2,
+      // igual que 1.4.13.13/.14, para que actualice encima sin incompatibilidad.
+      enableV1Signing = false
+      enableV2Signing = true
+      enableV3Signing = false
+      enableV4Signing = false
     }
     getByName("debug") {
       keyAlias = "androiddebugkey"
@@ -160,14 +166,20 @@ android {
       isShrinkResources = true
       isCrunchPngs = false
       isDebuggable = false
-      signingConfig =
-        if (
-          rootProject.file("keystore.jks").exists() || file("keystore/release.keystore").exists()
-        ) {
-          signingConfigs.getByName("release")
-        } else {
-          signingConfigs.getByName("debug")
-        }
+      // Nunca firmar release con la llave debug: eso rompe la actualizacion
+      // encima (firma distinta = "no compatible"). Sin keystore oficial, el
+      // build release debe fallar, no salir firmado con otra llave.
+      signingConfig = signingConfigs.getByName("release")
+      if (
+        gradle.startParameter.taskNames.any { it.contains("Release") } &&
+          !rootProject.file("keystore.jks").exists() &&
+          !file("keystore/release.keystore").exists()
+      ) {
+        throw GradleException(
+          "Falta el keystore oficial de firma (keystore.jks). " +
+            "No se compila release con otra firma. Ver docs/FIRMA.md"
+        )
+      }
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
       buildConfigField("String", "ARCHITECTURE", "\"release\"")
     }
