@@ -158,7 +158,7 @@ private fun buildPhrase(context: Context): String? {
   override fun onDone(id: String?) { Handler(Looper.getMainLooper()).post { finish() } }
   @Deprecated("deprecated") override fun onError(id: String?) { Handler(Looper.getMainLooper()).post { finish() } }
   })
-  engine.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()); engine.speak(if (VoiceListenPrefs.voiceStyle(context) == VoiceListenPrefs.VOICE_PERRUNO) "¡Guau! $phrase" else phrase, TextToSpeech.QUEUE_FLUSH, null, "capuchino-hourly")
+  engine.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()); BluetoothSpeech.speak(context, engine, if (VoiceListenPrefs.voiceStyle(context) == VoiceListenPrefs.VOICE_PERRUNO) "¡Guau! $phrase" else phrase, "capuchino-hora-1315") { finish() }
   }
   }
 }

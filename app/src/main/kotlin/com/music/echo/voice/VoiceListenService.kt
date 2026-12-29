@@ -541,7 +541,7 @@ class VoiceListenService : Service() {
     listening = false
     duckVolume()
     val id = "dj_voice_${++utteranceSeq}"
-    val result = tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, id)
+    val result = BluetoothSpeech.speak(this, tts, text, id) { onSpeechDone() }
     if (result == TextToSpeech.ERROR) onSpeechDone()
     // Red de seguridad por si el TTS no avisa que terminó.
     handler.postDelayed({
