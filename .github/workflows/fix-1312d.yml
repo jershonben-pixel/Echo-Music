@@ -52,7 +52,7 @@ jobs:
           "$BT/apksigner" verify --verbose --print-certs /tmp/DJ-Capuchino-Music-1.4.13.12.apk | tee /tmp/verify.txt
           grep -qi "Verified using v2 scheme.*true" /tmp/verify.txt
           grep -qi "Verified using v3 scheme.*true" /tmp/verify.txt
-          DIGEST=$(grep -i "Signer #1 certificate SHA-256 digest" /tmp/verify.txt | awk '{print $NF}')
+          DIGEST=$(grep -i -m1 "certificate SHA-256 digest" /tmp/verify.txt | awk '{print $NF}')
           case "$DIGEST" in ca5c6d2e*e61ff4) echo "certificado identico";; *) echo "CERTIFICADO DISTINTO $DIGEST"; exit 1;; esac
           "$BT/aapt" dump badging /tmp/DJ-Capuchino-Music-1.4.13.12.apk | head -3 | tee /tmp/badging.txt
           grep -q "versionCode='211'" /tmp/badging.txt
