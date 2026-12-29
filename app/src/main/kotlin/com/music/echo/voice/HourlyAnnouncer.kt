@@ -51,18 +51,40 @@ object HourlyAnnouncer {
   runCatching { Toast.makeText(context, "Capuchino: activa Alarmas y recordatorios para decir la hora en punto.", Toast.LENGTH_LONG).show(); val i = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + context.packageName)); i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); context.startActivity(i) }
  }
 fun cancel(context: Context) { runCatching { (context.getSystemService(Context.ALARM_SERVICE) as AlarmManager).cancel(pending(context)) } }
+  /** Frase del anuncio: «Son las [hora]» + clima; sin clima, solo la hora. */
+  fun phrase(context: Context): String =
+    runCatching { buildPhrase(context) }.getOrNull() ?: timeOnlyPhrase()
+  /**
+   * Reclama la hora actual una sola vez: la alarma y la revision del
+   * servicio de escucha pueden llegar a la vez y no debe decirla doble.
+   */
+  @Synchronized
+  fun claimHour(context: Context): Boolean {
+    val cal = Calendar.getInstance()
+    val key = "%04d%02d%02d%02d".format(cal.get(Calendar.YEAR), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.DAY_OF_MONTH), cal.get(Calendar.HOUR_OF_DAY))
+    val prefs = context.getSharedPreferences("dj_capuchino", Context.MODE_PRIVATE)
+    if (prefs.getString("last_hour_announced", null) == key) return false
+    prefs.edit().putString("last_hour_announced", key).apply()
+    return true
+  }
+  fun inCall(context: Context): Boolean = runCatching {
+    val am = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+    am.mode == AudioManager.MODE_IN_CALL || am.mode == AudioManager.MODE_IN_COMMUNICATION
+  }.getOrDefault(false)
   fun announce(context: Context, done: () -> Unit) {
+  if (!claimHour(context) || inCall(context)) { done(); return }
   Thread {
-  val phrase = runCatching { buildPhrase(context) }.getOrNull() ?: timeOnlyPhrase()
+  val phrase = phrase(context)
   Handler(Looper.getMainLooper()).post { speak(context, phrase, done) }
   }.start()
   }
    private fun timeOnlyPhrase(): String {
   val cal = Calendar.getInstance()
   var h = cal.get(Calendar.HOUR_OF_DAY)
-  val ampm = if (h < 12) "de la manana" else if (h < 19) "de la tarde" else "de la noche"
+  val ampm = when (h) { in 0..5 -> "de la madrugada"; in 6..11 -> "de la mañana"; in 12..18 -> "de la tarde"; else -> "de la noche" }
   if (h == 0) h = 12 else if (h > 12) h -= 12
-  return "Capuchino te informa que: son las $h en punto $ampm."
+  val verb = if (h == 1) "es la 1" else "son las $h"
+  return "Capuchino te informa que: $verb en punto $ampm."
  }
 private fun buildPhrase(context: Context): String? {
   val prefs = context.getSharedPreferences("dj_capuchino", Context.MODE_PRIVATE)
@@ -125,14 +147,18 @@ private fun buildPhrase(context: Context): String? {
   if (status != TextToSpeech.SUCCESS) { finish(); return@TextToSpeech }
   val engine = tts ?: return@TextToSpeech
   engine.language = Locale("es", "MX")
-  runCatching { engine.voices?.firstOrNull { it.locale.language == "es" && (it.name.contains("male", true) || it.name.contains("-esd", true)) }?.let { engine.voice = it } }
-  engine.setPitch(0.85f); engine.setSpeechRate(0.95f)
+  // Voz elegida por el usuario (mujer por defecto, hombre o perruno).
+  when (VoiceListenPrefs.voiceStyle(context)) {
+    VoiceListenPrefs.VOICE_HOMBRE -> { engine.setPitch(0.85f); engine.setSpeechRate(0.95f) }
+    VoiceListenPrefs.VOICE_PERRUNO -> { engine.setPitch(1.65f); engine.setSpeechRate(1.12f) }
+    else -> { engine.setPitch(1.2f); engine.setSpeechRate(1.0f) }
+  }
   engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
   override fun onStart(id: String?) {}
   override fun onDone(id: String?) { Handler(Looper.getMainLooper()).post { finish() } }
   @Deprecated("deprecated") override fun onError(id: String?) { Handler(Looper.getMainLooper()).post { finish() } }
   })
-  engine.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()); engine.speak(phrase, TextToSpeech.QUEUE_FLUSH, null, "capuchino-hourly")
+  engine.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()); engine.speak(if (VoiceListenPrefs.voiceStyle(context) == VoiceListenPrefs.VOICE_PERRUNO) "¡Guau! $phrase" else phrase, TextToSpeech.QUEUE_FLUSH, null, "capuchino-hourly")
   }
   }
 }
@@ -142,6 +168,18 @@ class HourlyReceiver : BroadcastReceiver() {
   HourlyAnnouncer.scheduleIfEnabled(context)
   if (intent?.action == Intent.ACTION_BOOT_COMPLETED || intent?.action == Intent.ACTION_MY_PACKAGE_REPLACED || intent?.action == Intent.ACTION_TIME_CHANGED || intent?.action == Intent.ACTION_TIMEZONE_CHANGED) return
   if (!VoiceListenPrefs.isHourlyEnabled(context)) return
+  // Con la escucha prendida anuncia el servicio de voz: pausa la musica,
+  // habla con la voz elegida y reanuda sola. Si no puede arrancar, habla
+  // directo desde aqui como respaldo.
+  if (VoiceListenPrefs.isEnabled(context) && VoiceListenPrefs.hasMicPermission(context)) {
+    val started = runCatching {
+      androidx.core.content.ContextCompat.startForegroundService(
+        context,
+        Intent(context, VoiceListenService::class.java).setAction(VoiceListenService.ACTION_HOURLY),
+      )
+    }.isSuccess
+    if (started) return
+  }
   val pending = goAsync()
   val wl = runCatching { (context.getSystemService(Context.POWER_SERVICE) as PowerManager).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "capuchino:hourly").apply { acquire(90000) } }.getOrNull()
   HourlyAnnouncer.announce(context.applicationContext) { runCatching { runCatching { if (wl?.isHeld == true) wl.release() }; pending.finish() } }

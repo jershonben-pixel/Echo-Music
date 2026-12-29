@@ -268,6 +268,8 @@ class VoiceListenService : Service() {
     }.onFailure { Timber.tag(TAG).e(it, "No se pudo enlazar MusicService") }
     initTts()
     initRecognizer()
+    HourlyAnnouncer.scheduleIfEnabled(this)
+    handler.postDelayed(hourlyWatchdog, 15000L)
     scheduleListen(600L)
   }
 
@@ -284,7 +286,9 @@ class VoiceListenService : Service() {
       return START_NOT_STICKY
     }
     if (recognizer == null) initRecognizer()
-    if (intent?.action == ACTION_GREET) {
+    if (intent?.action == ACTION_HOURLY) {
+      announceHourly()
+    } else if (intent?.action == ACTION_GREET) {
       if (VoiceListenPrefs.voiceStyle(this) == VoiceListenPrefs.VOICE_PERRUNO) bark()
       speakL("¡Hola! Ya te escucho. Di: Capuchino, pon música.", "Hi! I am listening. Say Capuchino and your request.", "Hallo! Ich höre zu. Sag Capuchino und deinen Wunsch.", "Salut ! Je t'écoute. Dis Capuchino et ta demande.", "Ciao! Ti ascolto. Di Capuchino e la tua richiesta.", "Oi! Estou ouvindo. Diga Capuchino e o seu pedido.")
     } else if (!listening && !speaking) {
@@ -375,6 +379,40 @@ class VoiceListenService : Service() {
     })
   }
 
+
+  /**
+   * Respaldo del anuncio cada hora: mientras la escucha esta prendida el
+   * servicio vive en primer plano y revisa el reloj cada 20 segundos, asi
+   * dice la hora en punto aunque el fabricante bloquee la alarma. La hora
+   * se reclama una sola vez (claimHour) para no decirla doble con la alarma.
+   */
+  private val hourlyWatchdog = object : Runnable {
+    override fun run() {
+      if (destroyed) return
+      val cal = java.util.Calendar.getInstance()
+      if (cal.get(java.util.Calendar.MINUTE) == 0 && cal.get(java.util.Calendar.SECOND) < 50) {
+        announceHourly()
+      }
+      handler.postDelayed(this, 20000L)
+    }
+  }
+
+  /** Dice «Son las [hora]» + clima, pausando la musica y reanudando sola. */
+  private fun announceHourly() {
+    if (destroyed || speaking) return
+    if (!VoiceListenPrefs.isHourlyEnabled(this)) return
+    if (HourlyAnnouncer.inCall(this)) return
+    if (!HourlyAnnouncer.claimHour(this)) return
+    Thread {
+      val phrase = HourlyAnnouncer.phrase(this)
+      handler.post {
+        if (destroyed) return@post
+        pauseMusicForCommand()
+        if (VoiceListenPrefs.voiceStyle(this) == VoiceListenPrefs.VOICE_PERRUNO) bark()
+        speak(phrase)
+      }
+    }.start()
+  }
 
   /** Pausa temporal al oír «Capuchino»: la música espera mientras escucha/responde. */
   private fun pauseMusicForCommand() {
@@ -1760,6 +1798,7 @@ speak(if (nombreCancion.isBlank()) { if (by.isBlank()) "Claro, pongo ${song.titl
     private const val NOTIFICATION_ID = 4711
     const val ACTION_STOP = "echo.music.iad1tya.voice.STOP_LISTENING"
     const val ACTION_GREET = "echo.music.iad1tya.voice.GREET"
+    const val ACTION_HOURLY = "echo.music.iad1tya.voice.HOURLY"
     // «Capuchino» con variantes que suele transcribir el reconocedor:
     // cappuccino, capuccino, capuchina, capuchinos, capuchin…
     private val WAKE_REGEX = Regex(
