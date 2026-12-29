@@ -161,7 +161,7 @@ jobs:
           chmod +x gradlew
           ./gradlew :app:assembleUniversalGmsRelease --stacktrace
           APK=$(find app/build/outputs/apk -name '*.apk' | head -n 1)
-          echo "APK=$APK"; cp "$APK" DJ-Capuchino-Music-1.4.13.15.apk; ls -l DJ-Capuchino-Music-1.4.13.15.apk
+          echo "APK=$APK"; cp "$APK" sin-refirmar.apk; ZIPALIGN=$(find "$ANDROID_HOME/build-tools" -name zipalign | sort | tail -n 1); "$ZIPALIGN" -p -f 4 sin-refirmar.apk alineado.apk; APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort | tail -n 1); "$APKSIGNER" sign --ks app/keystore/release.keystore --ks-pass env:STORE_PASSWORD --ks-key-alias "$KEY_ALIAS" --key-pass env:KEY_PASSWORD --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --out DJ-Capuchino-Music-1.4.13.15.apk alineado.apk; ls -l DJ-Capuchino-Music-1.4.13.15.apk
       - name: Verificar firma v2 v3 y certificado
         run: |
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort | tail -n 1)
@@ -185,7 +185,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           SHA=$(cut -d' ' -f1 sha256.txt); SIZE=$(cat tamano.txt)
-          DIGEST=$(grep -i 'Signer #1 certificate SHA-256 digest' firma.txt | head -n 1)
+          DIGEST=$(grep -i 'certificate SHA-256 digest' firma.txt | head -n 1)
           cat > notas.md <<EOF
           DJ Capuchino Music 1.4.13.15
 
