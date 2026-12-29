@@ -580,6 +580,33 @@ fun HomeScreen(
   // unknown sources are not allowed yet, opens that system setting once.
   fun installUpdateApk(file: File) {
     if (!file.exists()) return
+    // 1.4.13.17: revalidar justo antes de instalar. Si el archivo se
+    // dano o quedo parcial, no abrir el instalador (eso mostraba
+    // "error durante el analisis del paquete"): borrarlo y pedir un
+    // reintento limpio con el boton rojo.
+    val archiveInfo = runCatching {
+      context.packageManager.getPackageArchiveInfo(file.absolutePath, 0)
+    }.getOrNull()
+    val archiveVersion = archiveInfo?.let {
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) it.longVersionCode
+      else @Suppress("DEPRECATION") it.versionCode.toLong()
+    } ?: -1L
+    val installedVersion = runCatching {
+      val info = context.packageManager.getPackageInfo(context.packageName, 0)
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) info.longVersionCode
+      else @Suppress("DEPRECATION") info.versionCode.toLong()
+    }.getOrDefault(0L)
+    if (archiveInfo == null || archiveInfo.packageName != context.packageName ||
+      archiveVersion <= installedVersion || file.length() < 10L * 1024 * 1024
+    ) {
+      runCatching { file.delete() }
+      Toast.makeText(
+        context,
+        "La descarga se dano. Toca Actualizar otra vez para bajarla limpia.",
+        Toast.LENGTH_LONG,
+      ).show()
+      return
+    }
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
       if (!context.packageManager.canRequestPackageInstalls()) {
         val intent =

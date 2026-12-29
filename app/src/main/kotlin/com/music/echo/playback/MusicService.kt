@@ -2772,7 +2772,12 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
   }
 
   private fun handleAudioFocusChange(focusChange: Int) {
-    if (VoiceListenPrefs.isEnabled(this) && !VoiceListenPrefs.wakeCommandActive && (focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT || focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK)) { player.volume = if (isMuted.value) 0f else playerVolume.value; return }
+    // 1.4.13.17: con la escucha prendida, los cambios transitorios de
+    // foco son del reconocedor/TTS en cada ciclo. VoiceListenService ya
+    // pausa/baja solo tras oir "Capuchino" y restaura al terminar; si
+    // aqui tambien bajamos a 0.2 y restauramos al recuperar el foco, el
+    // volumen se baja y se sube constantemente. No tocar el volumen.
+    if (VoiceListenPrefs.isEnabled(this) && (focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT || focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK || focusChange == AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)) { lastAudioFocusState = focusChange; return }
     diagLog("focus", "audio focus change $focusChange")
     when (focusChange) {
       AudioManager.AUDIOFOCUS_GAIN,
@@ -2794,7 +2799,9 @@ class MusicService : MediaLibraryService(), Player.Listener, PlaybackStatsListen
           }
         }
 
-        player.volume = if (isMuted.value) 0f else playerVolume.value
+        if (!VoiceListenPrefs.wakeCommandActive) {
+          player.volume = if (isMuted.value) 0f else playerVolume.value
+        }
         lastAudioFocusState = focusChange
       }
       AudioManager.AUDIOFOCUS_LOSS -> {

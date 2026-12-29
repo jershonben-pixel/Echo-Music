@@ -19,6 +19,8 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.zip.ZipFile
 import java.util.zip.ZipInputStream
+import java.security.MessageDigest
+import org.json.JSONObject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -125,7 +127,11 @@ class UpdateDownloadWorker(private val context: Context, workerParams: WorkerPar
       // its own .part file; only a validated APK is renamed to the final
       // per-version name. Stale partials from earlier attempts are removed.
       downloadDir.listFiles()?.forEach { stale ->
-        if (stale.name.endsWith(".part") || stale.name == "DJ-Capuchino-Music.apk") stale.delete()
+        // 1.4.13.17: borrar tambien APK finales de versiones anteriores
+        // (p. ej. la .15 cacheada) para que nunca se instale uno viejo.
+        if (stale.name.endsWith(".part") || stale.name == "DJ-Capuchino-Music.apk" ||
+          (stale.name.startsWith("DJ-Capuchino-Music-") && stale.name.endsWith(".apk"))
+        ) stale.delete()
       }
       if (fileLength > 0 && downloadDir.usableSpace < fileLength + 32L * 1024 * 1024) {
         throw IOException(
@@ -190,7 +196,7 @@ class UpdateDownloadWorker(private val context: Context, workerParams: WorkerPar
 
       if (!isZip) {
         val finalApk = File(downloadDir, "DJ-Capuchino-Music-$safeVersion.apk")
-        validateApkOrThrow(downloadFile)
+        validateApkOrThrow(downloadFile, apkUrl, version)
         if (finalApk.exists()) finalApk.delete()
         if (!downloadFile.renameTo(finalApk)) {
           downloadFile.copyTo(finalApk, overwrite = true)
@@ -217,7 +223,7 @@ class UpdateDownloadWorker(private val context: Context, workerParams: WorkerPar
         if (downloadFile.exists()) downloadFile.delete()
       }
       if (!extracted) throw IOException("Could not find APK in zip")
-      validateApkOrThrow(targetApkFile)
+      validateApkOrThrow(targetApkFile, apkUrl, version)
       val finalZipApk = File(downloadDir, "DJ-Capuchino-Music-$safeVersion.apk")
       if (finalZipApk.exists()) finalZipApk.delete()
       if (!targetApkFile.renameTo(finalZipApk)) {
@@ -238,7 +244,7 @@ class UpdateDownloadWorker(private val context: Context, workerParams: WorkerPar
    * before the installer ever sees it; otherwise delete it and retry clean
    * instead of showing Android's package-parse error.
    */
-  private fun validateApkOrThrow(file: File) {
+  private fun validateApkOrThrow(file: File, apkUrl: String = "", version: String = "") {
     fun invalid(reason: String): Nothing {
       if (file.exists()) file.delete()
       throw RetryableDownloadException("Descarga no válida ($reason); reintentando")
@@ -263,6 +269,66 @@ class UpdateDownloadWorker(private val context: Context, workerParams: WorkerPar
       else @Suppress("DEPRECATION") archiveInfo.versionCode.toLong()
     if (archiveVersion <= BuildConfig.VERSION_CODE.toLong()) {
       invalid("versión no es más nueva")
+    }
+    verifyAgainstGitHubDigest(file, apkUrl, version)
+  }
+
+  /**
+   * 1.4.13.17: el conteo de bytes y leer el manifiesto no bastan (un
+   * archivo corrupto a mitad puede pasar ambas y Android muestra
+   * "error durante el analisis del paquete"). GitHub publica el
+   * SHA-256 y el tamano exacto de cada asset: se comparan aqui y, si
+   * no coinciden, se borra y se reintenta limpio sin abrir el
+   * instalador. Si la API no responde, no se bloquea la actualizacion.
+   */
+  private fun verifyAgainstGitHubDigest(file: File, apkUrl: String, version: String) {
+    if (apkUrl.isBlank() || version.isBlank()) return
+    val assetName = apkUrl.substringAfterLast('/').substringBefore('?')
+    val tag = if (version.startsWith("v")) version else "v$version"
+    val expected = runCatching {
+      val conn = openFollowingRedirects(
+        "https://api.github.com/repos/Jershonben-pixel/Echo-Music/releases/tags/$tag"
+      )
+      try {
+        if (conn.responseCode != HttpURLConnection.HTTP_OK) return@runCatching null
+        val json = JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
+        val assets = json.optJSONArray("assets") ?: return@runCatching null
+        var found: Pair<Long, String?>? = null
+        for (i in 0 until assets.length()) {
+          val asset = assets.getJSONObject(i)
+          if (asset.optString("name") == assetName) {
+            found = asset.optLong("size", -1L) to
+              asset.optString("digest").removePrefix("sha256:").takeIf { it.length == 64 }
+            break
+          }
+        }
+        found
+      } finally {
+        conn.disconnect()
+      }
+    }.getOrNull() ?: return
+    val (expectedSize, expectedSha) = expected
+    if (expectedSize > 0 && file.length() != expectedSize) {
+      if (file.exists()) file.delete()
+      throw RetryableDownloadException(
+        "Descarga incompleta (${file.length()} de $expectedSize bytes); reintentando"
+      )
+    }
+    if (expectedSha != null) {
+      val digest = MessageDigest.getInstance("SHA-256")
+      file.inputStream().use { input ->
+        val buffer = ByteArray(64 * 1024)
+        while (true) {
+          val read = input.read(buffer)
+          if (read <= 0) break
+          digest.update(buffer, 0, read)
+        }
+      }
+      val actualSha = digest.digest().joinToString("") { "%02x".format(it) }
+      if (!actualSha.equals(expectedSha, ignoreCase = true)) {
+        if (file.exists()) file.delete()
+        throw RetryableDownloadException("Descarga danada (SHA-256 no coincide); reintentando")
+      }
     }
   }
 

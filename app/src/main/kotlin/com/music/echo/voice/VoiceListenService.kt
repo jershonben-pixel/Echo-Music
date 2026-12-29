@@ -418,6 +418,15 @@ class VoiceListenService : Service() {
   private fun pauseMusicForCommand() {
     // Solo se llega aqui tras oir "Capuchino": ahora si baja la musica.
     VoiceListenPrefs.wakeCommandActive = true
+    // 1.4.13.17: si wakeCommandActive se quedara prendido, cada ciclo
+    // del reconocedor bajaria el volumen (ducking) sin parar. Vigilancia:
+    // a los 25 s, si ya no habla ni espera comando, se apaga solo.
+    handler.postDelayed({
+      if (!speaking && System.currentTimeMillis() > awaitingCommandUntil) {
+        VoiceListenPrefs.wakeCommandActive = false
+        restoreVolume()
+      }
+    }, 25000L)
     val player = runCatching { musicService?.player }.getOrNull() ?: return
     if (!commandPauseActive) {
       wasPlayingBeforeCommand = player.isPlaying || player.playWhenReady
@@ -727,11 +736,13 @@ class VoiceListenService : Service() {
     try {
         val am = getSystemService(Context.AUDIO_SERVICE) as AudioManager
         if (!beepMuted) {
-            val streams = mutableListOf(AudioManager.STREAM_NOTIFICATION, AudioManager.STREAM_SYSTEM, AudioManager.STREAM_RING, AudioManager.STREAM_ALARM)
-            if (System.currentTimeMillis() <= awaitingCommandUntil) streams.add(AudioManager.STREAM_MUSIC)
+            // 1.4.13.17: nunca silenciar STREAM_MUSIC (ni alarma/timbre):
+            // hacerlo en cada ciclo del reconocedor bajaba y subia el
+            // volumen de la musica constantemente. Solo el pitido.
+            val streams = mutableListOf(AudioManager.STREAM_NOTIFICATION, AudioManager.STREAM_SYSTEM)
             for (st in streams) { savedBeepVolumes[st] = am.getStreamVolume(st); try { am.setStreamVolume(st, 0, 0) } catch (_: Exception) {} }
             beepMuted = true
-            handler.postDelayed({ unmuteBeep() }, 4000L) // restaurarVolumenSeguro1311: nunca quedarse en silencio
+            handler.postDelayed({ unmuteBeep() }, 800L) // restaurarVolumenSeguro1311: nunca quedarse en silencio
         }
     } catch (_: Exception) {}
 }
